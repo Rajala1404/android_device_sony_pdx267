@@ -154,7 +154,7 @@ manifest and `TARGET_KERNEL_BAZEL_FLAGS`, and of `generated_kernel_includes`
   all with the same vermagic.
 - All 418 modules of the stock `vendor_dlkm` and `vendor_boot` are built under
   the same names. Every entry of `modules.load` (302),
-  `modules.load.vendor_boot` (117) and `modules.load.recovery` (318) has a
+  `modules.load.vendor_boot` (117) and `modules.load.recovery` (319) has a
   module, and none of them is a GKI module.
 - depmod resolves every symbol of the 528 modules against the built
   `System.map`.
@@ -211,13 +211,17 @@ directory and use `fetch="file:///path/to/that/directory"` as the remote.
 
 ### Module lists
 
-The module lists in this tree are the stock lists from 73.1.A.2.100:
+The module lists in this tree are the stock lists from 73.1.A.2.100, with one
+addition. `modules.load.recovery` also lists `hdcp_qseecom_dlkm.ko`, which
+`msm_drm` needs. Stock's vendor_boot ramdisk carries that module without
+listing it. This build puts only listed modules into the ramdisk, so depmod
+would fail without the entry.
 
 | File | Source | Modules |
 | --- | --- | --- |
 | `modules.load` | `vendor_dlkm` | 302 |
 | `modules.load.vendor_boot` | `vendor_boot` first stage | 117 |
-| `modules.load.recovery` | recovery | 318 |
+| `modules.load.recovery` | recovery | 319 |
 | `modules.blocklist` | | 59 |
 | `system_dlkm.modules.blocklist` | `vendor_dlkm` | 7 |
 

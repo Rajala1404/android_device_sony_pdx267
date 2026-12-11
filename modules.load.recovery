@@ -307,6 +307,7 @@ qrtr-mhi.ko
 qrtr-smd.ko
 snd-soc-cs40l26.ko
 snd-usb-audio-qmi.ko
+hdcp_qseecom_dlkm.ko
 msm_drm.ko
 msm_ext_display.ko
 sync_fence.ko
