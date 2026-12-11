@@ -39,6 +39,7 @@ lib_fixups: lib_fixups_user_type = {
         'vendor.qti.ImsRtpService-V2-ndk',
         'vendor.qti.diaghal-V1-ndk',
         'vendor.qti.diaghal@1.0',
+        'vendor.qti.hardware.camera.offlinecamera-V2-ndk',
         'vendor.qti.hardware.dpmaidlservice-V1-ndk',
         'vendor.qti.hardware.wifidisplaysession_aidl-V1-ndk',
         'vendor.qti.qccsyshal_aidl-V1-ndk',
@@ -69,8 +70,16 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/libspukeymint.so',
     ): blob_fixup()
         .replace_needed('android.hardware.security.sharedsecret-V2-ndk.so', 'android.hardware.security.sharedsecret-V1-ndk.so'),
-    'vendor/bin/hw/vendor.qti.media.c2@1.0-service': blob_fixup()
+    (
+        'vendor/bin/hw/vendor.qti.media.c2@1.0-service',
+        'vendor/bin/hw/vendor.qti.media.c2audio@1.0-service',
+    ): blob_fixup()
         .replace_needed('android.hardware.media.c2-V1-ndk.so', 'android.hardware.media.c2-V2-ndk.so'),
+    (
+        'vendor/bin/keyprovd',
+        'vendor/lib64/libspukeymintprovision.so',
+    ): blob_fixup()
+        .remove_needed('android.hardware.security.keymint-V2-ndk.so'),
     'vendor/etc/gps.conf': blob_fixup()
         .binary_regex_replace(b'com.sonymobile.gps.locationattribution', b'com.google.android.carrierlocation')
         .binary_regex_replace(b'DEBUG_LEVEL = 3', b'DEBUG_LEVEL = 2'),
@@ -85,7 +94,10 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace('.*media_codecs_(dolby_audio|google_audio|google_c2|google_telephony|google_video|sony_c2_audio).*\n', ''),
     'vendor/etc/seccomp_policy/syshealthmon.policy': blob_fixup()
         .add_line_if_missing('clock_gettime: 1'),
-    'vendor/etc/vintf/manifest/c2_manifest_vendor.xml': blob_fixup()
+    (
+        'vendor/etc/vintf/manifest/c2_manifest_vendor.xml',
+        'vendor/etc/vintf/manifest/c2_manifest_vendor_audio.xml',
+    ): blob_fixup()
         .regex_replace(r'(\s*)(<name>android.hardware.media.c2</name>)(?:\s*<version>\d+</version>)?', r'\1\2\1<version>2</version>'),
     'vendor/etc/vintf/manifest/qms-saidl.xml': blob_fixup()
         .regex_replace(r'\s*<hal format="aidl">\s*<name>vendor\.qti\.data\.dmapconsent</name>\s*<version>2</version>\s*<fqname>IService/default</fqname>\s*</hal>', ''),
@@ -96,11 +108,15 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/vendor.qti.hardware.camera.offlinecamera-service-impl.so',
     ): blob_fixup()
         .replace_needed('android.hardware.graphics.allocator-V1-ndk.so', 'android.hardware.graphics.allocator-V2-ndk.so'),
+    'vendor/lib64/libar-pal.so': blob_fixup()
+        .remove_needed('android.hardware.audio.effect-V3-ndk.so'),
     'vendor/lib64/libaudioserviceexampleimpl.so': blob_fixup()
         .add_needed('libaudioutils_shim.so')
         .add_needed('libbluetooth_audio_session_aidl_shim.so'),
     'vendor/lib64/libqcodec2_core.so': blob_fixup()
         .replace_needed('android.hardware.graphics.common-V5-ndk.so', 'android.hardware.graphics.common-V7-ndk.so'),
+    'vendor/lib64/vendor.qti.hardware.camera.offlinecamera-V2-ndk.so': blob_fixup()
+        .replace_needed('android.hardware.camera.device-V2-ndk.so', 'android.hardware.camera.device-V3-ndk.so'),
     'vendor/lib64/vendor.somc.hardware.aidlradio-V1-ndk.so': blob_fixup()
         .replace_needed('android.hardware.radio-V1-ndk.so', 'android.hardware.radio-V4-ndk.so'),
 }  # fmt: skip
