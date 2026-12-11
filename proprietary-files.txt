@@ -1627,7 +1627,6 @@ vendor/lib64/libwifiobserver.so
 vendor/lib64/libxtadapter.so
 vendor/lib64/vendor.qti.gnss-service.so
 vendor/lib64/vendor.qti.gnss-V8-ndk.so
-vendor/lib64/wifi_legacy.so
 
 # Graphics (Adreno)
 vendor/gpu/kbc/sequence_manifest.bin
