@@ -181,8 +181,7 @@ branch `lineage-24.0`, as `.repo/local_manifests/pdx267.xml`:
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <!-- Replace YOUR_ACCOUNT with the account that hosts the repositories -->
-  <remote name="pdx267" fetch="https://github.com/YOUR_ACCOUNT" />
+  <remote name="pdx267" fetch="https://github.com/Rajala1404" />
   <project path="device/sony/pdx267"
            name="android_device_sony_pdx267" remote="pdx267" revision="lineage-24.0" />
   <project path="kernel/platform/kernel-6.12/vendor/sony/sm8850"
