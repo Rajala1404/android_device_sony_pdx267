@@ -1,0 +1,29 @@
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!--
+     From /vendor/etc/vintf/manifest_canoe.xml of XQ-GE54 73.1.A.2.100, without
+     the HALs that are built from source (NFC, strongbox KeyMint) or not shipped.
+     eSE1 is served by android.hardware.secure_element-service.qti (GP eSE TA),
+     whose own fragment only declares SIM1 and SIM2.
+-->
+<manifest version="9.0" type="device" target-level="202504">
+    <hal format="aidl">
+        <name>android.hardware.secure_element</name>
+        <fqname>ISecureElement/eSE1</fqname>
+    </hal>
+    <hal format="aidl">
+        <name>vendor.qti.hardware.spu</name>
+        <version>2</version>
+        <fqname>ISPUManager/default</fqname>
+    </hal>
+    <hal format="aidl">
+        <name>vendor.semc.hardware.spc</name>
+        <fqname>ISpc/default</fqname>
+    </hal>
+    <hal format="aidl">
+        <name>vendor.somc.hardware.security.aidlsecd</name>
+        <fqname>IDeviceSecurity/default</fqname>
+    </hal>
+</manifest>

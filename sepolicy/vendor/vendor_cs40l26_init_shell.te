@@ -1,0 +1,12 @@
+# /vendor/bin/init.cs40l26.sh hands the haptics calibration nodes to system
+type vendor_cs40l26_init_shell, domain;
+type vendor_cs40l26_init_shell_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(vendor_cs40l26_init_shell)
+
+allow vendor_cs40l26_init_shell vendor_shell_exec:file rx_file_perms;
+allow vendor_cs40l26_init_shell vendor_toolbox_exec:file rx_file_perms;
+
+allow vendor_cs40l26_init_shell self:capability { chown fowner };
+allow vendor_cs40l26_init_shell sysfs:dir r_dir_perms;
+allow vendor_cs40l26_init_shell sysfs:file { getattr setattr };

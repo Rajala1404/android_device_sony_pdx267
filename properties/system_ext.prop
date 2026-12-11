@@ -1,0 +1,15 @@
+# Audio
+ro.audio.ihaladaptervendorextension_enabled=true
+
+# DPM
+persist.vendor.dpm.feature=11
+
+# Perf
+ro.sys.perf.ktd_enable=true
+
+# Telephony
+ro.telephony.sim_slots.count=2
+telephony.active_modems.max_count=2
+
+# Virtualization
+ro.config.isolated_compilation_enabled=true

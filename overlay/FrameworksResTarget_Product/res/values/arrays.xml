@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <integer-array name="config_ambientBrighteningThresholds">
+        <item>200</item>
+    </integer-array>
+    <integer-array name="config_ambientDarkeningThresholds">
+        <item>400</item>
+    </integer-array>
+    <integer-array name="config_autoBrightnessDisplayValuesNits">
+        <item>3</item>
+        <item>43</item>
+        <item>80</item>
+        <item>90</item>
+        <item>100</item>
+        <item>113</item>
+        <item>133</item>
+        <item>143</item>
+        <item>157</item>
+        <item>220</item>
+        <item>400</item>
+        <item>740</item>
+        <item>1150</item>
+        <item>1240</item>
+        <item>1390</item>
+        <item>1420</item>
+        <item>1500</item>
+    </integer-array>
+    <integer-array name="config_autoBrightnessLevels">
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+        <item>50</item>
+        <item>100</item>
+        <item>200</item>
+        <item>300</item>
+        <item>500</item>
+        <item>1000</item>
+        <item>2000</item>
+        <item>4000</item>
+        <item>5000</item>
+        <item>6000</item>
+        <item>10000</item>
+        <item>20000</item>
+        <item>30000</item>
+    </integer-array>
+    <string-array name="config_callBarringMMI_for_ims">
+        <item>33</item>
+        <item>331</item>
+        <item>332</item>
+        <item>35</item>
+        <item>351</item>
+        <item>333</item>
+        <item>353</item>
+    </string-array>
+    <string-array name="config_nightDisplayColorTemperatureCoefficients">
+        <item>0.0000000000</item>
+        <item>0.0000000000</item>
+        <item>1.0000000000</item>
+        <item>0.0000000336</item>
+        <item>0.0000809374</item>
+        <item>0.1105088045</item>
+        <item>0.0000001713</item>
+        <item>-0.0005989563</item>
+        <item>0.5902579775</item>
+    </string-array>
+    <string-array name="config_nightDisplayColorTemperatureCoefficientsNative">
+        <item>0.0000000000</item>
+        <item>0.0000000000</item>
+        <item>1.0000000000</item>
+        <item>0.0000000336</item>
+        <item>0.0000809374</item>
+        <item>0.1105088045</item>
+        <item>0.0000001713</item>
+        <item>-0.0005989563</item>
+        <item>0.5902579775</item>
+    </string-array>
+    <string-array name="config_notificationDefaultUnsupportedAdjustments">
+        <item>key_type</item>
+        <item>key_summarization</item>
+    </string-array>
+    <string-array name="config_ntpServers">
+        <item>ntp://time.android.com</item>
+        <item>ntp://ntp.nict.jp</item>
+    </string-array>
+    <integer-array name="config_screenBrighteningThresholds">
+        <item>0</item>
+    </integer-array>
+    <integer-array name="config_screenDarkeningThresholds">
+        <item>0</item>
+    </integer-array>
+    <string-array name="config_smallAreaDetectionAllowlist">
+        <item>com.instagram.android:0.25</item>
+        <item>com.twitter.android:0.25</item>
+        <item>com.facebook.katana:0.25</item>
+        <item>com.ss.android.ugc.trill:0.25</item>
+        <item>com.ss.android.ugc.tiktok.lite:0.25</item>
+    </string-array>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <integer-array name="config_wifiConnectedScanIntervalScheduleSec">
+        <item>20</item>
+        <item>40</item>
+        <item>80</item>
+        <item>160</item>
+    </integer-array>
+    <string-array name="config_wifiDisableReasonAuthenticationFailureCarrierSpecificDurationMs_carrier_overrides">
+        <item>:::850:::300000</item>
+        <item>:::1839:::14400000</item>
+        <item>:::2529:::300000</item>
+        <item>:::10026:::300000</item>
+    </string-array>
+    <string-array name="config_wifiDisableReasonAuthenticationFailureCarrierSpecificThreshold_carrier_overrides">
+        <item>:::850:::3</item>
+        <item>:::1839:::2</item>
+        <item>:::2529:::3</item>
+        <item>:::10026:::3</item>
+    </string-array>
+    <integer-array name="config_wifiDisconnectedScanIntervalScheduleSec">
+        <item>15</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+    </integer-array>
+    <integer-array name="config_wifiRssiLevelThresholds">
+        <item>-83</item>
+        <item>-79</item>
+        <item>-72</item>
+        <item>-64</item>
+    </integer-array>
+</resources>

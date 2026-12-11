@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <dimen name="physical_fingerprint_sensor_center_screen_location_y">1170.0px</dimen>
+    <dimen name="physical_power_button_center_screen_location_y">1170.0px</dimen>
+    <dimen name="wireless_charging_anim_battery_level_text_size_end">0.0</dimen>
+</resources>

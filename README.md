@@ -1,0 +1,294 @@
+# Sony Xperia 1 VIII (pdx267)
+
+LineageOS device tree for the Sony Xperia 1 VIII, built for the EEA model
+XQ-GE54. The asserts also accept XQ-GE44 and XQ-GE74.
+
+| | |
+| --- | --- |
+| SoC | Qualcomm SM8850 ("canoe"), Sony platform "chikugo" |
+| Kernel | Linux 6.12 GKI (android16-6.12), built with Kleaf |
+| Display | 1080 x 2340, 400 dpi |
+| Stock base | 73.1.A.2.100, Android 17, security patch 2026-11-01 |
+| Vendor API | 202504, first API level 36 |
+
+All device data comes from the full OTA of XQ-GE54_EEA 73.1.A.2.100:
+partition sizes, fstab, init scripts, module load lists, AVB layout,
+properties, overlays and the blob list.
+
+## Status
+
+**This tree has not been booted, and the Android build has not been run.**
+The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
+and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)). The rest was
+generated and cross-checked against the stock firmware. Every part still has
+to be tested on a device.
+
+### What has been checked
+
+- The kernel: its modules cover the stock module lists, depmod resolves all
+  of them, and its `dtb.img` and `dtbo.img` hold the stock device trees. See
+  [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
+- `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
+  LineageOS `extract-utils`:
+  - all 2594 entries were found;
+  - all 30 blob fixups applied, and the NEEDED entries and config edits they
+    produce were checked.
+- The generated vendor makefiles have:
+  - 1488 modules and no duplicate module names;
+  - no clash with `device.mk` packages or copied files.
+- Every vendor-specific shared library the blobs link against is either a
+  blob here, or left to source exactly as in LineageOS' SM8850 OnePlus and
+  Sony trees (for example `vendor.semc.hardware.aidldisplay-V2-ndk` from
+  `hardware/sony`). This was not checked with a full Soong build.
+- Blobs that are loaded with `dlopen` (CamX platform settings, LIPE/OFE
+  drivers, face detection, SNPE runtimes, Adreno `kbc` files, WLAN daemons) were
+  found by scanning the extracted blobs for file names they reference.
+- XML, JSON, Python and blueprint files parse. Every path in `device.mk` and
+  `BoardConfig.mk` exists.
+- The `lxs_ts` sysfs nodes used by the Lineage touch HAL were checked against
+  Sony's kernel source for this phone.
+
+### What needs testing on a device
+
+- Kernel: the modules are built from Sony's 73.1.A.2.74 sources, while the
+  device trees and blobs are from 73.1.A.2.100. Check that the first-stage
+  modules load and that display, touch, camera, audio, WLAN, Bluetooth, NFC
+  and charging come up.
+- KeyMint/Weaver: stock uses Qualcomm-wrapped NXP StrongBox KeyMint 4. This
+  tree builds NXP's KeyMint 3 StrongBox and Weaver from source and reaches the
+  eSE through `ISecureElement/eSE1`.
+- Codec2: the video service is relinked from `media.c2` V1 to V2, as on
+  OnePlus SM8850.
+- SELinux: the policy comes from `sepolicy_vndr` and `hardware/sony` plus the
+  vibrator rules here. Expect denials to fix after the first boot.
+- Camera: the Sony camera stack runs as stock blobs on top of CamX. Check the
+  modes that use SNPE (bokeh and scene detection).
+
+## Kernel
+
+### Sources
+
+[sonyxperiadev/kernel](https://github.com/sonyxperiadev/kernel) cannot be
+used. It is the old AOSP "Open Devices" kernel. Its newest branch,
+`aosp/LA.UM.9.16.r1`, has no SM8850 support and no 6.12 GKI.
+
+Sony publishes the GPL source for this phone in
+[sonyxperiadev/kernel-copyleft](https://github.com/sonyxperiadev/kernel-copyleft),
+branch `73.0.A.2.xxx`. That branch holds only the Qualcomm "soc-repo" Kleaf
+platform. The techpacks (audio, display, camera, video, WLAN, ...) are only in
+Sony's full source archive for the release, and the techpack device trees are
+not published at all.
+
+The kernel is built from three repositories, made from exstrim401's import of
+Sony's 73.1.A.2.74 archive
+([platform](https://github.com/exstrim401/android_kernel_sony_sm8850-platform),
+[modules](https://github.com/exstrim401/android_kernel_sony_pdx267-modules),
+[devicetrees](https://github.com/exstrim401/android_kernel_sony_pdx267-devicetrees))
+with LineageOS' Kleaf changes for SM8850 on top:
+
+| Workspace path | Repository | Contents |
+| --- | --- | --- |
+| `kernel/platform/kernel-6.12/vendor/sony/sm8850` | `android_kernel_sony_sm8850` | soc-repo platform, kleaf-scripts, in-tree SoC and Sony drivers |
+| `kernel/platform/kernel-6.12/vendor/sony/sm8850-modules` | `android_kernel_sony_sm8850-modules` | techpacks, Sony (semc) modules, NXP NFC, wonder |
+| `kernel/platform/kernel-6.12/vendor/sony/sm8850-devicetrees` | `android_kernel_sony_sm8850-devicetrees` | Qualcomm/Sony device trees, and the phone's own device trees from its firmware |
+
+The rest of `kernel/platform/kernel-6.12` (`common`, `build/kernel`,
+toolchains) comes from LineageOS' `kernel-6.12` manifest snippet, which
+`lineage.dependencies` pulls in. AOSP `build/kernel` is used unchanged.
+
+Each repository's README lists its changes. In short:
+
+- the LineageOS platform commits (package-relative paths, unsafe DDK headers,
+  GKI and techpack module packaging, techpack UAPI headers, `pkg_install`
+  dists) are cherry-picked;
+- `kleaf-scripts/techpack_modules.bzl` lists the Sony and techpack modules;
+- the techpacks no longer depend on Qualcomm's modified Kleaf, and the camera
+  techpack gets its Canoe config again;
+- FELS and the MMC error logger are built again, as in Sony's release;
+- the device trees come from the firmware (see below).
+
+### Build integration
+
+`BoardConfig.mk` uses Lineage's standard Kleaf integration, set up like
+LineageOS' SM8850 OnePlus tree:
+
+```make
+TARGET_KERNEL_PLATFORM_TARGET := canoe_perf
+TARGET_KERNEL_SOURCE := vendor/sony/sm8850
+TARGET_KERNEL_UNSAFE_DDK_HEADERS := true
+TARGET_KERNEL_VERSION := 6.12
+TARGET_KERNEL_BAZEL_FLAGS := --define=CONFIG_WONDER_SUPPORT=y
+```
+
+`kernel.mk` runs `//vendor/sony/sm8850:canoe_perf_dist`, and
+`generated_kernel_includes` runs `//vendor/sony/sm8850:canoe_perf_uapi_headers_dist`
+for the UAPI headers that `hardware/qcom-caf` builds against. A prebuilt
+kernel is not an option for that reason. The Bazel flag makes qcacld-3.0
+build the wondertap interface that `wonder.ko` needs, as stock does.
+
+### Device trees
+
+Sony's source release has the SoC and reference board device trees, but none
+of the techpack device trees (display panels, cameras, audio, WLAN, ...). The
+firmware's overlays merge those into Qualcomm's board overlays, and that is
+where Sony's hardware is described. So `sm8850-devicetrees/pdx267/` holds the
+20 device trees of `vendor_boot.img` and the 73 overlays of `dtbo.img` from
+73.1.A.2.100, decompiled by its `extract.py` so that each one compiles back
+to the same tree. The `canoe` platform target builds them into the dist's
+`dtb.img` and `dtbo.img`, which `kernel.mk` puts into `vendor_boot` and
+`dtbo` (`BOARD_INCLUDE_DTB_IN_BOOTIMG`, `BOARD_KERNEL_SEPARATED_DTBO`). After
+a firmware update, regenerate them as described in that directory's README.
+
+### What the kernel build was checked for
+
+The three repositories were built in a LineageOS `kernel-6.12` workspace
+(AOSP `build/kernel`, `common` android16-6.12 at 6.12.81). The Bazel
+invocations were those of `kernel.mk`, including `--config=stamp`, the repo
+manifest and `TARGET_KERNEL_BAZEL_FLAGS`, and of `generated_kernel_includes`
+(own output root, no extra flags):
+
+- `canoe_perf_dist` builds `Image`, `dtb.img`, `dtbo.img` and 528 modules,
+  all with the same vermagic.
+- All 418 modules of the stock `vendor_dlkm` and `vendor_boot` are built under
+  the same names. Every entry of `modules.load` (302),
+  `modules.load.vendor_boot` (117) and `modules.load.recovery` (318) has a
+  module, and none of them is a GKI module.
+- depmod resolves every symbol of the 528 modules against the built
+  `System.map`.
+- 417 of the 418 vendor modules have exactly the direct dependencies of their
+  stock counterparts. `msm_drm` lacks stock's dependency on `fels`, because
+  the display source in Sony's archive has no FELS hooks.
+- `dtb.img` and `dtbo.img` hold the same 20 device trees and 73 overlays as
+  the firmware: the same nodes, and the same bytes in every property.
+  `dtbo.img` also has the stock page size. `extract.py compare` checks this.
+- `canoe_perf_uapi_headers_dist` produces `kernel-uapi-headers.tar.gz` with
+  1024 headers under `usr/include`. Its audio, display, IPA and SMMU-proxy
+  headers are the same files that LineageOS' SM8850 platform ships, so
+  `hardware/qcom-caf` finds the headers it expects.
+
+Not checked: booting, and the Android build itself.
+
+### Local manifest
+
+This tree needs a lineage-24.0 checkout. SM8850 support (`device/qcom/sepolicy_vndr/sm8850`,
+`hardware/qcom-caf/sm8850`) starts with 24.0, and lineage-23.2's `kernel.mk`
+passes neither `TARGET_KERNEL_BAZEL_FLAGS` nor the unsafe DDK headers flag to
+Kleaf.
+
+Put this tree and the three kernel repositories in a local manifest, all on
+branch `lineage-24.0`, as `.repo/local_manifests/pdx267.xml`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Replace YOUR_ACCOUNT with the account that hosts the repositories -->
+  <remote name="pdx267" fetch="https://github.com/YOUR_ACCOUNT" />
+  <project path="device/sony/pdx267"
+           name="android_device_sony_pdx267" remote="pdx267" revision="lineage-24.0" />
+  <project path="kernel/platform/kernel-6.12/vendor/sony/sm8850"
+           name="android_kernel_sony_sm8850" remote="pdx267" revision="lineage-24.0" />
+  <project path="kernel/platform/kernel-6.12/vendor/sony/sm8850-modules"
+           name="android_kernel_sony_sm8850-modules" remote="pdx267" revision="lineage-24.0" />
+  <project path="kernel/platform/kernel-6.12/vendor/sony/sm8850-devicetrees"
+           name="android_kernel_sony_sm8850-devicetrees" remote="pdx267" revision="lineage-24.0" />
+</manifest>
+```
+
+Both entries matter:
+
+- `breakfast` fetches what `lineage.dependencies` lists (`hardware/sony` and
+  the `kernel-6.12` snippet) only for a device tree that a local manifest lists
+  as `android_device_*_pdx267`. A device tree that is only unpacked into
+  `device/sony/pdx267` gets no dependencies.
+- `kernel.mk` hands Kleaf only the repositories that repo knows about under
+  `kernel/platform/kernel-6.12`, so the kernel repositories must be repo
+  projects too, not plain clones.
+
+The repositories can also stay on your machine. Put bare repositories into a
+directory and use `fetch="file:///path/to/that/directory"` as the remote.
+
+### Module lists
+
+The module lists in this tree are the stock lists from 73.1.A.2.100:
+
+| File | Source | Modules |
+| --- | --- | --- |
+| `modules.load` | `vendor_dlkm` | 302 |
+| `modules.load.vendor_boot` | `vendor_boot` first stage | 117 |
+| `modules.load.recovery` | recovery | 318 |
+| `modules.blocklist` | | 59 |
+| `system_dlkm.modules.blocklist` | `vendor_dlkm` | 7 |
+
+Stock `system_dlkm` ships 103 GKI modules and an empty `modules.load`. Those
+modules are loaded only as dependencies of vendor modules. Lineage builds the
+`system_dlkm` set from the kernel dist's `system_dlkm.modules.load`.
+
+Where the dist differs from stock, the modules that get loaded stay the same:
+
+- Its `system_dlkm.modules.load` has 80 of the 103 stock modules, plus 8 that
+  the newer GKI builds as modules: `aes-neon-blk`, `efivarfs`, `pstore_blk`,
+  `pstore_zone`, `snd-hda-codec-hdmi`, `snd-soc-audio-graph-card`,
+  `snd-soc-simple-card-utils` and `xhci-pci-renesas`. No vendor module
+  depends on those 8.
+- The other 23 are `zram`, `zsmalloc` and 21 KUnit test modules. The msm
+  tree rebuilds them, so `kernel.mk` installs them to `vendor_dlkm`. Stock
+  has `zram` and `zsmalloc` in `vendor_dlkm` too, and `modules.load` loads
+  them from there. No list loads the KUnit modules.
+- `vendor_dlkm` also gets `gpi.ko`, which stock does not have. No list loads
+  it.
+
+## Extracting proprietary files
+
+```sh
+cd device/sony/pdx267
+./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
+```
+
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2594
+entries.
+
+These parts run as stock blobs:
+
+- the Sony camera stack, using the `vendor.somc.hardware.camera.provider` HAL;
+- the CS40L26 vibrator HAL;
+- the RBS fingerprint HAL;
+- the Sony display HAL;
+- Trim Area (`tad`, `miscta`, `taimport`);
+- secd and SPC;
+- the QTI RIL, IMS, GNSS, sensors, audio PAL core, Codec2 and WFD.
+
+These parts are built from source:
+
+- AIDL audio HAL, PAL/AGM plugins and effects;
+- display (composer, allocator, mapper);
+- health, power, thermal, USB, boot control and memtrack;
+- NFC (`android.hardware.nfc2-service.nxp`), strongbox KeyMint and Weaver;
+- Lineage health (charging control through `battchg_ext`);
+- touch: high polling rate through `lxs_ts_input/frame_rate_np`;
+- LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`.
+
+## Building
+
+After extracting the proprietary files:
+
+```sh
+source build/envsetup.sh
+breakfast pdx267
+brunch pdx267
+```
+
+The first `breakfast` also syncs `hardware/sony` and the `kernel-6.12`
+snippet. `brunch` builds the kernel with Kleaf as part of the Android build.
+
+## Notes
+
+- AVB uses the stock chain layout. `boot` is chained at rollback index
+  location 3, `recovery` at 1 and `vbmeta_system` at 2. `vbmeta_system` covers
+  `init_boot`, `pvmfw`, `product`, `system` and `system_ext`.
+- Super is 24696061952 bytes, group `somc_dynamic_partitions`. Virtual A/B
+  uses lz4 compression and COW version 3, as stock does.
+- WLAN: `init.qcom.early_boot.sh` writes
+  `/mnt/vendor/persist/wifi/peach_v2/WCNSS_qcom_cfg.ini` from
+  `/vendor/etc/wifi/peach_v2`. `/vendor/firmware/wlan/qca_cld/peach_v2` links
+  to that file.
+- USB uses Sony's VID `0FCE` and its compositions, including NCM.

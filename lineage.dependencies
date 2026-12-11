@@ -1,0 +1,10 @@
+[
+  {
+    "type": "kernel",
+    "version": "6.12"
+  },
+  {
+    "repository": "android_hardware_sony",
+    "target_path": "hardware/sony"
+  }
+]

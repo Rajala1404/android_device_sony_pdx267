@@ -1,0 +1,32 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+soong_namespace {
+}
+
+// WLAN: stock firmware links into persist. init.qcom.early_boot.sh writes
+// WCNSS_qcom_cfg.ini there from /vendor/etc/wifi/peach_v2 on every boot, and
+// wlan_mac.bin is provisioned at the factory.
+install_symlink {
+    name: "firmware_WCNSS_qcom_cfg.ini_symlink",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/peach_v2/WCNSS_qcom_cfg.ini",
+    symlink_target: "/mnt/vendor/persist/wifi/peach_v2/WCNSS_qcom_cfg.ini",
+}
+
+install_symlink {
+    name: "firmware_wlan_mac.bin_symlink",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/peach_v2/wlan_mac.bin",
+    symlink_target: "/mnt/vendor/persist/peach_v2/wlan_mac.bin",
+}
+
+// USB gadget compositions, including Sony's NCM product IDs (0FCE:E20D/F20D)
+prebuilt_etc {
+    name: "sony_usb_compositions.conf",
+    src: "configs/usb/usb_compositions.conf",
+    filename: "usb_compositions.conf",
+    vendor: true,
+}

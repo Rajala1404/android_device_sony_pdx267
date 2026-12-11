@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <bool name="config_vibrateOnIconAnimation">true</bool>
+    <bool name="custom_lockscreen_shortcuts_enabled">true</bool>
+    <bool name="long_press_keyguard_customize_lockscreen_enabled">true</bool>
+</resources>

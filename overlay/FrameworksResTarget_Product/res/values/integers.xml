@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <integer name="auto_data_switch_score_tolerance">-1</integer>
+    <integer name="config_attentionMaximumExtension">330000</integer>
+    <integer name="config_autoBrightnessBrighteningLightDebounce">1000</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">3000</integer>
+    <integer name="config_defaultAlarmVibrationIntensity">3</integer>
+    <integer name="config_defaultHapticFeedbackIntensity">3</integer>
+    <integer name="config_defaultMediaVibrationIntensity">3</integer>
+    <integer name="config_defaultNotificationVibrationIntensity">3</integer>
+    <integer name="config_defaultRingVibrationIntensity">3</integer>
+    <integer name="config_maximumScreenDimDuration">15000</integer>
+    <integer name="config_multiuserMaximumUsers">4</integer>
+    <integer name="config_nightDisplayColorTemperatureDefault">3339</integer>
+    <integer name="config_safe_media_volume_index">16</integer>
+    <integer name="max_allowed_data_mode">2</integer>
+</resources>

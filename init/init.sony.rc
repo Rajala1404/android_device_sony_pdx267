@@ -1,0 +1,121 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+# Derived from /odm/etc/init/init.sony-platform.rc of XQ-GE54 73.1.A.2.100.
+# Sony diagnostic services (chargemon, charge_service, spcdeld, somc_reg_update,
+# pmic_key_reset) are not shipped and therefore not referenced here.
+#
+
+on early-init
+    # Allow system access to MMC I/O error stats for health monitoring
+    chown system system /sys/kernel/mmc_error_logging/mmcblk0/bad_sector_log
+    chown system system /sys/kernel/mmc_error_logging/mmcblk1/bad_sector_log
+    chmod 0440 /sys/kernel/mmc_error_logging/mmcblk0/bad_sector_log
+    chmod 0440 /sys/kernel/mmc_error_logging/mmcblk1/bad_sector_log
+
+on init
+    # Add permission to sysrq-trigger
+    chown root system /proc/sysrq-trigger
+    chmod 0220 /proc/sysrq-trigger
+
+    # TrimArea daemon, needed by taimport_vendor and the camera/display HALs
+    wait /dev/block/bootdevice/by-name/TA
+    start tad
+
+    setprop ro.boot.product.hardware.sku ${ro.boot.hardware.sku}
+
+on init && property:ro.build.type=user
+    write /sys/kernel/dload/dload_mode mini
+
+on post-fs
+    # WiFi: init.qcom.early_boot.sh generates WCNSS_qcom_cfg.ini here
+    mkdir /mnt/vendor/persist/wifi 0700 root system
+    mkdir /mnt/vendor/persist/wifi/peach_v2 0700 root system
+
+    # Sensors
+    chown system system /mnt/vendor/persist/sensors
+    chown system system /mnt/vendor/persist/sensors/sns.reg
+    chown system system /mnt/vendor/persist/sensors/sensors_list.txt
+    chown system system /mnt/vendor/persist/sensors/registry
+    chown system system /mnt/vendor/persist/sensors/registry/registry
+    chown system system /mnt/vendor/persist/sensors/registry/registry/sensors_registry
+    chown system system /mnt/vendor/persist/sensors/sensors_settings
+    chown system system /mnt/vendor/persist/sensors/registry/sns_reg_config
+    chown system system /mnt/vendor/persist/sensors/registry/sns_reg_version
+    chown system system /mnt/vendor/persist/sensors/registry/config
+    chmod 0664 /mnt/vendor/persist/sensors/sensors_settings
+
+on early-boot
+    # Display
+    chown cameraserver camera /sys/devices/dsi_panel_driver/camera_flash_brightness
+    chown system system /sys/devices/dsi_panel_driver/flm2_mode
+    chown system system /sys/devices/dsi_panel_driver/hbm_mode
+    chown system oem_2987 /sys/devices/dsi_panel_driver/area_count
+    chown system oem_2987 /sys/devices/dsi_panel_driver/panel_id
+    chmod 0440 /sys/devices/dsi_panel_driver/panel_id
+
+on boot
+    # Smart charging (also used by Lineage charging control)
+    wait /sys/class/battchg_ext/smart_charging_activation
+    write /sys/class/battchg_ext/smart_charging_activation 1
+    chown system system /sys/class/battchg_ext/smart_charging_interruption
+
+    # Touch polling rate node used by vendor.lineage.touch-service.sony
+    chown system system /sys/devices/virtual/input/lxs_ts_input/frame_rate_np
+
+on charger
+    restart vendor.charger
+
+    # backlight
+    wait /sys/class/backlight/panel0-backlight/brightness 100
+    chown system system /sys/class/backlight/panel0-backlight/brightness
+
+# TrimArea daemon
+# Last 2 args: start block (block size 128k), number of blocks (partition size / 128k)
+service tad /vendor/bin/tad /dev/block/bootdevice/by-name/TA 0,16
+    user oem_2997
+    group oem_2997 root
+    socket tad stream 0660 system oem_2993
+    disabled
+
+# Touch power state follows the panel
+on property:vendor.backlight_on=1
+    write /sys/devices/virtual/input/lxs_ts_input/enable 1
+
+on property:vendor.backlight_on=0
+    write /sys/devices/virtual/input/lxs_ts_input/enable 12
+
+on property:vendor.enable.always_on_display=0 && property:vendor.backlight_on=1
+    write /sys/devices/virtual/input/lxs_ts_input/set_lowpower_mode 0
+    write /sys/devices/virtual/input/lxs_ts_input/enable 1
+
+on property:vendor.enable.always_on_display=1 && property:vendor.backlight_on=1
+    write /sys/devices/virtual/input/lxs_ts_input/set_lowpower_mode 1
+    write /sys/devices/virtual/input/lxs_ts_input/enable 0
+
+# Smart charging
+on property:persist.vendor.battery.smt_chg=activate
+    write /sys/class/battchg_ext/smart_charging_activation 1
+
+on property:persist.vendor.battery.smt_chg=charging_suspend
+    write /sys/class/battchg_ext/smart_charging_interruption 1
+
+on property:persist.vendor.battery.smt_chg=charging_resume
+    write /sys/class/battchg_ext/smart_charging_interruption 0
+
+# Boot and shutdown notifications for the charger driver
+on property:sys.boot_completed=1
+    write /sys/class/battchg_ext/bootup_shutdown_phase 3
+    write /sys/class/power_supply/battery/uevent change
+
+on property:sys.shutdown.requested=*
+    write /sys/class/battchg_ext/bootup_shutdown_phase 4
+    write /sys/class/power_supply/battery/uevent change
+
+# Display: panel FLM2 mode
+on property:vendor.display.panel_flm2_mode=0 && property:vendor.enable.always_on_display=0 && property:vendor.backlight_on=1
+    write /sys/devices/dsi_panel_driver/flm2_mode 0
+
+on property:vendor.display.panel_flm2_mode=1 && property:vendor.enable.always_on_display=0 && property:vendor.backlight_on=1
+    write /sys/devices/dsi_panel_driver/flm2_mode 1

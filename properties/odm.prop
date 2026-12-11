@@ -1,0 +1,32 @@
+# Audio
+ro.vendor.qti.va_odm.support=1
+vendor.audio.3rd_mic_attached=true
+
+# Bluetooth
+persist.vendor.qcom.bluetooth.aac_abr_support=true
+persist.vendor.qcom.bluetooth.aptxadaptiver2_2_support=true
+persist.vendor.qcom.bluetooth.lossless_aptx_adaptive_le.enabled=false
+
+# Display
+persist.vendor.display.colorgamut.mode=1
+persist.vendor.display.pcc_matrix=0.000000,0.000000,0.000000,0.000000,0.000000,0.000000
+persist.vendor.display.sspp_color_mode=1
+ro.surface_flinger.enable_frame_rate_override=0
+ro.vendor.display.color_change.interval=20
+ro.vendor.display.color_change.repeat=15
+ro.vendor.display.flm.hdr_lux_start_point=10000
+ro.vendor.display.flm.hdr_lux_stop_point=5000
+ro.vendor.display.light_sensor_idx.acm=6
+ro.vendor.display.light_sensor_idx.flm=6
+ro.vendor.display.light_sensor_idx.ltm=0
+ro.vendor.display.light_sensor_idx.rhd=1
+ro.vendor.display.ltm.lux_start_point=5000
+ro.vendor.display.panel_max_brightness_nit=1500
+ro.vendor.display.panel_resolution=1080,2340
+vendor.backlight_on=0
+vendor.display.libhdr.disable_sdr_dimming=1
+vendor.display.panel_flm2_mode=1
+vendor.enable.always_on_display=0
+
+# LMK
+ro.lmk.critical_available_threshold=18

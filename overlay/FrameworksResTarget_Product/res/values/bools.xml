@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <bool name="config_assistLongPressHomeEnabledDefault">false</bool>
+    <bool name="config_assistTouchGestureEnabledDefault">false</bool>
+    <bool name="config_automatic_brightness_available">true</bool>
+    <bool name="config_defaultBatteryPercentageSetting">true</bool>
+    <bool name="config_device_vt_available">false</bool>
+    <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+    <bool name="config_dozePulsePickup">true</bool>
+    <bool name="config_enableColorInversionInSetupWizard">true</bool>
+    <bool name="config_enableHapticTextHandle">true</bool>
+    <bool name="config_enableMultiUserUI">true</bool>
+    <bool name="config_pinnerCameraApp">true</bool>
+    <bool name="config_safe_media_disable_on_volume_up">false</bool>
+    <bool name="config_showNavigationBar">true</bool>
+    <bool name="config_stkNoAlphaUsrCnf">true</bool>
+    <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
+    <bool name="config_swipe_up_gesture_setting_available">true</bool>
+    <bool name="config_unplugTurnsOnScreen">true</bool>
+    <bool name="config_useRoundIcon">true</bool>
+    <bool name="config_use_sim_language_file">true</bool>
+    <bool name="config_voice_data_sms_auto_fallback">false</bool>
+    <bool name="config_volumeHushGestureEnabled">false</bool>
+</resources>

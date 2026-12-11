@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <integer name="a2dp_source_codec_priority_aac">2001</integer>
+    <integer name="a2dp_source_codec_priority_aptx">3001</integer>
+    <integer name="a2dp_source_codec_priority_aptx_adaptive">7001</integer>
+    <integer name="a2dp_source_codec_priority_aptx_hd">4001</integer>
+    <integer name="a2dp_source_codec_priority_lc3">5001</integer>
+    <integer name="a2dp_source_codec_priority_ldac">8001</integer>
+    <integer name="a2dp_source_codec_priority_opus">6001</integer>
+    <integer name="a2dp_source_codec_priority_sbc">1001</integer>
+</resources>
