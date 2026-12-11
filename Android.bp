@@ -23,10 +23,12 @@ install_symlink {
     symlink_target: "/mnt/vendor/persist/peach_v2/wlan_mac.bin",
 }
 
-// USB gadget compositions, including Sony's NCM product IDs (0FCE:E20D/F20D)
+// USB gadget compositions, including Sony's NCM product IDs (0FCE:E20D/F20D).
+// QTI's usb_compositions.conf already owns /vendor/etc. The gadget HAL reads
+// /odm/etc after it and lets those entries win.
 prebuilt_etc {
     name: "sony_usb_compositions.conf",
     src: "configs/usb/usb_compositions.conf",
     filename: "usb_compositions.conf",
-    vendor: true,
+    device_specific: true,
 }

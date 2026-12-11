@@ -39,7 +39,6 @@ lib_fixups: lib_fixups_user_type = {
         'vendor.qti.ImsRtpService-V2-ndk',
         'vendor.qti.diaghal-V1-ndk',
         'vendor.qti.diaghal@1.0',
-        'vendor.qti.hardware.camera.offlinecamera-V2-ndk',
         'vendor.qti.hardware.dpmaidlservice-V1-ndk',
         'vendor.qti.hardware.wifidisplaysession_aidl-V1-ndk',
         'vendor.qti.qccsyshal_aidl-V1-ndk',
@@ -103,10 +102,7 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace(r'\s*<hal format="aidl">\s*<name>vendor\.qti\.data\.dmapconsent</name>\s*<version>2</version>\s*<fqname>IService/default</fqname>\s*</hal>', ''),
     'vendor/etc/wifi/peach_v2/WCNSS_qcom_cfg.ini': blob_fixup()
         .regex_replace('gindoor_channel_support=0', 'gindoor_channel_support=1'),
-    (
-        'vendor/lib64/camera/components/com.qti.node.dewarp.so',
-        'vendor/lib64/vendor.qti.hardware.camera.offlinecamera-service-impl.so',
-    ): blob_fixup()
+    'vendor/lib64/camera/components/com.qti.node.dewarp.so': blob_fixup()
         .replace_needed('android.hardware.graphics.allocator-V1-ndk.so', 'android.hardware.graphics.allocator-V2-ndk.so'),
     'vendor/lib64/libar-pal.so': blob_fixup()
         .remove_needed('android.hardware.audio.effect-V3-ndk.so'),
@@ -115,8 +111,11 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libbluetooth_audio_session_aidl_shim.so'),
     'vendor/lib64/libqcodec2_core.so': blob_fixup()
         .replace_needed('android.hardware.graphics.common-V5-ndk.so', 'android.hardware.graphics.common-V7-ndk.so'),
-    'vendor/lib64/vendor.qti.hardware.camera.offlinecamera-V2-ndk.so': blob_fixup()
+    'vendor/lib64/vendor.qti.hardware.camera.offlinecamera-V2-ndk_vendor.so': blob_fixup()
         .replace_needed('android.hardware.camera.device-V2-ndk.so', 'android.hardware.camera.device-V3-ndk.so'),
+    'vendor/lib64/vendor.qti.hardware.camera.offlinecamera-service-impl.so': blob_fixup()
+        .replace_needed('android.hardware.graphics.allocator-V1-ndk.so', 'android.hardware.graphics.allocator-V2-ndk.so')
+        .replace_needed('vendor.qti.hardware.camera.offlinecamera-V2-ndk.so', 'vendor.qti.hardware.camera.offlinecamera-V2-ndk_vendor.so'),
     'vendor/lib64/vendor.somc.hardware.aidlradio-V1-ndk.so': blob_fixup()
         .replace_needed('android.hardware.radio-V1-ndk.so', 'android.hardware.radio-V4-ndk.so'),
 }  # fmt: skip

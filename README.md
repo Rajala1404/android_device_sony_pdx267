@@ -310,4 +310,6 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
   `/mnt/vendor/persist/wifi/peach_v2/WCNSS_qcom_cfg.ini` from
   `/vendor/etc/wifi/peach_v2`. `/vendor/firmware/wlan/qca_cld/peach_v2` links
   to that file.
-- USB uses Sony's VID `0FCE` and its compositions, including NCM.
+- USB uses Sony's VID `0FCE` and its compositions, including NCM. They are
+  installed as `/odm/etc/usb_compositions.conf`. The QTI gadget HAL reads that
+  file after QTI's `/vendor` copy, so Sony's entries win.
