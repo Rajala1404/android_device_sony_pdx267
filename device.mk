@@ -460,10 +460,12 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
     hardware/sony/vintf/device_framework_matrix.xml
 DEVICE_MATRIX_FILE := hardware/qcom-caf/common/compatibility_matrix_aidl.xml
-DEVICE_MANIFEST_FILE += \
+# These are not product variables: use := so that $(LOCAL_PATH) expands
+# while this file is read, not when Soong reads them.
+DEVICE_MANIFEST_FILE := \
     $(LOCAL_PATH)/vintf/manifest_canoe.xml
 
-ODM_MANIFEST_FILES += \
+ODM_MANIFEST_FILES := \
     $(LOCAL_PATH)/vintf/bluetooth_audio.xml
 
 # Virtualization service
