@@ -2587,6 +2587,7 @@ vendor/etc/init/android.hardware.gatekeeper-service-spu-qti.rc
 vendor/etc/init/android.hardware.security.keymint-service-spu-qti.rc
 vendor/etc/init/init.spdaemon.rc
 vendor/etc/init/init.vendor.qti.hardware.spu.service.rc
+vendor/etc/permissions/android.hardware.hardware_keystore.jc-strongbox-keymint4_nxp.xml
 vendor/lib64/hw/libspuqtigatekeeper.so
 vendor/lib64/libspu.so
 vendor/lib64/libspukeymint.so

@@ -54,9 +54,12 @@ to be tested on a device.
   device trees and blobs are from 73.1.A.2.100. Check that the first-stage
   modules load and that display, touch, camera, audio, WLAN, Bluetooth, NFC
   and charging come up.
-- KeyMint/Weaver: stock uses Qualcomm-wrapped NXP StrongBox KeyMint 4. This
-  tree builds NXP's KeyMint 3 StrongBox and Weaver from source and reaches the
-  eSE through `ISecureElement/eSE1`.
+- StrongBox: as on stock, the SPU KeyMint 4 blob serves `IKeyMintDevice/strongbox`.
+  Its init script starts it when `ro.vendor.board.family` is `f-canoe` and
+  `ro.vendor.qti.soc_name` is `canoe`. The eSE StrongBox in the stock vendor
+  image only runs on other SoCs, and stock declares no Weaver HAL. Check that
+  `vendor.keymint-spu-qti`, `vendor.spdaemon` and `vendor.qti.hardware.spu.service`
+  are running.
 - Codec2: the video service is relinked from `media.c2` V1 to V2, as on
   OnePlus SM8850.
 - SELinux: the policy comes from `sepolicy_vndr` and `hardware/sony` plus the
@@ -243,7 +246,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2595
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2596
 entries.
 
 These parts run as stock blobs:
@@ -254,6 +257,7 @@ These parts run as stock blobs:
 - the Sony display HAL;
 - Trim Area (`tad`, `miscta`, `taimport`);
 - secd and SPC;
+- KeyMint: the TEE KeyMint and the SPU StrongBox KeyMint;
 - the QTI RIL, IMS, GNSS, sensors, audio PAL core, Codec2 and WFD.
 
 These parts are built from source:
@@ -261,7 +265,7 @@ These parts are built from source:
 - AIDL audio HAL, PAL/AGM plugins and effects;
 - display (composer, allocator, mapper);
 - health, power, thermal, USB, boot control and memtrack;
-- NFC (`android.hardware.nfc2-service.nxp`), strongbox KeyMint and Weaver;
+- NFC (`android.hardware.nfc2-service.nxp`);
 - Lineage health (charging control through `battchg_ext`);
 - touch: high polling rate through `lxs_ts_input/frame_rate_np`;
 - LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`.

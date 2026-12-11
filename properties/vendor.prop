@@ -220,6 +220,7 @@ vendor.dynamic_sensor.setup.timeout.ms=1600
 
 # SoC
 ro.soc.manufacturer=QTI
+ro.vendor.board.family=f-canoe
 
 # Sony
 vendor.idd.product.name=pdx267
