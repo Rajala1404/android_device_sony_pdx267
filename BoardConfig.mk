@@ -169,7 +169,9 @@ VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
 
 # SEPolicy
 include device/qcom/sepolicy_vndr/SEPolicy.mk
-include hardware/sony/sepolicy/qti/SEPolicy.mk
+# hardware/sony comes from lineage.dependencies. breakfast syncs those only
+# after the board config has loaded once, so it must load without them.
+-include hardware/sony/sepolicy/qti/SEPolicy.mk
 
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 

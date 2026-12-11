@@ -272,7 +272,8 @@ These parts are built from source:
 
 ## Building
 
-After extracting the proprietary files:
+Extract the proprietary files first. `breakfast` reads the makefiles under
+`vendor/sony/pdx267` and fails without them.
 
 ```sh
 source build/envsetup.sh
@@ -281,7 +282,15 @@ brunch pdx267
 ```
 
 The first `breakfast` also syncs `hardware/sony` and the `kernel-6.12`
-snippet. `brunch` builds the kernel with Kleaf as part of the Android build.
+snippet from `lineage.dependencies`. It does this only after the product and
+board config load, because this device is not in LineageOS's device list. To
+sync them without `breakfast`, run this from the top of the tree:
+
+```sh
+vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
+```
+
+`brunch` builds the kernel with Kleaf as part of the Android build.
 
 ## Notes
 
