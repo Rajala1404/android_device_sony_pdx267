@@ -243,7 +243,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2594
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2595
 entries.
 
 These parts run as stock blobs:
