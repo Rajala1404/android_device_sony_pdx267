@@ -51,9 +51,12 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
     (
         'vendor/bin/poweropt-service',
+        'vendor/lib64/camera/components/com.qti.node.fd.so',
+        'vendor/lib64/hw/camera.qcom.core.so',
         'vendor/lib64/hw/libaudioeffecthal.qti.so',
         'vendor/lib64/libaodoptfeature.so',
         'vendor/lib64/libcamerapoweroptfeature.so',
+        'vendor/lib64/libcamxdumpinforecorder.so',
         'vendor/lib64/libgamepoweroptfeature.so',
         'vendor/lib64/liblearningmodule.so',
         'vendor/lib64/liboffscreenpoweroptfeature.so',
