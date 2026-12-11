@@ -246,7 +246,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2596
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2595
 entries.
 
 These parts run as stock blobs:
@@ -258,11 +258,18 @@ These parts run as stock blobs:
 - Trim Area (`tad`, `miscta`, `taimport`);
 - secd and SPC;
 - KeyMint: the TEE KeyMint and the SPU StrongBox KeyMint;
-- the QTI RIL, IMS, GNSS, sensors, audio PAL core, Codec2 and WFD.
+- audio: the AIDL HAL core (`libaudiocorehal.qti`, `libaudioeffecthal.qti`),
+  the PAL core (`libar-pal`), its AR, PCM, compress and voice sessions and its
+  PCM and compress streams, as on OnePlus sm8850;
+- the QTI RIL, IMS, GNSS, sensors, Codec2 and WFD.
+
+Where a stock library has the same name as a source module, the stock library
+replaces it.
 
 These parts are built from source:
 
-- AIDL audio HAL, PAL/AGM plugins and effects;
+- audio: the HAL service, AGM and its plugins, the other PAL streams and
+  devices, and the effects;
 - display (composer, allocator, mapper);
 - health, power, thermal, USB, boot control and memtrack;
 - NFC (`android.hardware.nfc2-service.nxp`);
