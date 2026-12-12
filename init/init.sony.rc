@@ -109,6 +109,13 @@ on property:sys.boot_completed=1
     write /sys/class/battchg_ext/bootup_shutdown_phase 3
     write /sys/class/power_supply/battery/uevent change
 
+# thermal-engine starts before the modem is up and only reads the cooling
+# devices once. The modem ones (modem_*_dsc, pa_*_dsc, mmw*_dsc) appear when
+# the modem's QMI TMD service comes up, so restart it to pick them up.
+# tznl_bypass reuses the virtual thermal zones of the first run.
+on property:sys.boot_completed=1
+    restart thermal-engine
+
 on property:sys.shutdown.requested=*
     write /sys/class/battchg_ext/bootup_shutdown_phase 4
     write /sys/class/power_supply/battery/uevent change
