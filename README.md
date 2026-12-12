@@ -250,7 +250,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2596
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2627
 entries.
 
 These parts run as stock blobs:
@@ -258,7 +258,9 @@ These parts run as stock blobs:
 - the Sony camera stack, using the `vendor.somc.hardware.camera.provider` HAL;
 - the CS40L26 vibrator HAL;
 - the RBS fingerprint HAL;
-- the Sony display HAL;
+- display: the QTI display HAL (composer, allocator, mapper, SDM core) and
+  the Sony display HAL. The qcom-caf sm8850 SDM core is newer than this
+  Android 16 vendor partition, and the stock `libsdm-color` crashes in it;
 - Trim Area (`tad`, `miscta`, `taimport`);
 - secd and SPC;
 - KeyMint: the TEE KeyMint and the SPU StrongBox KeyMint;
@@ -274,7 +276,6 @@ These parts are built from source:
 
 - audio: the HAL service, AGM and its plugins, the other PAL streams and
   devices, and the effects;
-- display (composer, allocator, mapper);
 - health, power, thermal, USB, boot control and memtrack;
 - NFC (`android.hardware.nfc2-service.nxp`);
 - Lineage health (charging control through `battchg_ext`);

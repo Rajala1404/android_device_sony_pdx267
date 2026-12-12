@@ -1196,7 +1196,18 @@ vendor/bin/feature_enabler_client
 vendor/etc/init/feature_enabler_client.rc
 
 # Display (Gralloc)
+vendor/bin/hw/vendor.qti.hardware.display.allocator-service
+vendor/etc/init/vendor.qti.hardware.display.allocator-service.rc
+vendor/etc/vintf/manifest/mapper.qti.xml
+vendor/etc/vintf/manifest/vendor.qti.hardware.display.allocator-service.xml
+vendor/lib64/hw/android.hardware.graphics.mapper@4.0-impl-qti-display.so
+vendor/lib64/hw/mapper.qti.so
+vendor/lib64/libgralloc.qti.so
+vendor/lib64/libgralloccore.so
+vendor/lib64/libgrallocutils.so
+vendor/lib64/libmapperutils.so
 vendor/lib64/libmemutils.so
+vendor/lib64/vendor.qti.hardware.display.snapalloc-impl.so
 
 # Display (HDR)
 vendor/etc/libhdr_somc.xml
@@ -1205,10 +1216,28 @@ vendor/lib64/libhdr_backlight_adapter.so
 vendor/lib64/libhdr_tm.so
 
 # Display (HWC)
+vendor/bin/hw/vendor.qti.hardware.display.composer-service
+vendor/bin/hw/vendor.qti.hardware.display.demura-service
 vendor/bin/qguard
 vendor/etc/init/qguard.rc
+vendor/etc/init/vendor.qti.hardware.display.composer-service.rc:vendor/etc/init/vendor.qti.hardware.display.composer-service-stock.rc
+vendor/etc/init/vendor.qti.hardware.display.demura-service.rc
 vendor/etc/qguard.json
+vendor/etc/vintf/manifest/vendor.qti.hardware.display.composer-service3_v4.xml:vendor/etc/vintf/manifest/vendor.qti.hardware.display.composer-service3_v4-stock.xml
+vendor/etc/vintf/manifest/vendor.qti.hardware.display.demura-service.xml
 vendor/lib64/libcolor-default.so
+vendor/lib64/libdisplayconfig.qti.so
+vendor/lib64/libdisplaydebug.so
+vendor/lib64/libdrmutils.so
+vendor/lib64/libfilefinder.so
+vendor/lib64/libgpu_tonemapper.so
+vendor/lib64/libhistogram.so
+vendor/lib64/libqservice.so
+vendor/lib64/libsdedrm.so
+vendor/lib64/libsdmclient.so
+vendor/lib64/libsdmcore.so
+vendor/lib64/libsdmdal.so
+vendor/lib64/libsdmutils.so
 vendor/lib64/libvmmem.so
 vendor/lib64/vendor.qti.hardware.qdutils_disp@1.0.so
 
@@ -1832,6 +1861,8 @@ vendor/etc/init/vendor.qti.media.c2audio@1.0-service.rc
 vendor/etc/media_profiles_V1_0.xml
 vendor/etc/mem_logger_config.xml
 vendor/etc/qconfigpresets.json
+vendor/etc/seccomp_policy/c2audio.vendor.base-arm64.policy
+vendor/etc/seccomp_policy/c2audio.vendor.ext-arm64.policy
 vendor/etc/sv/mldfs/mldfs_dyn.dat
 vendor/etc/vintf/manifest/c2_manifest_vendor_audio.xml
 vendor/etc/vintf/manifest/vendor.qti.hardware.qconfig-service.xml

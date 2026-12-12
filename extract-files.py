@@ -50,6 +50,7 @@ blob_fixups: blob_fixups_user_type = {
     'system_ext/lib64/libwfdservice.so': blob_fixup()
         .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
     (
+        'vendor/bin/hw/vendor.qti.hardware.display.composer-service',
         'vendor/bin/poweropt-service',
         'vendor/lib64/camera/components/com.qti.node.fd.so',
         'vendor/lib64/hw/camera.qcom.core.so',
@@ -63,6 +64,8 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/libpowercallback.so',
         'vendor/lib64/libpowercore.so',
         'vendor/lib64/libpsmoptfeature.so',
+        'vendor/lib64/libsdmclient.so',
+        'vendor/lib64/libsdmcore.so',
         'vendor/lib64/libstandbyfeature.so',
         'vendor/lib64/libvideooptfeature.so',
     ): blob_fixup()
