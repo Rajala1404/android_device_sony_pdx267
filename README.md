@@ -17,11 +17,17 @@ properties, overlays and the blob list.
 
 ## Status
 
-**This tree has not been booted, and the Android build has not been run.**
+**The tree builds and boots LineageOS 24.0 to the setup wizard** on an XQ-GE54
+with the 73.1.A.2.100 firmware. In the log of that boot, these start without
+errors: the display (stock display HAL) and LiveDisplay, Wi-Fi (it scans),
+Bluetooth, NFC, the modem (the radio turns on), the five cameras, the sensors,
+GNSS, and the fingerprint, vibrator, thermal and audio HALs.
+
+Nothing has been tested in use yet: touch, calls, mobile data, camera capture,
+audio playback, fingerprint enrolment and charging are still unchecked.
+
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
-and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)). The rest was
-generated and cross-checked against the stock firmware. Every part still has
-to be tested on a device.
+and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 ### What has been checked
 
@@ -30,12 +36,15 @@ to be tested on a device.
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2594 entries were found;
-  - all 30 blob fixups applied, and the NEEDED entries and config edits they
-    produce were checked.
+  - all 2627 entries were found;
+  - the fixups of all 44 fixed-up blobs applied, and the NEEDED entries and
+    config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1488 modules and no duplicate module names;
+  - 1514 modules and no duplicate module names;
   - no clash with `device.mk` packages or copied files.
+- The SELinux policy (24.0 platform, `device/qcom/sepolicy`, `sepolicy_vndr`,
+  `hardware/sony`, `device/lineage/sepolicy` and this tree) compiles with
+  `checkpolicy` 3.9, and all neverallow rules pass.
 - Every vendor-specific shared library the blobs link against is either a
   blob here, or left to source exactly as in LineageOS' SM8850 OnePlus and
   Sony trees (for example `vendor.semc.hardware.aidldisplay-V2-ndk` from
@@ -51,9 +60,9 @@ to be tested on a device.
 ### What needs testing on a device
 
 - Kernel: the modules are built from Sony's 73.1.A.2.74 sources, while the
-  device trees and blobs are from 73.1.A.2.100. Check that the first-stage
-  modules load and that display, touch, camera, audio, WLAN, Bluetooth, NFC
-  and charging come up.
+  device trees and blobs are from 73.1.A.2.100. The first boot brought up the
+  display, cameras, sensors, WLAN, Bluetooth and NFC. Touch, audio output and
+  charging are still unchecked.
 - StrongBox: as on stock, the SPU KeyMint 4 blob serves `IKeyMintDevice/strongbox`.
   Its init script starts it when `ro.vendor.board.family` is `f-canoe` and
   `ro.vendor.qti.soc_name` is `canoe`. The eSE StrongBox in the stock vendor
@@ -63,7 +72,10 @@ to be tested on a device.
 - Codec2: the video service is relinked from `media.c2` V1 to V2, as on
   OnePlus SM8850.
 - SELinux: the policy comes from `sepolicy_vndr` and `hardware/sony` plus the
-  vibrator rules here. Expect denials to fix after the first boot.
+  rules here: the vibrator, Sony key provisioning (`keyprovd`, as in the stock
+  ODM policy), the camera and thermal properties, and wakeup and flash LED
+  sysfs nodes. The denials left in the first boot log are not allowed by the
+  stock policy either.
 - Camera: the Sony camera stack runs as stock blobs on top of CamX. Check the
   modes that use SNPE (bokeh and scene detection).
 
