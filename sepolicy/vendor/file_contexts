@@ -1,3 +1,9 @@
+# Key provisioning
+/vendor/bin/spu_install_keybox                                  u:object_r:spu_install_keybox_exec:s0
+
+# UFS
+/dev/0:0:0:0                                                    u:object_r:vendor_bsg_device:s0
+
 # Vibrator
 /vendor/bin/hw/android\.hardware\.vibrator-service\.cs40l26    u:object_r:hal_vibrator_default_exec:s0
 /vendor/bin/init\.cs40l26\.sh                                  u:object_r:vendor_cs40l26_init_shell_exec:s0

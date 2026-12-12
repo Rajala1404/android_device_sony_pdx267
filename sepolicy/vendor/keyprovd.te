@@ -1,0 +1,33 @@
+# Stock keyprovd rules that hardware/sony does not have.
+type spu_install_keybox_exec, exec_type, vendor_file_type, file_type;
+
+hal_client_domain(keyprovd, hal_drm)
+hal_client_domain(keyprovd, hal_keymint)
+hal_client_domain(keyprovd, vendor_hal_secd)
+
+wakelock_use(keyprovd)
+
+allow keyprovd hal_remotelyprovisionedcomponent_service:service_manager find;
+
+# QMI
+allow keyprovd self:{ socket qipcrtr_socket } create_socket_perms;
+allowxperm keyprovd self:{ socket qipcrtr_socket } ioctl msm_sock_ipc_ioctls;
+
+# Secure processing unit
+allow keyprovd spu_install_keybox_exec:file { rx_file_perms execute_no_trans };
+
+allow keyprovd {
+    vendor_spcom_device
+    vendor_spss_utils_device
+}:chr_file rw_file_perms;
+
+allow keyprovd {
+    vendor_dmabuf_qseecom_ta_heap_device
+    vendor_dmabuf_secure_sp_tz_heap_device
+    vendor_dmabuf_sp_hlos_heap_device
+    vendor_membuf_dev
+}:chr_file r_file_perms;
+
+allow keyprovd vendor_skp_device:chr_file getattr;
+
+set_prop(keyprovd, vendor_sdm_prop)

@@ -1,0 +1,7 @@
+# Flash LED
+genfscon sysfs /devices/platform/soc/c400000.arbiter/spmi-0/0-01/c426000.spmi:pmh0101@1:led-controller@ee00/leds u:object_r:sysfs_leds:s0
+
+# Wakeup sources
+genfscon sysfs /devices/platform/soc/1ac0000.qcom,qupv3_4_geni_se/1a80000.i2c/i2c-19/19-0028/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/1ac0000.qcom,qupv3_4_geni_se/1a88000.i2c/i2c-21/21-0028/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:pmic-glink/soc:pmic-glink:somc,battchg_ext/wakeup u:object_r:sysfs_wakeup:s0

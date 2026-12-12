@@ -1,0 +1,2 @@
+set_prop(vendor_init, vendor_display_always_on_prop)
+set_prop(vendor_init, vendor_dynamic_sensor_prop)
