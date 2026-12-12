@@ -5,7 +5,7 @@ init_daemon_domain(charge_service)
 
 wakelock_use(charge_service)
 
-allow charge_service kmsg_device:chr_file w_file_perms;
+allow charge_service kmsg_device:chr_file { getattr w_file_perms };
 
 # Cycle count and battery dates are kept in MiscTA
 unix_socket_connect(charge_service, tad, tad)
