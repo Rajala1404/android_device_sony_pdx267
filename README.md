@@ -24,10 +24,11 @@ unlock work. In the boot log, these also start without errors: the display
 modem (the radio turns on), the five cameras, the sensors, GNSS, and the
 vibrator, thermal and audio HALs.
 
-The stock camera app takes photos and records videos with every camera.
-Recorded videos did not play back, and the battery cycle count and capacity
-were missing; the current tree addresses both (see below), untested yet.
-Calls, mobile data and audio playback are still unchecked.
+The stock camera app takes photos and records videos with every camera, and
+the videos play. Battery cycle count and capacity are reported. Video colors
+while a video animates in or out, and the battery first use date, are
+addressed in the current tree but untested (see below). Calls, mobile data
+and audio playback are still unchecked.
 
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
 and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
@@ -39,11 +40,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2638 entries were found;
+  - all 2639 entries were found;
   - the fixups of all 45 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1524 modules and no duplicate module names;
+  - 1525 modules and no duplicate module names;
   - no clash with `device.mk` packages or copied files.
 - The SELinux policy (24.0 platform, `device/qcom/sepolicy`, `sepolicy_vndr`,
   `hardware/sony`, `device/lineage/sepolicy` and this tree) compiles with
@@ -90,12 +91,20 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   `vppservice` for Sony's video effect HAL (`IAidlSwiqi`). `vppservice`
   registers that HAL itself, which needs its VINTF fragment
   (`vendor.somc.hardware.videoeffect.xml`); without it every decoder start
-  waits 5 s and MediaCodec gives up first. Check that videos play in the
-  gallery and the camera app.
-- Battery health: Sony's battery driver reports only the cycle count and
-  learned capacity that `charge_service` stores in it (from MiscTA and
-  `battchg_ext`), so the stock daemon runs here as well. Check the cycle count
-  and capacity in Settings, and `charge_service` denials in the log.
+  waits 5 s and MediaCodec gives up first. Videos play now. They also showed
+  wrong colors while they animated in or out: the GPU then composes the video
+  layer with 3D LUTs from the composer, laid out for the QTI-patched
+  SurfaceFlinger on stock (RGB order, no EOTF), which AOSP's reads with red and
+  blue swapped. `vendor.display.disable_query_luts=1` keeps the composer from
+  handing them over; the display hardware still tone maps the video. Check
+  the colors while a video opens and closes, and whether frames still drop.
+- Battery health: Sony's battery driver reports only the cycle count, learned
+  capacity and battery dates that `charge_service` stores in it (from MiscTA
+  and `battchg_ext`), so the stock daemon runs here as well. The first use
+  date is recorded in MiscTA once by Sony's `BatteryFirstUsageChecker`, when
+  network time is known and no valid date is stored. There is no source for a
+  battery serial number or part status, on stock either. Check the cycle count,
+  capacity and first use date in Settings, and denials in the log.
 - Thermal: `thermal-engine` waits 1 s for its QMI servers and adds no modem
   cooling devices whose server comes up after that. Started with class main as
   on stock, it missed the modem's by 20 to 110 ms on three of four logged
@@ -103,8 +112,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   the other modem devices) every second. It now starts once the peripheral
   manager reports the modem online (`vendor.peripheral.modem.state=ONLINE`,
   0.2 to 0.3 s before the modem's server), or at boot completion if that never
-  happens. Check that the `Not found` messages are gone and the log has
-  `MODEM thermal mitigation available`.
+  happens. On the first boot with this, it started 66 ms after the modem and
+  logged no `Not found`.
 
 ## Kernel
 
@@ -289,7 +298,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2638
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2639
 entries.
 
 These parts run as stock blobs:
@@ -305,7 +314,8 @@ These parts run as stock blobs:
   the Sony display HAL. The qcom-caf sm8850 SDM core is newer than this
   Android 16 vendor partition, and the stock `libsdm-color` crashes in it;
 - Trim Area (`tad`, `miscta`, `taimport`);
-- `charge_service` (battery cycle count and learned capacity);
+- `charge_service` and `BatteryFirstUsageChecker` (battery cycle count,
+  learned capacity and first use date);
 - VPP (`vppservice`, with Sony's video effect HAL);
 - secd and SPC;
 - KeyMint: the TEE KeyMint and the SPU StrongBox KeyMint;
