@@ -114,6 +114,13 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   0.2 to 0.3 s before the modem's server), or at boot completion if that never
   happens. On the first boot with this, it started 66 ms after the modem and
   logged no `Not found`.
+- Refresh rate: the panel has 120, 60 and 15 Hz modes. With stock's 250 ms idle
+  timer, SurfaceFlinger dropped to 15 Hz between gestures, and a touch then
+  took about 100 ms to start the switch back to 120 Hz, so scrolling and zooming
+  began with a hitch. Stock's SurfaceFlinger has the QTI extension that wakes
+  the display early; AOSP's does not, so the timers are 4 s here, as on pdx245.
+  Settings now offers Smooth display and the minimum refresh rate. Check
+  whether gestures still hitch, and whether they do with a 120 Hz minimum.
 
 ## Kernel
 
