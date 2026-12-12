@@ -1197,9 +1197,9 @@ vendor/etc/init/feature_enabler_client.rc
 
 # Display (Gralloc)
 vendor/bin/hw/vendor.qti.hardware.display.allocator-service
-vendor/etc/init/vendor.qti.hardware.display.allocator-service.rc
-vendor/etc/vintf/manifest/mapper.qti.xml
-vendor/etc/vintf/manifest/vendor.qti.hardware.display.allocator-service.xml
+vendor/etc/init/vendor.qti.hardware.display.allocator-service.rc:vendor/etc/init/vendor.qti.hardware.display.allocator-service-stock.rc
+vendor/etc/vintf/manifest/mapper.qti.xml:vendor/etc/vintf/manifest/mapper.qti-stock.xml
+vendor/etc/vintf/manifest/vendor.qti.hardware.display.allocator-service.xml:vendor/etc/vintf/manifest/vendor.qti.hardware.display.allocator-service-stock.xml
 vendor/lib64/hw/android.hardware.graphics.mapper@4.0-impl-qti-display.so
 vendor/lib64/hw/mapper.qti.so
 vendor/lib64/libgralloc.qti.so
@@ -1221,10 +1221,10 @@ vendor/bin/hw/vendor.qti.hardware.display.demura-service
 vendor/bin/qguard
 vendor/etc/init/qguard.rc
 vendor/etc/init/vendor.qti.hardware.display.composer-service.rc:vendor/etc/init/vendor.qti.hardware.display.composer-service-stock.rc
-vendor/etc/init/vendor.qti.hardware.display.demura-service.rc
+vendor/etc/init/vendor.qti.hardware.display.demura-service.rc:vendor/etc/init/vendor.qti.hardware.display.demura-service-stock.rc
 vendor/etc/qguard.json
 vendor/etc/vintf/manifest/vendor.qti.hardware.display.composer-service3_v4.xml:vendor/etc/vintf/manifest/vendor.qti.hardware.display.composer-service3_v4-stock.xml
-vendor/etc/vintf/manifest/vendor.qti.hardware.display.demura-service.xml
+vendor/etc/vintf/manifest/vendor.qti.hardware.display.demura-service.xml:vendor/etc/vintf/manifest/vendor.qti.hardware.display.demura-service-stock.xml
 vendor/lib64/libcolor-default.so
 vendor/lib64/libdisplayconfig.qti.so
 vendor/lib64/libdisplaydebug.so
