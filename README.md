@@ -87,11 +87,6 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   snapshot fails and the provider aborts to restart the camera. Check that
   the stock camera app takes photos and videos with all cameras, and the
   modes that use SNPE (bokeh and scene detection).
-- Thermal: `thermal-engine` starts about a second before the modem is up and
-  reads the cooling devices only once, so it would miss the modem ones
-  (`modem_*_dsc`, `pa_*_dsc`, `mmw*_dsc`) and Sony's `somc_dev_monitor` would
-  log "Not found" every second. `init.sony.rc` restarts it when boot
-  completes. Check that those errors are gone.
 
 ## Kernel
 
