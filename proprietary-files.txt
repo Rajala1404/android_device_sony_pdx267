@@ -469,6 +469,14 @@ vendor/lib64/vendor.somc.camera.device-impl.so
 vendor/lib64/vendor.somc.hardware.videoeffect-V1-impl.so
 vendor/lib64/vendor.somc.hardware.videoeffect-V1-ndk.so
 
+# Camera app
+product/app/CameraAddonPermission/CameraAddonPermission.apk;PRESIGNED
+product/app/CameraCommonPermission/CameraCommonPermission.apk;PRESIGNED
+product/etc/permissions/jp.co.sony.mc.cameraapp.xml
+product/priv-app/CameraCommon/CameraCommon.apk;PRESIGNED
+product/priv-app/CameraPanorama-Chikugo/CameraPanorama-Chikugo.apk;PRESIGNED
+product/priv-app/SomcCameraApp-Chikugo/SomcCameraApp-Chikugo.apk;PRESIGNED
+
 # Camera configs
 vendor/etc/camera/camxoverridesettings.txt
 
