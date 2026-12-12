@@ -24,10 +24,10 @@ unlock work. In the boot log, these also start without errors: the display
 modem (the radio turns on), the five cameras, the sensors, GNSS, and the
 vibrator, thermal and audio HALs.
 
-The camera did not open on the first builds: Sony's camera stack waits for the
-key provisioning daemon (`keyprovd`), which SELinux blocked. The current tree
-allows it, but this has not been tested yet. Calls, mobile data, audio
-playback and charging are also still unchecked.
+The stock camera app takes photos and records videos with every camera.
+Recorded videos did not play back, and the battery cycle count and capacity
+were missing; the current tree addresses both (see below), untested yet.
+Calls, mobile data and audio playback are still unchecked.
 
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
 and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
@@ -39,11 +39,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2636 entries were found;
+  - all 2638 entries were found;
   - the fixups of all 44 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1522 modules and no duplicate module names;
+  - 1524 modules and no duplicate module names;
   - no clash with `device.mk` packages or copied files.
 - The SELinux policy (24.0 platform, `device/qcom/sepolicy`, `sepolicy_vndr`,
   `hardware/sony`, `device/lineage/sepolicy` and this tree) compiles with
@@ -75,18 +75,32 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - Codec2: the video service is relinked from `media.c2` V1 to V2, as on
   OnePlus SM8850.
 - SELinux: the policy comes from `sepolicy_vndr` and `hardware/sony` plus the
-  rules here: the vibrator, Sony key provisioning (`keyprovd`, as in the stock
-  ODM policy), the camera and thermal properties, and wakeup and flash LED
-  sysfs nodes. The denials left in the first boot log are not allowed by the
-  stock policy either.
+  rules here: the vibrator, Sony key provisioning (`keyprovd`) and
+  `charge_service` (both as in the stock ODM policy), the camera and thermal
+  properties, and wakeup and flash LED sysfs nodes. The denials left in the
+  first boot log are not allowed by the stock policy either.
 - Camera: the Sony camera stack runs as stock blobs on top of CamX. Opening a
   camera needs `keyprovd` to set `vendor.sdm.wakeup`: before that, secd reports
   its key service as not ready, Sony's OpenCL kernels (`libsomc_chokoball*`)
   cannot be prepared and the open never returns. Photos are processed on the
   DSP through QNN: without the HTP V81 libraries (`libQnnHtpV81*`) the
-  snapshot fails and the provider aborts to restart the camera. Check that
-  the stock camera app takes photos and videos with all cameras, and the
+  snapshot fails and the provider aborts to restart the camera. Check the
   modes that use SNPE (bokeh and scene detection).
+- Video playback: the QTI hardware decoders run Sony's VPP filter, which asks
+  `vppservice` for Sony's video effect HAL (`IAidlSwiqi`). `vppservice`
+  registers that HAL itself, which needs its VINTF fragment
+  (`vendor.somc.hardware.videoeffect.xml`); without it every decoder start
+  waits 5 s and MediaCodec gives up first. Check that videos play in the
+  gallery and the camera app.
+- Battery health: Sony's battery driver reports only the cycle count and
+  learned capacity that `charge_service` stores in it (from MiscTA and
+  `battchg_ext`), so the stock daemon runs here as well. Check the cycle count
+  and capacity in Settings, and `charge_service` denials in the log.
+- Thermal: `thermal-engine` waits 1 s for its QMI servers and adds no modem
+  cooling devices whose server comes up after that. On the logged boots the
+  modem's came up 20 to 110 ms too late in three of four, and Sony's device
+  monitor then logs `Not found modem_lte_dsc` (and the other modem devices)
+  every second. The init scripts and boot configuration match stock.
 
 ## Kernel
 
@@ -271,7 +285,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2636
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2638
 entries.
 
 These parts run as stock blobs:
@@ -287,6 +301,8 @@ These parts run as stock blobs:
   the Sony display HAL. The qcom-caf sm8850 SDM core is newer than this
   Android 16 vendor partition, and the stock `libsdm-color` crashes in it;
 - Trim Area (`tad`, `miscta`, `taimport`);
+- `charge_service` (battery cycle count and learned capacity);
+- VPP (`vppservice`, with Sony's video effect HAL);
 - secd and SPC;
 - KeyMint: the TEE KeyMint and the SPU StrongBox KeyMint;
 - audio: the AIDL HAL core (`libaudiocorehal.qti`, `libaudioeffecthal.qti`),
