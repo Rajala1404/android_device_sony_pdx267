@@ -39,11 +39,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2633 entries were found;
+  - all 2636 entries were found;
   - the fixups of all 44 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1519 modules and no duplicate module names;
+  - 1522 modules and no duplicate module names;
   - no clash with `device.mk` packages or copied files.
 - The SELinux policy (24.0 platform, `device/qcom/sepolicy`, `sepolicy_vndr`,
   `hardware/sony`, `device/lineage/sepolicy` and this tree) compiles with
@@ -82,9 +82,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - Camera: the Sony camera stack runs as stock blobs on top of CamX. Opening a
   camera needs `keyprovd` to set `vendor.sdm.wakeup`: before that, secd reports
   its key service as not ready, Sony's OpenCL kernels (`libsomc_chokoball*`)
-  cannot be prepared and the open never returns. Check that the stock camera
-  app opens all cameras, and the modes that use SNPE (bokeh and scene
-  detection).
+  cannot be prepared and the open never returns. Photos are processed on the
+  DSP through QNN: without the HTP V81 libraries (`libQnnHtpV81*`) the
+  snapshot fails and the provider aborts to restart the camera. Check that
+  the stock camera app takes photos and videos with all cameras, and the
+  modes that use SNPE (bokeh and scene detection).
 
 ## Kernel
 
@@ -269,7 +271,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2633
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2636
 entries.
 
 These parts run as stock blobs:
