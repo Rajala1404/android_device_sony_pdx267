@@ -2733,6 +2733,10 @@ vendor/lib64/qti.video.utils.videobufferlayout.so
 vendor/bin/vppservice
 vendor/etc/init/vppservice.rc
 vendor/etc/vintf/manifest/vendor.qti.hardware.vpp-service.xml
+# vppservice registers Sony's video effect HAL (IAidlSwiqi) through
+# libswiqisettinghelper.so. Without the declaration the registration fails and
+# every hardware decoder start waits 5 s for the HAL, longer than MediaCodec.
+vendor/etc/vintf/manifest/vendor.somc.hardware.videoeffect.xml
 vendor/lib64/libpfter.so
 vendor/lib64/libswiqisettinghelper.so
 vendor/lib64/libvideokeymgr.so
