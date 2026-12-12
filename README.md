@@ -17,14 +17,17 @@ properties, overlays and the blob list.
 
 ## Status
 
-**The tree builds and boots LineageOS 24.0 to the setup wizard** on an XQ-GE54
-with the 73.1.A.2.100 firmware. In the log of that boot, these start without
-errors: the display (stock display HAL) and LiveDisplay, Wi-Fi (it scans),
-Bluetooth, NFC, the modem (the radio turns on), the five cameras, the sensors,
-GNSS, and the fingerprint, vibrator, thermal and audio HALs.
+**The tree builds and boots LineageOS 24.0** on an XQ-GE54 with the
+73.1.A.2.100 firmware. Touch, the setup wizard, and fingerprint enrolment and
+unlock work. In the boot log, these also start without errors: the display
+(stock display HAL) and LiveDisplay, Wi-Fi (it scans), Bluetooth, NFC, the
+modem (the radio turns on), the five cameras, the sensors, GNSS, and the
+vibrator, thermal and audio HALs.
 
-Nothing has been tested in use yet: touch, calls, mobile data, camera capture,
-audio playback, fingerprint enrolment and charging are still unchecked.
+The camera did not open on the first builds: Sony's camera stack waits for the
+key provisioning daemon (`keyprovd`), which SELinux blocked. The current tree
+allows it, but this has not been tested yet. Calls, mobile data, audio
+playback and charging are also still unchecked.
 
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
 and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
@@ -36,11 +39,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2627 entries were found;
+  - all 2633 entries were found;
   - the fixups of all 44 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1514 modules and no duplicate module names;
+  - 1519 modules and no duplicate module names;
   - no clash with `device.mk` packages or copied files.
 - The SELinux policy (24.0 platform, `device/qcom/sepolicy`, `sepolicy_vndr`,
   `hardware/sony`, `device/lineage/sepolicy` and this tree) compiles with
@@ -76,8 +79,12 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   ODM policy), the camera and thermal properties, and wakeup and flash LED
   sysfs nodes. The denials left in the first boot log are not allowed by the
   stock policy either.
-- Camera: the Sony camera stack runs as stock blobs on top of CamX. Check the
-  modes that use SNPE (bokeh and scene detection).
+- Camera: the Sony camera stack runs as stock blobs on top of CamX. Opening a
+  camera needs `keyprovd` to set `vendor.sdm.wakeup`: before that, secd reports
+  its key service as not ready, Sony's OpenCL kernels (`libsomc_chokoball*`)
+  cannot be prepared and the open never returns. Check that the stock camera
+  app opens all cameras, and the modes that use SNPE (bokeh and scene
+  detection).
 
 ## Kernel
 
@@ -262,12 +269,16 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2627
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2633
 entries.
 
 These parts run as stock blobs:
 
 - the Sony camera stack, using the `vendor.somc.hardware.camera.provider` HAL;
+- the Sony camera app (`SomcCameraApp-Chikugo`, with `CameraCommon`,
+  `CameraPanorama-Chikugo` and their permission packages). It replaces
+  Aperture (`PRODUCT_NO_CAMERA`). Its two stock "soft skin off" overlays are
+  rebuilt from source as `SomcCameraAppResTarget_Product`;
 - the CS40L26 vibrator HAL;
 - the RBS fingerprint HAL;
 - display: the QTI display HAL (composer, allocator, mapper, SDM core) and
