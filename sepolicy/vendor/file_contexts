@@ -1,3 +1,6 @@
+# Charging
+/vendor/bin/charge_service                                      u:object_r:charge_service_exec:s0
+
 # Key provisioning
 /vendor/bin/spu_install_keybox                                  u:object_r:spu_install_keybox_exec:s0
 

@@ -1044,6 +1044,11 @@ vendor/lib64/libmdsprpc.so
 vendor/lib64/libsdsprpc.so
 vendor/lib64/libsysmon_cdsp_skel.so
 
+# Charging
+# The battery driver only reports the cycle count and learned capacity that
+# charge_service stores in it (from MiscTA and battchg_ext).
+vendor/bin/charge_service
+
 # CNE
 vendor/app/CACertService/CACertService.apk
 vendor/app/CneApp/CneApp.apk;REQUIRED=CneApp.libvndfwk_detect_jni.qti_vendor_symlink

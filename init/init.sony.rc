@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Derived from /odm/etc/init/init.sony-platform.rc of XQ-GE54 73.1.A.2.100.
-# Sony diagnostic services (chargemon, charge_service, spcdeld, somc_reg_update,
-# pmic_key_reset) are not shipped and therefore not referenced here.
+# Sony diagnostic services (chargemon, spcdeld, somc_reg_update, pmic_key_reset)
+# are not shipped and therefore not referenced here.
 #
 
 on early-init
@@ -56,6 +56,8 @@ on early-boot
     chmod 0440 /sys/devices/dsi_panel_driver/panel_id
 
 on boot
+    start charge_service
+
     # Smart charging (also used by Lineage charging control)
     wait /sys/class/battchg_ext/smart_charging_activation
     write /sys/class/battchg_ext/smart_charging_activation 1
@@ -66,10 +68,21 @@ on boot
 
 on charger
     restart vendor.charger
+    start charge_service
 
     # backlight
     wait /sys/class/backlight/panel0-backlight/brightness 100
     chown system system /sys/class/backlight/panel0-backlight/brightness
+
+# Charge service: keeps the battery cycle count and learned capacity (MiscTA,
+# battchg_ext) and stores them in the battery driver, which reports them
+service charge_service /vendor/bin/charge_service
+    user system
+    # oem_2993 for MiscTA, wakelock for /sys/power/wake_lock
+    group system root oem_2993 wakelock
+    # Stock: writepid /dev/cpuset/system-background/tasks
+    task_profiles ServiceCapacityLow
+    disabled
 
 # TrimArea daemon
 # Last 2 args: start block (block size 128k), number of blocks (partition size / 128k)
