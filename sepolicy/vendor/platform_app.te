@@ -1,0 +1,4 @@
+# Sony's BatteryFirstUsageChecker, platform signed as on stock, stores the
+# battery's first use date in MiscTA
+allow platform_app hal_miscta_service:service_manager find;
+binder_call(platform_app, vendor_hal_miscta_default)
