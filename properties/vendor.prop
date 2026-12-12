@@ -128,6 +128,11 @@ vendor.display.disable_excl_rect_partial_fb=1
 vendor.display.disable_fp16_support=1
 vendor.display.disable_hw_recovery_dump=1
 vendor.display.disable_offline_rotator=1
+# The composer gives SurfaceFlinger 3D LUTs for video layers it has to compose
+# on the GPU. They are laid out for the QTI-patched SurfaceFlinger on stock (RGB
+# order, no EOTF), so AOSP's swaps red and blue: videos showed wrong colors
+# while they animated. Not on stock, which has that SurfaceFlinger.
+vendor.display.disable_query_luts=1
 vendor.display.disable_scaler=0
 vendor.display.disable_sdr_dimming=0
 vendor.display.disable_sdr_histogram=1
