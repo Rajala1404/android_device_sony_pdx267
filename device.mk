@@ -316,7 +316,6 @@ PRODUCT_PACKAGES += \
     FrameworksResTarget_Product \
     FrameworksResTarget_Vendor \
     NcmTetheringOverlay \
-    SecureElementResTarget_Vendor \
     ServiceWifiRes-Pdx267-Overlay \
     SettingsProviderResTarget_Product \
     SettingsResCommon_Sys \
