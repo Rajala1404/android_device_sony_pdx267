@@ -1,6 +1,6 @@
 # Camera
-vendor.camera.calibration.mode          u:object_r:somc_camera_prop:s0
-vendor.camera.factory.serial            u:object_r:somc_camera_prop:s0
+vendor.camera.calibration.mode          u:object_r:vendor_somc_camera_prop:s0
+vendor.camera.factory.serial            u:object_r:vendor_somc_camera_prop:s0
 
 # Thermal
 vendor.thermal.thermal-engine_ready     u:object_r:vendor_somc_thermal_prop:s0
