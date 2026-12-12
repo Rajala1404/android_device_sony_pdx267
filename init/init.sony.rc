@@ -117,6 +117,18 @@ on property:persist.vendor.battery.smt_chg=charging_suspend
 on property:persist.vendor.battery.smt_chg=charging_resume
     write /sys/class/battchg_ext/smart_charging_interruption 0
 
+# thermal-engine waits one second for its QMI servers when it starts and never
+# adds the modem cooling devices whose server comes up later. Started with
+# class main, it often misses the modem's. extract-files.py marks it disabled:
+# start it once the peripheral manager has brought the modem up, which is a few
+# hundred milliseconds before the modem's server, or when boot completes in
+# case the modem does not come up.
+on property:vendor.peripheral.modem.state=ONLINE
+    start thermal-engine
+
+on property:sys.boot_completed=1
+    start thermal-engine
+
 # Boot and shutdown notifications for the charger driver
 on property:sys.boot_completed=1
     write /sys/class/battchg_ext/bootup_shutdown_phase 3

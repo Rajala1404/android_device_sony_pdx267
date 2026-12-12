@@ -88,6 +88,8 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/etc/gps.conf': blob_fixup()
         .binary_regex_replace(b'com.sonymobile.gps.locationattribution', b'com.google.android.carrierlocation')
         .binary_regex_replace(b'DEBUG_LEVEL = 3', b'DEBUG_LEVEL = 2'),
+    'vendor/etc/init/init_thermal-engine-v2.rc': blob_fixup()
+        .regex_replace(r'(service thermal-engine .*\n)', r'\1\tdisabled\n'),
     (
         'vendor/etc/media_codecs_canoe_sku1.xml',
         'vendor/etc/media_codecs_canoe_sku2.xml',

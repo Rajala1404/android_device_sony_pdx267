@@ -40,7 +40,7 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
   - all 2638 entries were found;
-  - the fixups of all 44 fixed-up blobs applied, and the NEEDED entries and
+  - the fixups of all 45 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
   - 1524 modules and no duplicate module names;
@@ -97,10 +97,14 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   `battchg_ext`), so the stock daemon runs here as well. Check the cycle count
   and capacity in Settings, and `charge_service` denials in the log.
 - Thermal: `thermal-engine` waits 1 s for its QMI servers and adds no modem
-  cooling devices whose server comes up after that. On the logged boots the
-  modem's came up 20 to 110 ms too late in three of four, and Sony's device
-  monitor then logs `Not found modem_lte_dsc` (and the other modem devices)
-  every second. The init scripts and boot configuration match stock.
+  cooling devices whose server comes up after that. Started with class main as
+  on stock, it missed the modem's by 20 to 110 ms on three of four logged
+  boots, and Sony's device monitor then logged `Not found modem_lte_dsc` (and
+  the other modem devices) every second. It now starts once the peripheral
+  manager reports the modem online (`vendor.peripheral.modem.state=ONLINE`,
+  0.2 to 0.3 s before the modem's server), or at boot completion if that never
+  happens. Check that the `Not found` messages are gone and the log has
+  `MODEM thermal mitigation available`.
 
 ## Kernel
 
