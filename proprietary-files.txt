@@ -1948,6 +1948,12 @@ vendor/etc/public.libraries.txt
 
 # Neural networks
 vendor/lib64/qnn/libQnnHtp.so
+vendor/lib64/qnn/libQnnHtpV81Stub.so
+# Hexagon libraries, in /vendor/lib64/rfsa/adsp/qnn on stock. FastRPC also
+# searches /vendor/lib/rfsa/adsp, and extract-utils cannot have rfsa
+# directories under both lib and lib64.
+vendor/lib64/rfsa/adsp/qnn/libQnnHtpV81.so:vendor/lib/rfsa/adsp/libQnnHtpV81.so
+vendor/lib64/rfsa/adsp/qnn/libQnnHtpV81Skel.so:vendor/lib/rfsa/adsp/libQnnHtpV81Skel.so
 
 # NFC
 vendor/etc/libnfc-nci.conf
