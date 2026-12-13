@@ -148,6 +148,36 @@ vendor.display.enable_rc_support=1
 vendor.display.enable_rounded_corner=1
 vendor.display.vds_allow_hwc=1
 
+# Stock's SurfaceFlinger gets its work durations per refresh rate from
+# Qualcomm's composer extension: table 6 of advanced_sf_offsets.xml (selected
+# by vendor.display.target.version on canoe), and three quarters of a frame
+# for SurfaceFlinger below 60 Hz. LineageOS's SurfaceFlinger reads the same
+# values from these properties.
+debug.sf.early.sf.duration.120=10333333
+debug.sf.earlyGl.sf.duration.120=10333333
+debug.sf.late.sf.duration.120=10333333
+debug.sf.early.app.duration.60=16666666
+debug.sf.early.sf.duration.60=15666666
+debug.sf.earlyGl.app.duration.60=16666666
+debug.sf.earlyGl.sf.duration.60=15666666
+debug.sf.late.app.duration.60=16666666
+debug.sf.late.sf.duration.60=15666666
+debug.sf.early.sf.duration.40=16500000
+debug.sf.earlyGl.sf.duration.40=16500000
+debug.sf.late.sf.duration.40=16500000
+debug.sf.early.sf.duration.30=16666666
+debug.sf.earlyGl.sf.duration.30=16666666
+debug.sf.late.sf.duration.30=16666666
+debug.sf.early.sf.duration.24=16666668
+debug.sf.earlyGl.sf.duration.24=16666668
+debug.sf.late.sf.duration.24=16666668
+debug.sf.early.sf.duration.20=16500000
+debug.sf.earlyGl.sf.duration.20=16500000
+debug.sf.late.sf.duration.20=16500000
+debug.sf.early.sf.duration.15=49999999
+debug.sf.earlyGl.sf.duration.15=49999999
+debug.sf.late.sf.duration.15=49999999
+
 # DRM
 drm.service.enabled=true
 vendor.wv.oemcrypto.debug.enable_external_display_check=true

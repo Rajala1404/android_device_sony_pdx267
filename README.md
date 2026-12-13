@@ -117,10 +117,15 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - Refresh rate: the panel has 120, 60 and 15 Hz modes, and SurfaceFlinger uses
   stock's timers (250 ms idle, 200 ms touch). Between gestures it drops to
   15 Hz, and a touch then takes about 100 ms to start the switch back to
-  120 Hz, so scrolling and zooming begin with a hitch. Stock's SurfaceFlinger
-  carries Qualcomm's extension (`QtiSurfaceFlingerExtension`), which sends the
-  composer an early wakeup through `libcomposerextn.qti`; LineageOS's has none.
-  Settings offers Smooth display and the minimum refresh rate.
+  120 Hz, as in stock's SurfaceFlinger. Scrolling and zooming begin with a
+  hitch. Stock's SurfaceFlinger also loads Qualcomm's composer extension
+  (`libcomposerextn.qti`), which wakes up the GPU and the display through the
+  perf HAL for the first frame after idle and passes it the frame rate and
+  SurfaceFlinger's threads; LineageOS's SurfaceFlinger has no hook for it. The
+  work durations per refresh rate that the extension gives stock's
+  SurfaceFlinger (table 6 of `advanced_sf_offsets.xml`, and three quarters of a
+  frame below 60 Hz) are set through LineageOS's `debug.sf.*.duration.<fps>`
+  properties. Settings offers Smooth display and the minimum refresh rate.
 
 ## Kernel
 
