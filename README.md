@@ -40,11 +40,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2639 entries were found;
+  - all 2644 entries were found;
   - the fixups of all 45 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1525 modules and no duplicate module names;
+  - 1530 modules and no duplicate module names;
   - no clash with `device.mk` packages or copied files.
 - The SELinux policy (24.0 platform, `device/qcom/sepolicy`, `sepolicy_vndr`,
   `hardware/sony`, `device/lineage/sepolicy` and this tree) compiles with
@@ -116,11 +116,20 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   logged no `Not found`.
 - Refresh rate: the panel has 120, 60 and 15 Hz modes, and SurfaceFlinger uses
   stock's timers (250 ms idle, 200 ms touch). Between gestures it drops to
-  15 Hz, and a touch then takes about 100 ms to start the switch back to
-  120 Hz, so scrolling and zooming begin with a hitch. Stock's SurfaceFlinger
-  carries Qualcomm's extension (`QtiSurfaceFlingerExtension`), which sends the
-  composer an early wakeup through `libcomposerextn.qti`; LineageOS's has none.
-  Settings offers Smooth display and the minimum refresh rate.
+  15 Hz, and a touch then takes about 100 ms to start the switch back to 120 Hz,
+  as in stock's SurfaceFlinger. Scrolling and zooming began with a hitch.
+  Stock's SurfaceFlinger also drives Qualcomm's composer extension
+  (`libcomposerextn.qti`), which LineageOS's does not; the `frameworks/native`
+  fork in the local manifest hooks it up at the same points. The first frame
+  after idle then wakes up the GPU and the display through the perf HAL (hints
+  `0x1098` to `0x109A`), the perf HAL gets the frame rate and sets the CPU
+  scheduler window and memory latency sampling for it (`0x1094`: 2 ticks at
+  120 Hz, 4 at 60 Hz) and the SurfaceFlinger and RenderEngine thread ids, and
+  SurfaceFlinger takes its work duration per refresh rate from
+  `advanced_sf_offsets.xml`. Check that `QtiDisplayExtension` logs that it was
+  created and sent the thread ids, whether gestures still start with a hitch,
+  and denials for `surfaceflinger`. Settings offers Smooth display and the
+  minimum refresh rate.
 
 ## Kernel
 
@@ -233,8 +242,9 @@ This tree needs a lineage-24.0 checkout. SM8850 support (`device/qcom/sepolicy_v
 passes neither `TARGET_KERNEL_BAZEL_FLAGS` nor the unsafe DDK headers flag to
 Kleaf.
 
-Put this tree and the three kernel repositories in a local manifest, all on
-branch `lineage-24.0`, as `.repo/local_manifests/pdx267.xml`:
+Put this tree, the three kernel repositories and the `frameworks/native` fork
+in a local manifest, all on branch `lineage-24.0`, as
+`.repo/local_manifests/pdx267.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -248,10 +258,18 @@ branch `lineage-24.0`, as `.repo/local_manifests/pdx267.xml`:
            name="android_kernel_sony_sm8850-modules" remote="pdx267" revision="lineage-24.0" />
   <project path="kernel/platform/kernel-6.12/vendor/sony/sm8850-devicetrees"
            name="android_kernel_sony_sm8850-devicetrees" remote="pdx267" revision="lineage-24.0" />
+  <remove-project name="LineageOS/android_frameworks_native" />
+  <project path="frameworks/native"
+           name="android_frameworks_native" remote="pdx267" revision="lineage-24.0" />
 </manifest>
 ```
 
-Both entries matter:
+The `frameworks/native` fork is LineageOS's with one commit on top, which
+makes SurfaceFlinger drive Qualcomm's composer extension as stock's does (see
+the refresh rate note above). Without it the build still works; the extension
+libraries are then installed but unused.
+
+The device tree and kernel entries matter in particular:
 
 - `breakfast` fetches what `lineage.dependencies` lists (`hardware/sony` and
   the `kernel-6.12` snippet) only for a device tree that a local manifest lists
@@ -305,7 +323,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2639
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2644
 entries.
 
 These parts run as stock blobs:
@@ -320,6 +338,8 @@ These parts run as stock blobs:
 - display: the QTI display HAL (composer, allocator, mapper, SDM core) and
   the Sony display HAL. The qcom-caf sm8850 SDM core is newer than this
   Android 16 vendor partition, and the stock `libsdm-color` crashes in it;
+- Qualcomm's composer extension for SurfaceFlinger (`libcomposerextn.qti`)
+  and its perf HAL client (`libqti-perfd-client_system`);
 - Trim Area (`tad`, `miscta`, `taimport`);
 - `charge_service` and `BatteryFirstUsageChecker` (battery cycle count,
   learned capacity and first use date);

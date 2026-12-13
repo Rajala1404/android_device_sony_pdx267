@@ -1296,6 +1296,17 @@ vendor/etc/adaptive_color_config.xml
 vendor/etc/init/vendor.semc.hardware.aidldisplay-somc.rc
 vendor/etc/vintf/manifest/vendor.semc.hardware.aidldisplay-somc.xml
 
+# Display (SurfaceFlinger extension)
+# Qualcomm's composer extension, which SurfaceFlinger loads when
+# vendor.display.enable_display_extensions is set. It sends the perf HAL early
+# wakeup, frame rate and compositor thread hints through
+# libqti-perfd-client_system.so, and reads advanced_sf_offsets.xml.
+system/lib64/vendor.qti.hardware.perf2-V1-ndk.so:system_ext/lib64/vendor.qti.hardware.perf2-V1-ndk.so
+system_ext/lib64/libcomposerextn.qti.so
+system_ext/lib64/libqti-perfd-client_system.so
+system_ext/lib64/vendor.qti.hardware.limits@1.0.so
+system_ext/lib64/vendor.qti.hardware.limits@1.1.so
+
 # Display configs
 vendor/etc/display/advanced_sf_offsets.xml
 vendor/etc/display/backlight_calib_nt37801_amoled_cmd_mode_dsi_csot_panel_with_DSC.xml
@@ -2059,7 +2070,7 @@ vendor/lib64/libstandbyfeature.so
 vendor/lib64/libvideooptfeature.so
 vendor/lib64/vendor.qti.hardware.iop@1.0.so
 vendor/lib64/vendor.qti.hardware.iop@2.0.so
-vendor/lib64/vendor.qti.hardware.perf2-V1-ndk.so
+vendor/lib64/vendor.qti.hardware.perf2-V1-ndk.so;MODULE_SUFFIX=_vendor
 vendor/lib64/vendor.qti.hardware.power.powermodule-V1-ndk.so
 
 # Peripheral manager
