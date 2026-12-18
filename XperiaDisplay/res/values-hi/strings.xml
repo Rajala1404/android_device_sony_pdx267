@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">छवि गुणवत्ता सेटिंग</string>
+    <string name="high_refresh_rate_category">उच्च रिफ्रैश दर</string>
+    <string name="high_refresh_rate_title">उच्च रीफ़्रेश दर का उपयोग करें</string>
+    <string name="high_refresh_rate_summary">साफ़ डिस्प्ले के लिए रिफ्रैश दर को अधिकतम 120Hz पर सेट करें. इसे चालू करने से बैटरी की खपत बढ़ जाएगी.</string>
+    <string name="realtime_hdr_drive_title">रीयल-टाइम HDR ड्राइव</string>
+    <string name="realtime_hdr_drive_summary">HDR सामग्री के प्रत्येक फ़्रेम को आपके देखने के माहौल के अनुसार दृश्यता के लिए अनुकूलित किया जाएगा</string>
+    <string name="auto_creator_mode_title">स्वतः क्रिएटर मोड</string>
+    <string name="auto_creator_mode_summary">क्रिएटर मोड स्वचालित रूप से विशिष्ट अनुप्रयोगों पर लागू होता है</string>
+    <string name="disabled_by_creator_mode">फ़ंक्शन अक्षम है क्योंकि क्रिएटर मोड सक्षम है</string>
+</resources>

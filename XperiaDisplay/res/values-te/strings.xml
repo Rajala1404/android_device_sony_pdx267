@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">చిత్ర నాణ్యత సెట్టింగ్‌లు</string>
+    <string name="high_refresh_rate_category">అధిక రిఫ్రెష్ రేటు</string>
+    <string name="high_refresh_rate_title">అధిక రిఫ్రెష్ రేటు వాడు</string>
+    <string name="high_refresh_rate_summary">అనుకూల ప్రదర్శన కోసం రిఫ్రెష్ రేటును గరిష్టంగా 120Hzకు సెట్ చేయండి. దీన్ని ఆన్ చేయడం వలన బ్యాటరీ వినియోగాన్ని పెంచుతుంది.</string>
+    <string name="realtime_hdr_drive_title">నిజ సమయ HDR డ్రైవ్‌</string>
+    <string name="realtime_hdr_drive_summary">HDR విషయం యొక్క ప్రతి ఫ్రేమ్ మీ వీక్షణ పరిస్థితి ప్రకారం విజుబిలిటీ కోసం ఆప్టిమైజ్ చేయబడుతుంది</string>
+    <string name="auto_creator_mode_title">స్వీయ రూపకల్పన విధానం</string>
+    <string name="auto_creator_mode_summary">రూపకల్పన విధానం నిర్దిష్ట అప్లి. స్వయంచాలకంగా వర్తించబడుతుం.</string>
+    <string name="disabled_by_creator_mode">రూపకల్పన విధానం ఎనేబుల్‌లో ఉన్న కారణంగా చర్య డిసేబుల్ చేయబడింది</string>
+</resources>

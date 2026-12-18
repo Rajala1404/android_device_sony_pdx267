@@ -10,12 +10,13 @@
     <PreferenceCategory
         app:key="refresh_rate"
         app:iconSpaceReserved="false"
-        app:title="@string/refresh_rate_category">
+        app:title="@string/high_refresh_rate_category">
 
         <SwitchPreferenceCompat
             app:key="high_refresh_rate"
             app:iconSpaceReserved="false"
             app:persistent="false"
+            app:summary="@string/high_refresh_rate_summary"
             app:title="@string/high_refresh_rate_title" />
 
         <ListPreference
@@ -28,9 +29,8 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        app:key="picture"
-        app:iconSpaceReserved="false"
-        app:title="@string/picture_category">
+        app:key="image_quality"
+        app:iconSpaceReserved="false">
 
         <SwitchPreferenceCompat
             app:defaultValue="true"
@@ -50,7 +50,7 @@
             app:defaultValue="true"
             app:iconSpaceReserved="false"
             app:key="camera_creator_mode"
-            app:summary="@string/camera_creator_mode_summary"
-            app:title="@string/camera_creator_mode_title" />
+            app:summary="@string/auto_creator_mode_summary"
+            app:title="@string/auto_creator_mode_title" />
     </PreferenceCategory>
 </PreferenceScreen>

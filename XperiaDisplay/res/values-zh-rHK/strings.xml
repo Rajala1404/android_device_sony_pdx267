@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">影像品質設定</string>
+    <string name="high_refresh_rate_category">高刷新率</string>
+    <string name="high_refresh_rate_title">使用高刷新率</string>
+    <string name="high_refresh_rate_summary">將刷新率設為最高120Hz，使畫面顯示更流暢。開啟此模式會增加電池消耗量。</string>
+    <string name="min_refresh_rate_title">最低螢幕更新頻率</string>
+    <string name="realtime_hdr_drive_title">實時HDR功能</string>
+    <string name="realtime_hdr_drive_summary">每幀HDR內容都會因應您的觀賞環境而優化可視度</string>
+    <string name="adaptive_color_title">自動調校色彩</string>
+    <string name="adaptive_color_summary">根據環境和使用條件自動調校畫面色彩</string>
+    <string name="auto_creator_mode_title">自動原創模式</string>
+    <string name="auto_creator_mode_summary">原創模式會自動套用到特定應用程式</string>
+    <string name="disabled_by_creator_mode">此功能因為原創模式啟用而停用</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's English variants of these settings, from stock's color gamut settings -->
+<resources>
+    <string name="realtime_hdr_drive_summary">Each frame of HDR content will be optimised for visibility according to your viewing environment</string>
+    <string name="adaptive_color_title">Adaptive colour</string>
+    <string name="adaptive_color_summary">Automatically adjusts the screen colour to the environment and conditions of use</string>
+    <string name="disabled_by_creator_mode">Function disabled because Creator mode is enabled</string>
+</resources>

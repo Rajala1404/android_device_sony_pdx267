@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">ഇമേജ് നിലവാര ക്രമീകരണം</string>
+    <string name="high_refresh_rate_category">ഉയർന്ന പുതുക്കൽ നിരക്ക്</string>
+    <string name="high_refresh_rate_title">ഉയർന്ന പുതുക്കൽ നിരക്ക് ഉപയോ.</string>
+    <string name="high_refresh_rate_summary">സുഗമമായ ഡിസ്‌പ്ലേയ്‌ക്കായി പുതുക്കൽ നിരക്ക് പരമാ. 120Hz-ലേക്ക് ക്രമീകരിക്കുക. ഇത് ഓണാക്കുന്നത് ബാറ്ററി ഉപഭോഗം വർദ്ധിപ്പിക്കും.</string>
+    <string name="realtime_hdr_drive_title">തത്സമയ HDR ഡ്രൈവ്</string>
+    <string name="realtime_hdr_drive_summary">കാണൽ സാഹചര്യത്തിന് ചേരുന്ന ദൃശ്യപരതയ്‌ക്കായി ഓരോ HDR ഉള്ളടക്ക ഫ്രെയിമും അനുയോജ്യമാക്കും</string>
+    <string name="auto_creator_mode_title">ഓട്ടോ ക്രിയേറ്റർ മോഡ്</string>
+    <string name="auto_creator_mode_summary">ക്രിയേറ്റർ മോഡ് നിശ്ചിത ആപ്പുകളിൽ സ്വയ. പ്രയോ.</string>
+    <string name="disabled_by_creator_mode">ക്രിയേറ്റർ മോഡ് പ്രവർത്തനസജ്ജമാക്കിയതിനാൽ പ്രവർത്തനം നിർത്തി</string>
+</resources>

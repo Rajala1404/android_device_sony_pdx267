@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Setări pentru calitatea imaginii</string>
+    <string name="high_refresh_rate_category">Rată ridicată de reîmprospătare</string>
+    <string name="high_refresh_rate_title">Utilizați Rată ridicată de împrospătare</string>
+    <string name="high_refresh_rate_summary">Setați rata de împrospătare la max. 120 Hz pentru o afișare mai cursivă. Activarea acestei setări va creşte consumul bateriei.</string>
+    <string name="min_refresh_rate_title">Rata minimă de împrospătare</string>
+    <string name="realtime_hdr_drive_title">Unitate HDR în timp real</string>
+    <string name="realtime_hdr_drive_summary">Fiecare chenar de conținut HDR va fi optimizat pentru vizibilitate conform mediului dvs. de vizualizare</string>
+    <string name="adaptive_color_title">Culoare adaptivă</string>
+    <string name="adaptive_color_summary">Reglează automat culoarea ecranului în funcție de mediu și de condițiile de utilizare</string>
+    <string name="auto_creator_mode_title">Mod Creator automat</string>
+    <string name="auto_creator_mode_summary">Modul Creator se aplică automat pentru anumite aplicaţii</string>
+    <string name="disabled_by_creator_mode">Funcţia a fost dezactivată deoarece este activat modul Creator</string>
+</resources>

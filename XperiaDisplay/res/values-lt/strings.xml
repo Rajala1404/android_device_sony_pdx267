@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Vaizdo kokybės nustatymai</string>
+    <string name="high_refresh_rate_category">Aukštas atnaujinimo dažnis</string>
+    <string name="high_refresh_rate_title">Naudokite aukštą atnaujinimo dažnį</string>
+    <string name="high_refresh_rate_summary">Nustatykite maks. 120 Hz dažnį, kad ekranas veiktų sklandžiau. Nustačius šį dažnį, padidės baterijos sunaudojimas.</string>
+    <string name="realtime_hdr_drive_title">Realaus laiko HDR funkcija</string>
+    <string name="realtime_hdr_drive_summary">Kiekvieno HDR turinio kadro matomumas bus optimizuotas pagal žiūrėjimo aplinką</string>
+    <string name="adaptive_color_title">Prisitaikanti spalva</string>
+    <string name="adaptive_color_summary">Automatiškai pritaiko ekrano spalvą prie aplinkos ir naudojimo sąlygų</string>
+    <string name="auto_creator_mode_title">Automatinis kūrėjo režimas</string>
+    <string name="auto_creator_mode_summary">Kūrėjo režimas autom. taikomas tam tikroms programoms</string>
+    <string name="disabled_by_creator_mode">Funkcija išjungta, nes įjungtas kūrėjo režimas</string>
+</resources>

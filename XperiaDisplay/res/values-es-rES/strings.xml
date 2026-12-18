@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Ajustes de calidad de imagen</string>
+    <string name="high_refresh_rate_category">Alta frecuencia de actualización</string>
+    <string name="high_refresh_rate_title">Usar Alta frecuencia de actualización</string>
+    <string name="high_refresh_rate_summary">Ajuste la frecuencia de actualización en 120 Hz como máximo para mejorar la visualización. Si activa este ajuste, aumentará el consumo de batería.</string>
+    <string name="realtime_hdr_drive_title">Función de HDR en tiempo real</string>
+    <string name="realtime_hdr_drive_summary">Cada marco de contenido HDR se optimizará en cuanto a visibilidad según el entorno de visualización</string>
+    <string name="adaptive_color_title">Color automático</string>
+    <string name="adaptive_color_summary">Ajusta automáticamente el color de la pantalla al entorno y las condiciones de uso</string>
+    <string name="auto_creator_mode_title">Modo creador automático</string>
+    <string name="auto_creator_mode_summary">El modo creador se aplica automáticamente a ciertas apps</string>
+    <string name="disabled_by_creator_mode">Función deshabilitada porque está habilitado el modo creador</string>
+</resources>

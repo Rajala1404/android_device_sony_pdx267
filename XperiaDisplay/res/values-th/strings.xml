@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">การตั้งค่าคุณภาพภาพ</string>
+    <string name="high_refresh_rate_category">อัตรารีเฟรชสูง</string>
+    <string name="high_refresh_rate_title">ใช้อัตรารีเฟรชสูง</string>
+    <string name="high_refresh_rate_summary">ตั้งอัตรารีเฟรชเป็นสูงสุด 120 Hz เพื่อจอแสดงผลที่ไหลลื่นยิ่งขึ้น การเปิดคุณสมบัตินี้จะใช้พลังงานแบตเตอรี่มากขึ้น</string>
+    <string name="min_refresh_rate_title">อัตรารีเฟรชต่ำสุด</string>
+    <string name="realtime_hdr_drive_title">ไดรฟ์ HDR เรียลไทม์</string>
+    <string name="realtime_hdr_drive_summary">เนื้อหา HDR แต่ละเฟรมจะได้รับการเพิ่มประสิทธิภาพการมองเห็นตามสภาพแวดล้อมการรับชมของคุณ</string>
+    <string name="adaptive_color_title">ปรับสีอัตโนมัติ</string>
+    <string name="adaptive_color_summary">ปรับสีบนหน้าจอตามสภาพแวดล้อมและสภาพการใช้งานโดยอัตโมนัติ</string>
+    <string name="auto_creator_mode_title">โหมดผู้สร้างแบบอัตโนมัติ</string>
+    <string name="auto_creator_mode_summary">โหมดผู้สร้างแบบอัตโนมัติจะใช้กับบางแอปโดยอัตโนมัติ</string>
+    <string name="disabled_by_creator_mode">ฟังก์ชั่นปิดใช้งานเพราะเปิดใช้งานโหมดผู้สร้างอยู่</string>
+</resources>

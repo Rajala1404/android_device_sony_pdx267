@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Cài đặt chất lượng hình ảnh</string>
+    <string name="high_refresh_rate_category">Tốc độ làm mới cao</string>
+    <string name="high_refresh_rate_title">Sử dụng Tốc độ làm mới cao</string>
+    <string name="high_refresh_rate_summary">Đặt tốc độ làm mới thành tối đa 120 Hz để hiển thị trơn tru hơn. Khi bật chế độ này, mức tiêu thụ pin sẽ tăng.</string>
+    <string name="min_refresh_rate_title">Tốc độ làm mới tối thiểu</string>
+    <string name="realtime_hdr_drive_title">Chức năng HDR theo thời gian thực</string>
+    <string name="realtime_hdr_drive_summary">Mỗi khung trang trí của nội dung HDR sẽ được tối ưu hóa về khả năng hiển thị theo môi trường xem của bạn</string>
+    <string name="adaptive_color_title">Màu sắc thích ứng</string>
+    <string name="adaptive_color_summary">Tự động điều chỉnh màu màn hình theo môi trường và các điều kiện sử dụng</string>
+    <string name="auto_creator_mode_title">Tự động dùng chế độ tạo</string>
+    <string name="auto_creator_mode_summary">Chế độ tạo được tự động áp dụng cho các ứng dụng cụ thể</string>
+    <string name="disabled_by_creator_mode">Đã vô hiệu hóa chức năng vì bật chế độ tạo</string>
+</resources>

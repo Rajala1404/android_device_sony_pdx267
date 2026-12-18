@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Tetapan kualiti imej</string>
+    <string name="high_refresh_rate_category">Kadar segar semula tinggi</string>
+    <string name="high_refresh_rate_title">Gunakan kadar segar semula tinggi</string>
+    <string name="high_refresh_rate_summary">Tetapkan kadar segar kepada maksimum 120 Hz untuk paparan yang lebih lancar. Menghidupkan ini akan meningkatkan penggunaan bateri.</string>
+    <string name="realtime_hdr_drive_title">Pemacu HDR masa nyata</string>
+    <string name="realtime_hdr_drive_summary">Setiap bingkai kandungan HDR akan dioptimumkan untuk kebolehlihatan menurut persekitaran pandangan anda</string>
+    <string name="adaptive_color_title">Warna mudah suai</string>
+    <string name="adaptive_color_summary">Melaraskan warna skrin kepada persekitaran dan keadaan penggunaan secara automatik</string>
+    <string name="auto_creator_mode_title">Mod pencipta auto</string>
+    <string name="auto_creator_mode_summary">Mod pencipta digunakan secara automatik pada aplikasi tertentu</string>
+    <string name="disabled_by_creator_mode">Fungsi dinyahdayakan kerana mod pencipta didayakan</string>
+</resources>

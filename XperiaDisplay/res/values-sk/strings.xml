@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Nastavenia kvality snímok</string>
+    <string name="high_refresh_rate_category">Vysoká frekvencia obnovovania</string>
+    <string name="high_refresh_rate_title">Použ. vysokej frekv. obn.</string>
+    <string name="high_refresh_rate_summary">Na dosiahnutie rovnomernejšieho zobrazenia nastavte frekvenciu obnovovania max. na 120 Hz. Zapnutím tejto funkcie sa zvýši spotreba batérie.</string>
+    <string name="min_refresh_rate_title">Minimálna obnovovacia frekvencia</string>
+    <string name="realtime_hdr_drive_title">Funkcia HDR v reálnom čase</string>
+    <string name="realtime_hdr_drive_summary">Každý rámček obsahu v HDR sa bude optimalizovať pre viditeľnosť podľa prostredia, v ktorom ho sledujete</string>
+    <string name="adaptive_color_title">Prispôsobivá farba</string>
+    <string name="adaptive_color_summary">Automaticky prispôsobuje farbu obrazovky prostrediu a podmienkam používania</string>
+    <string name="auto_creator_mode_title">Automatický režim tvorcu</string>
+    <string name="auto_creator_mode_summary">Režim tvorcu sa automaticky aplikuje na konkrétne aplikácie</string>
+    <string name="disabled_by_creator_mode">Funkcia je vypnutá, pretože je zapnutý režim tvorcu</string>
+</resources>

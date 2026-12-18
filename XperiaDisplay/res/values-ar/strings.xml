@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">إعدادات جودة الصورة</string>
+    <string name="high_refresh_rate_category">معدل التحديث العالي</string>
+    <string name="high_refresh_rate_title">استخدام معدل التحديث العالي</string>
+    <string name="high_refresh_rate_summary">قم بتعيين قيمة معدل التحديث على 120 هرتز كحد أقصى للاستمتاع بتجربة عرض أكثر سلاسة. سيؤدي تشغيل هذا الوضع إلى زيادة معدل استهلاك البطارية.</string>
+    <string name="min_refresh_rate_title">معدل تحديث الشاشة الأدنى</string>
+    <string name="realtime_hdr_drive_title">‏تعزيز HDR في الوقت الفعلي</string>
+    <string name="realtime_hdr_drive_summary">سيتم تحسين كل إطار لمحتوى HDR لإمكانية الرؤية وفقًا لبيئة العرض لديك</string>
+    <string name="adaptive_color_title">لون تكيفي</string>
+    <string name="adaptive_color_summary">يضبط لون الشاشة تلقائياً حسب البيئة وظروف الاستخدام</string>
+    <string name="auto_creator_mode_title">وضع المنشئ التلقائي</string>
+    <string name="auto_creator_mode_summary">يتم تطبيق وضع المنشئ تلقائيًا على تطبيقات معينة</string>
+    <string name="disabled_by_creator_mode">تم تعطيل الوظيفة بسبب تمكين وضع المنشئ</string>
+</resources>

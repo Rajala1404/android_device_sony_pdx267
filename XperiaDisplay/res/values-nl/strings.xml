@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Instellingen van beeldkwaliteit</string>
+    <string name="high_refresh_rate_category">Hoge vernieuwingsfrequentie</string>
+    <string name="high_refresh_rate_title">Hoge vernieuwingsfreq. gebr.</string>
+    <string name="high_refresh_rate_summary">Stel de vernieuwingsfrequentie in op max. 120 Hz voor een vloeiender beeld. Het energieverbruik wordt hoger als u dit inschakelt.</string>
+    <string name="min_refresh_rate_title">Minimale verversingsfrequentie</string>
+    <string name="realtime_hdr_drive_title">Realtime-HDR-functie</string>
+    <string name="realtime_hdr_drive_summary">Elk kader met HDR-inhoud wordt geoptimaliseerd voor weergave op basis van uw kijkomgeving</string>
+    <string name="adaptive_color_title">Kleur aanpassen</string>
+    <string name="adaptive_color_summary">Past de schermkleur automatisch aan de omgeving en gebruiksomstandigheden aan</string>
+    <string name="auto_creator_mode_title">Automatische makermodus</string>
+    <string name="auto_creator_mode_summary">Makermodus wordt automatisch toegepast op bepaalde apps</string>
+    <string name="disabled_by_creator_mode">FunctiFunctie uitgeschakeld omdat makermodus is ingeschakeld</string>
+</resources>

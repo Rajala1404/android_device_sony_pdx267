@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Pildikvaliteedi seaded</string>
+    <string name="high_refresh_rate_category">Kõrge värskendussagedus</string>
+    <string name="high_refresh_rate_title">Kasutage kõrget värskendussagedust</string>
+    <string name="high_refresh_rate_summary">Määrake sujuvama kuva tagamiseks värskendamissageduseks max 120 Hz. Selle sisselülitamine suurendab aku tarbimist.</string>
+    <string name="min_refresh_rate_title">Minimaalne värskendussagedus</string>
+    <string name="realtime_hdr_drive_title">Reaalajas HDR-draiv</string>
+    <string name="realtime_hdr_drive_summary">Iga HDR-sisu kaader optimeeritakse nähtavuseks vastavalt teie vaatamiskeskkonnale</string>
+    <string name="adaptive_color_title">Kohanduv värv</string>
+    <string name="adaptive_color_summary">Kohandab automaatselt ekraani värvi vastavalt keskkonnale ja kasutustingimustele</string>
+    <string name="auto_creator_mode_title">Automaatne loomisrežiim</string>
+    <string name="auto_creator_mode_summary">Mõnes rakenduses rakendatakse loomisrežiimi automaatselt</string>
+    <string name="disabled_by_creator_mode">Funktsioon on keelatud, kuna loomisrežiim on lubatud</string>
+</resources>

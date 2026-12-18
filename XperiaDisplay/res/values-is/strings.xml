@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Stillingar fyrir myndgæði</string>
+    <string name="high_refresh_rate_category">Há glæðingartíðni</string>
+    <string name="high_refresh_rate_title">Nota Há glæðingartíðni</string>
+    <string name="high_refresh_rate_summary">Stilltu glæðingartíðnina á hámark 120 Hz til að skjárinn sýni jafnari mynd. Ef kveikt er á þessu eykst notkun rafhlöðunnar.</string>
+    <string name="min_refresh_rate_title">Lágmarks uppfærslutíðni</string>
+    <string name="realtime_hdr_drive_title">HDR aðgerð í rauntíma</string>
+    <string name="realtime_hdr_drive_summary">Hver rammir af efni í HDR verður fínstilltur fyrir sýnileika samkvæmt umhverfinu</string>
+    <string name="auto_creator_mode_title">Sjálfkrafa hönnunarháttur</string>
+    <string name="auto_creator_mode_summary">Hönnuðarháttur er notaður sjálfkrafa á tiltekin forrit</string>
+    <string name="disabled_by_creator_mode">Valkosturinn óvirkur vegna þess að hönnuðarháttur er virkur</string>
+</resources>

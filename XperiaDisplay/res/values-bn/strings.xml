@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">ছবির মানের সেটিংস</string>
+    <string name="high_refresh_rate_category">হাই রিফ্রেশ রেট</string>
+    <string name="high_refresh_rate_title">হাই রিফ্রেশ রেট ব্যবহার করুন</string>
+    <string name="high_refresh_rate_summary">নির্ঝঞ্ঝাট প্রদর্শনের জন্য রিফ্রেশ রেটটি সর্বাধিক 120Hz-তে সেট করুন। এটি চালু করলে ব্যাটারির ব্যবহার বাড়বে।</string>
+    <string name="min_refresh_rate_title">সর্বনিম্ন রিফ্রেশ রেট</string>
+    <string name="realtime_hdr_drive_title">রিয়েল-টাইম HDR ড্রাইভ</string>
+    <string name="realtime_hdr_drive_summary">আপনার দেখার পরিপার্শ্ব অনুযায়ী দৃশ্যমানতার জন্য HDR বিষয়বস্তুর প্রতিটি ফ্রেম অপ্টিমাইজ করা হবে</string>
+    <string name="auto_creator_mode_title">স্বয়ং-সৃষ্টিকারী মোড</string>
+    <string name="auto_creator_mode_summary">সৃষ্টিকারী মোড নির্দিষ্ট অ্যাপে স্বয়ং প্রযোজ্য হয়</string>
+    <string name="disabled_by_creator_mode">প্রক্রিয়াটি নিষ্ক্রিয় কারণ সৃষ্টিকারী মোডটি সক্রিয় রয়েছে</string>
+</resources>

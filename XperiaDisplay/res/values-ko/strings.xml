@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">이미지 품질 설정</string>
+    <string name="high_refresh_rate_category">고재생률</string>
+    <string name="high_refresh_rate_title">고재생률 사용</string>
+    <string name="high_refresh_rate_summary">더 매끄러운 디스플레이를 위해 재생률을 최대 120Hz로 설정합니다. 이 기능을 켜면 배터리 소모량이 늘어납니다.</string>
+    <string name="min_refresh_rate_title">최소 재생률</string>
+    <string name="realtime_hdr_drive_title">실시간 HDR 드라이브</string>
+    <string name="realtime_hdr_drive_summary">HDR 콘텐츠의 각 프레임은 시청 환경에 따라 가시성을 위해 최적화됩니다</string>
+    <string name="adaptive_color_title">색상 자동 조절</string>
+    <string name="adaptive_color_summary">화면 색상을 환경 및 사용 조건에 맞게 자동으로 조절합니다</string>
+    <string name="auto_creator_mode_title">자동 제작자 모드</string>
+    <string name="auto_creator_mode_summary">제작자 모드는 특정 앱에 자동으로 적용됨</string>
+    <string name="disabled_by_creator_mode">제작자 모드가 사용하도록 설정되지 않아 기능을 사용할 수 없음</string>
+</resources>

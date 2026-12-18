@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">படத் தர அமைப்புகள்</string>
+    <string name="high_refresh_rate_category">உயர் புதுப்பிப்பு வீதம்</string>
+    <string name="high_refresh_rate_title">உயர் வீதம் பயன்படுத்து</string>
+    <string name="high_refresh_rate_summary">நேரத்தியான காட்சிக்கு புதுப்பிப்பு வீதத்தை அதிகபட்சம் 120Hz ஆக அமைக்கவும். இதை இயக்குவதினால் பேட்டரி நுகர்வு அதிகரிக்கும்.</string>
+    <string name="min_refresh_rate_title">சிறும புதுப்பிப்பு விகிதம்</string>
+    <string name="realtime_hdr_drive_title">நிகழ்நேர HDR இயக்கி</string>
+    <string name="realtime_hdr_drive_summary">HDR உள்ளடக்கத்தின் ஒவ்வொரு சட்டகமும் பார்வைச் சூழலுக்கு ஏற்ப உகந்ததாக இருக்கும்</string>
+    <string name="auto_creator_mode_title">தானி. உருவாக்கி. பயன்.</string>
+    <string name="auto_creator_mode_summary">குறிப். பயன்பா. உருவாக்கி. பயன். தானாக. பயன்படுத்த.</string>
+    <string name="disabled_by_creator_mode">உருவாக்கிப் பயன்முறை செயல்பெறச் செய்யப்பட்டுள்ளதால் இந்தச் செயல்பாடு முடக்கப்பட்டுள்ளது</string>
+</resources>

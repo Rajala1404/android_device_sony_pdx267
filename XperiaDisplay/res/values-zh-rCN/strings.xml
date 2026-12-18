@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">图像质量设定</string>
+    <string name="high_refresh_rate_category">高刷新率</string>
+    <string name="high_refresh_rate_title">使用高刷新率</string>
+    <string name="high_refresh_rate_summary">将刷新率设置为最高120Hz以使显示更平滑。开启此模式会增加电池的耗电量。</string>
+    <string name="min_refresh_rate_title">最小刷新率</string>
+    <string name="realtime_hdr_drive_title">实时HDR功能</string>
+    <string name="realtime_hdr_drive_summary">根据您的查看环境，将对HDR内容的每一帧进行可见性优化</string>
+    <string name="adaptive_color_title">自动调节颜色</string>
+    <string name="adaptive_color_summary">根据环境和使用情况自动调整屏幕颜色</string>
+    <string name="auto_creator_mode_title">自动大师模式</string>
+    <string name="auto_creator_mode_summary">大师模式自动应用于特定应用程序</string>
+    <string name="disabled_by_creator_mode">功能已禁用，因为启用了大师模式</string>
+</resources>

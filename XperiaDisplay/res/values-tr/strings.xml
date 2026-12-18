@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Görüntü kalitesi ayarları</string>
+    <string name="high_refresh_rate_category">Yüksek yenileme hızı</string>
+    <string name="high_refresh_rate_title">Yüksek yenileme hızını kullanma</string>
+    <string name="high_refresh_rate_summary">Daha pürüzsüz bir görüntüleme için yenileme hızını maksimum 120 Hz olarak ayarlayın. Bu özelliği açmak, pil tüketimini artırır.</string>
+    <string name="min_refresh_rate_title">Minimum yenileme hızı</string>
+    <string name="realtime_hdr_drive_title">Gerçek Zamanlı HDR sürücüsü</string>
+    <string name="realtime_hdr_drive_summary">HDR içeriğinin her çerçevesi, görüntüleme ortamınıza göre görünürlük için optimize edilecek</string>
+    <string name="adaptive_color_title">Uyarlanan renk</string>
+    <string name="adaptive_color_summary">Ekran rengini ortama ve kullanım koşullarına göre otomatik olarak ayarlar</string>
+    <string name="auto_creator_mode_title">Otomatik oluşturucu modu</string>
+    <string name="auto_creator_mode_summary">Oluşturucu modu bazı uygulamalara otomatik uygulanır</string>
+    <string name="disabled_by_creator_mode">Oluşturucu modu etkin olduğu için işlev devre dışı bırakıldı</string>
+</resources>

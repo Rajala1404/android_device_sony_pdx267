@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Podešavanja kvaliteta slike</string>
+    <string name="high_refresh_rate_category">Velika učestalost osvežavanja</string>
+    <string name="high_refresh_rate_title">Koristite Veliku učestalost osvežavanja</string>
+    <string name="high_refresh_rate_summary">Podesite učestalost osvežavanja na maks. 120 Hz da biste imali jasniji prikaz. Ako ovo uključite, povećaće se potrošnja baterije.</string>
+    <string name="realtime_hdr_drive_title">HDR optimizator u realnom vremenu</string>
+    <string name="realtime_hdr_drive_summary">Optimizovaće se svaki okvir HDR sadržaja za vidljivost u skladu sa okruženjem prikaza</string>
+    <string name="auto_creator_mode_title">Automatski režim kreatora</string>
+    <string name="auto_creator_mode_summary">Režim kreatora se automatski primenjuje na određene aplikacije</string>
+    <string name="disabled_by_creator_mode">Funkcija je onemogućena zato što je omogućen režim kreatora</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Nastavení kvality obrazu</string>
+    <string name="high_refresh_rate_category">Vysoká obnovovací frekvence</string>
+    <string name="high_refresh_rate_title">Použít vysokou obnovovací frekvenci</string>
+    <string name="high_refresh_rate_summary">Nastavením obnovovací frekvence na maximálně 120 Hz dosáhnete plynulejšího zobrazení. Vypnutím této funkce zvýšíte spotřebu baterie.</string>
+    <string name="min_refresh_rate_title">Minimální obnovovací frekvence</string>
+    <string name="realtime_hdr_drive_title">Funkce HDR v reálném čase</string>
+    <string name="realtime_hdr_drive_summary">Každý snímek HDR obsahu bude optimalizován pro viditelnost podle prostředí</string>
+    <string name="adaptive_color_title">Adaptivní barva</string>
+    <string name="adaptive_color_summary">Automaticky přizpůsobí barvu obrazovky prostředí a podmínkám použití</string>
+    <string name="auto_creator_mode_title">Automatický režim autora</string>
+    <string name="auto_creator_mode_summary">Režim autora se automaticky použije pro konkrétní aplikace.</string>
+    <string name="disabled_by_creator_mode">Funkce je zakázána, protože je povolen režim autora.</string>
+</resources>

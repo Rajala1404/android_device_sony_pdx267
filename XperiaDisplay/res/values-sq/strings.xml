@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Cilësimet e cilësisë së imazhit</string>
+    <string name="high_refresh_rate_category">Shpejtësia e lartë e rifreskimit</string>
+    <string name="high_refresh_rate_title">Përdorni një shpejtësi të lartë rifreskimi</string>
+    <string name="high_refresh_rate_summary">Cakto shpejtësinë e rifreskimit në maks. 120 Hz për një afishim me më pak ndërprerje. Aktivizimi i kësaj do të rritë konsumin e baterisë.</string>
+    <string name="min_refresh_rate_title">Shkalla minimale e rifreskimit</string>
+    <string name="realtime_hdr_drive_title">Sistemin HDR në kohë reale</string>
+    <string name="realtime_hdr_drive_summary">Çdo kuadër i përmbajtjes HDR do të optimizohet për dukshmëri sipas ambientit tuaj të shikimit</string>
+    <string name="auto_creator_mode_title">Regjimi automatik i krijuesit</string>
+    <string name="auto_creator_mode_summary">Regjimi i krijuesit zbatohet automatikisht për apl. specifike</string>
+    <string name="disabled_by_creator_mode">Funksioni është çaktivizuar sepse është aktivizuar regjimi i krijuesit</string>
+</resources>

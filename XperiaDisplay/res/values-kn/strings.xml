@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">ಚಿತ್ರ ಗುಣಮಟ್ಟ ಸಂಯೋಜನೆಗಳು</string>
+    <string name="high_refresh_rate_category">ಅಧಿಕ ರಿಫ್ರೆಶ್ ದರ</string>
+    <string name="high_refresh_rate_title">ಅಧಿಕ ರಿಫ್ರೆಶ್ ದರವನ್ನು ಬಳಸಿ</string>
+    <string name="high_refresh_rate_summary">ಸರಾಗ ಪ್ರದರ್ಶನಕ್ಕಾಗಿ ರಿಫ್ರೆಶ್ ದರವನ್ನು max 120 Hz ಗೆ ಹೊಂದಿಸಿ. ಇದನ್ನು ಆನ್ ಮಾಡುವುದರಿಂದ ಬ್ಯಾಟರಿ ಬಳಕೆ ಹೆಚ್ಚುತ್ತದೆ.</string>
+    <string name="realtime_hdr_drive_title">ನೈಜ ಸಮಯದ HDR ಫಂಕ್ಷನ್</string>
+    <string name="realtime_hdr_drive_summary">HDR ವಿಷಯದ ಪ್ರತಿ ಫ್ರೇಮ್ ಅನ್ನು ನಿಮ್ಮ ವೀಕ್ಷಣೆ ಪರಿಸರಕ್ಕೆ ಅನುಸಾರವಾಗಿ ಗೋಚರಿಸುವಿಕೆಗೆ ಆಪ್ಟಿಮೈಸ್ ಮಾಡಲಾಗುತ್ತದೆ</string>
+    <string name="auto_creator_mode_title">ಸ್ವಯಂ ರಚನೆಕಾರ ಮೋಡ್</string>
+    <string name="auto_creator_mode_summary">ನಿರ್ದಿಷ್ಟ ಆಪ್‌. ರಚನೆಕಾರ ಮೋಡ್ ಸ್ವಯಂ. ಅನ್ವಯಿಸಲಾಗಿದೆ</string>
+    <string name="disabled_by_creator_mode">ರಚನೆಕಾರ ಮೋಡ್ ಸಕ್ರಿಯಗೊಂಡಿರುವುದರಿಂದ ಕಾರ್ಯವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ</string>
+</resources>

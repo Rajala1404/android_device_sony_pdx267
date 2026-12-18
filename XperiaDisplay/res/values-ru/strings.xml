@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Параметры качества изображения</string>
+    <string name="high_refresh_rate_category">Высокая частота обновления</string>
+    <string name="high_refresh_rate_title">Использ. высокую частоту обновл.</string>
+    <string name="high_refresh_rate_summary">Для получения более плавного изображения задайте максимальную частоту обновления 120 Гц. Включение функции приведет к увеличению расхода заряда аккумулятора.</string>
+    <string name="min_refresh_rate_title">Минимальная частота обновления</string>
+    <string name="realtime_hdr_drive_title">Модуль HDR в реальном времени</string>
+    <string name="realtime_hdr_drive_summary">Каждый кадр HDR-контента будет оптимизирован для видимости в соответствии с окружающей средой просмотра</string>
+    <string name="adaptive_color_title">Адаптивный цвет</string>
+    <string name="adaptive_color_summary">Автоматически настраивает цвет экрана в зависимости от окружающей обстановки и условий использования</string>
+    <string name="auto_creator_mode_title">Авторежим создателя</string>
+    <string name="auto_creator_mode_summary">Режим создателя автом. вкл. для некоторых приложений</string>
+    <string name="disabled_by_creator_mode">Функция отключена, так как включен режим создателя</string>
+</resources>

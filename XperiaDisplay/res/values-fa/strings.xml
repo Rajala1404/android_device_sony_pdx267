@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">تنظیمات کیفیت تصویر</string>
+    <string name="high_refresh_rate_category">نرخ تازه‌سازی بالا</string>
+    <string name="high_refresh_rate_title">استفاده از نرخ تازه‌سازی بالا</string>
+    <string name="high_refresh_rate_summary">برای نمایش روان‌تر، نرخ تازه‌سازی را روی حداکثر 120 هرتز تنظیم کنید. روشن کردن این گزینه مصرف باتری را افزایش می‌دهد.</string>
+    <string name="min_refresh_rate_title">حداقل میزان نرخ تازه سازی صفحه</string>
+    <string name="realtime_hdr_drive_title">قابلیت HDR هم‌زمان</string>
+    <string name="realtime_hdr_drive_summary">هر فریم از محتوای HDR برای قابل مشاهده بودن با توجه به محیط مشاهده شما بهینه‌سازی خواهد شد</string>
+    <string name="auto_creator_mode_title">حالت ایجادکننده خودکار</string>
+    <string name="auto_creator_mode_summary">حالت ایجادکننده برای برخی برنامه‌ها به‌طور خودکار به کار می‌رود</string>
+    <string name="disabled_by_creator_mode">عملکرد غیر فعال شد زیرا حالت ایجادکننده فعال است</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Кескін сапасы параметрлері</string>
+    <string name="high_refresh_rate_category">Жоғары жаңарту жиілігі</string>
+    <string name="high_refresh_rate_title">Жоғары жаңарту жиілігін қолдану</string>
+    <string name="high_refresh_rate_summary">Бірқалыпты көрсету үшін жаңарту жиілігін макс. 120 Гц-ке орнатыңыз. Бұны қосу батарея тұтынуын көбейтеді.</string>
+    <string name="realtime_hdr_drive_title">Нақты уақыттағы HDR жүйесі</string>
+    <string name="realtime_hdr_drive_summary">HDR мазмұнының әрбір жақтауы сіздің көру ортаңызға қарай көріну үшін оңтайландырылады</string>
+    <string name="adaptive_color_title">Бейімделгіш түс</string>
+    <string name="adaptive_color_summary">Экран түсін қоршаған ортаға және пайдалану шарттарына қарай автоматты түрде реттейді</string>
+    <string name="auto_creator_mode_title">Автоматты жас. реж.</string>
+    <string name="auto_creator_mode_summary">Жасаушы режимі нақты қолданб. автомат. қолдан.</string>
+    <string name="disabled_by_creator_mode">Жасаушы режимінің қосылуына байланысты функция өшірілді</string>
+</resources>

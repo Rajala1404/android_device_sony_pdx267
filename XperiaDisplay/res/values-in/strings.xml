@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Setelan kualitas gambar</string>
+    <string name="high_refresh_rate_category">Tingkat refresh tinggi</string>
+    <string name="high_refresh_rate_title">Gunakan Tingkat refresh tinggi</string>
+    <string name="high_refresh_rate_summary">Atur tingkat refresh layar ke maks 120 Hz untuk tampilan yang lebih halus. Mengaktifkan ini akan meningkatkan penggunaan baterai.</string>
+    <string name="min_refresh_rate_title">Kecepatan refresh minimum</string>
+    <string name="realtime_hdr_drive_title">Drive HDR waktu nyata</string>
+    <string name="realtime_hdr_drive_summary">Setiap bingkai konten HDR akan dioptimalkan untuk visibilitas sesuai dengan lingkungan penglihatan Anda</string>
+    <string name="auto_creator_mode_title">Mode pembuat otomatis</string>
+    <string name="auto_creator_mode_summary">Mode pembuat secara otomatis diterapkan ke aplikasi tertentu</string>
+    <string name="disabled_by_creator_mode">Fungsi dinonaktifkan karena mode pembuat dinonaktifkan</string>
+</resources>

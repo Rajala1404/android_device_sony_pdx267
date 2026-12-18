@@ -328,7 +328,12 @@ final class DisplayBooster {
     }
 
     private boolean readCreatorMode() {
-        return Settings.Secure.getIntForUser(mContext.getContentResolver(), CREATOR_MODE_ENABLE,
+        return isCreatorModeEnabled(mContext);
+    }
+
+    /** Whether XperiaParts' Creator mode switch is on. */
+    static boolean isCreatorModeEnabled(Context context) {
+        return Settings.Secure.getIntForUser(context.getContentResolver(), CREATOR_MODE_ENABLE,
                 0, UserHandle.USER_SYSTEM) != 0;
     }
 

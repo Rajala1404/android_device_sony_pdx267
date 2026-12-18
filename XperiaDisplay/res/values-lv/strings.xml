@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Attēla kvalitātes iestatījumi</string>
+    <string name="high_refresh_rate_category">Liels atsvaidzināšanas ātrums</string>
+    <string name="high_refresh_rate_title">Izmantojiet Lielu atsvaidzin. frekvenci</string>
+    <string name="high_refresh_rate_summary">Iestatiet atsvaidzināšanas frekvenci uz maks. 120 Hz, lai attēls būtu viendabīgāks. Šīs iespējas ieslēgšana palielinās akumulatora enerģijas patēriņu.</string>
+    <string name="realtime_hdr_drive_title">Reāllaika HDR dzinis</string>
+    <string name="realtime_hdr_drive_summary">Katrs HDR satura rāmis tiks optimizēts redzamības nodrošināšanai atbilstoši jūsu skatīšanās videi</string>
+    <string name="adaptive_color_title">Adaptīva krāsa</string>
+    <string name="adaptive_color_summary">Automātiski pielāgo ekrāna krāsu apkārtējai videi un lietošanas apstākļiem</string>
+    <string name="auto_creator_mode_title">Autom. veidotāja režīms</string>
+    <string name="auto_creator_mode_summary">Veidotāja režīms tiek automātiski piemērots konkrētām lietotnēm</string>
+    <string name="disabled_by_creator_mode">Funkcija ir atspējot, jo veidotāja režīms ir iespējots</string>
+</resources>

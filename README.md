@@ -325,9 +325,8 @@ socket (`/dev/socket/pps`), which LineageOS' policy for it did not allow; the
 tree adds stock's rule.
 
 - Refresh rate: a minimum of 60 Hz for each user who has none (stock: 30 Hz).
-  Its page, Settings > Display > Refresh rate and picture quality, has High
-  refresh rate and Minimum refresh rate, as LineageOS's Settings shows
-  neither here.
+  Its page, Settings > Display > Image quality settings, has High refresh rate
+  and Minimum refresh rate, as LineageOS' Settings shows neither here.
 - Sunlight: passes the HAL the ambient light (Sony's combined light sensor,
   filtered as `/vendor/etc/adaptive_color_config.xml` says), whether
   auto-brightness is on and Android's high brightness state. The HAL uses them
@@ -338,11 +337,22 @@ tree adds stock's rule.
   mode. Both stay on in battery saver. Stock also hands the adaptive color
   matrix to Sony's system server, which LineageOS does not have; whether the
   HAL applies it on its own has to be checked on the phone.
-- Creator mode while one of Sony's camera apps is in front, then the color
-  mode from before. If Creator mode was on before, it stays on. Switchable.
+- Auto creator mode: Creator mode while one of Sony's camera apps is in
+  front, then the color mode from before. If Creator mode was on before, it
+  stays on.
 - After three hours of manual brightness at or above Sony's normal maximum
   (0.5333), the screen is dimmed until it is touched, as DisplayBooster's
   DeboostController does.
+
+The page uses Sony's names and descriptions from stock's color gamut settings,
+with Sony's translations, and LineageOS Settings' translations of Minimum
+refresh rate. While XperiaParts' Creator mode is on, adaptive color and auto
+creator mode show Sony's note that Creator mode disables them.
+
+XperiaParts' Creator mode sets LineageOS' Natural color mode, again at every
+boot while it is on, and Standard mode sets Adaptive. The Colors page lists
+Natural, Boosted and Adaptive; the vendor modes 256 to 265 that stock also
+declares are only used by DisplayBooster and have no names in LineageOS.
 
 Not possible without Sony's framework or apps: Game enhancer's refresh rate
 requests and frame skipping, STAMINA's own refresh rate levels, X-Reality for

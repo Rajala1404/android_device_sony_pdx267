@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Indstillinger for billedkvalitet</string>
+    <string name="high_refresh_rate_category">Høj opdateringshastighed</string>
+    <string name="high_refresh_rate_title">Brug en høj opdateringshastighed</string>
+    <string name="high_refresh_rate_summary">Angiv opdateringshastigheden til maksimalt 120 Hz for at få en mere jævn visning. Hvis du slår funktionen til, øges batteriforbruget.</string>
+    <string name="min_refresh_rate_title">Minimum skærm forfriskningstid</string>
+    <string name="realtime_hdr_drive_title">HDR-drev i realtid</string>
+    <string name="realtime_hdr_drive_summary">Alle rammer i HDR-indholdet optimeres til synlighed i henhold til dine omgivelser</string>
+    <string name="adaptive_color_title">Tilpasset farve</string>
+    <string name="adaptive_color_summary">Justerer automatisk den tilpassede skærmfarve i henhold til miljøet og brugsforholdene</string>
+    <string name="auto_creator_mode_title">Automatisk forfattertilstand</string>
+    <string name="auto_creator_mode_summary">Forfattertilstanden anvendes automatisk på bestemte apps</string>
+    <string name="disabled_by_creator_mode">Funktionen er deaktiveret, fordi forfattertilstand er aktiveret</string>
+</resources>

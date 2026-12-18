@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">הגדרות איכות תמונה</string>
+    <string name="high_refresh_rate_category">קצב רענון גבוה</string>
+    <string name="high_refresh_rate_title">השתמש בקצב רענון גבוה</string>
+    <string name="high_refresh_rate_summary">הגדר את קצב הרענון למקסימום של 120Hz כדי ליהנות מתצוגה חלקה יותר. הפעלת תכונה זו תגדיל את צריכת הסוללה.</string>
+    <string name="min_refresh_rate_title">קצב רענון מינימלי </string>
+    <string name="realtime_hdr_drive_title">‏כונן HDR בזמן אמת</string>
+    <string name="realtime_hdr_drive_summary">כל נראות של מסגרת תוכן HDR תמוטב בהתאם לסביבת התצוגה שלך</string>
+    <string name="auto_creator_mode_title">מצב יצירה אוטומטית</string>
+    <string name="auto_creator_mode_summary">מצב יצירה מוחל באופן אוטומטי על יישומים ספציפיים</string>
+    <string name="disabled_by_creator_mode">הפונקציה מנוטרלת מכיוון שמופעל מצב יצירה</string>
+</resources>

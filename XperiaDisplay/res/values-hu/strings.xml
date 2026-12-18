@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Képminőség-beállítások</string>
+    <string name="high_refresh_rate_category">Magas frissítési frekvencia</string>
+    <string name="high_refresh_rate_title">Magas frissítési frekvencia használata</string>
+    <string name="high_refresh_rate_summary">Az egyenletesebb megjelenés érdekében a frissítési frekvenciát állítsa 120 HZ-re. A funkció bekapcsolása növeli az akkumulátor terhelését.</string>
+    <string name="min_refresh_rate_title">Minimális képernyőfrissítés</string>
+    <string name="realtime_hdr_drive_title">Valós idejű HDR funkció</string>
+    <string name="realtime_hdr_drive_summary">A HDR-tartalom minden egyes képkockája optimalizálásra kerül a jól láthatóság érdekében a megtekintési környezetnek megfelelően</string>
+    <string name="adaptive_color_title">Adaptív szín</string>
+    <string name="adaptive_color_summary">A képernyő színét automatikusan a környezethez és a használati körülményekhez igazítja</string>
+    <string name="auto_creator_mode_title">Automatikus készítő mód</string>
+    <string name="auto_creator_mode_summary">A Készítő mód adott alkalm.hoz aut. be van kapcsolva</string>
+    <string name="disabled_by_creator_mode">A funkció le van tiltva, mert a Készítő mód be van kapcsolva</string>
+</resources>

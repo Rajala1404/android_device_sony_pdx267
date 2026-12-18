@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Kuvanlaatuasetukset</string>
+    <string name="high_refresh_rate_category">Suuri virkistystaajuus</string>
+    <string name="high_refresh_rate_title">Käytä suurta virkistystaajuutta</string>
+    <string name="high_refresh_rate_summary">Määritä virkistystaajuudeksi enintään 120 hertsiä kuvanlaadun parantamiseksi. Tämä kasvattaa virrankulutusta.</string>
+    <string name="min_refresh_rate_title">Minimi virkistystaajuus</string>
+    <string name="realtime_hdr_drive_title">Reaaliaikainen HDR-toiminto</string>
+    <string name="realtime_hdr_drive_summary">HDR-sisällön jokainen kuvaruutu optimoidaan paremmin näkyväksi katseluympäristön perusteella</string>
+    <string name="adaptive_color_title">Värinsäätö</string>
+    <string name="adaptive_color_summary">Säätää näytön värin automaattisesti ympäristön ja käyttötilanteen mukaan</string>
+    <string name="auto_creator_mode_title">Automaattiluontitila</string>
+    <string name="auto_creator_mode_summary">Luontitila käytössä automaattisesti</string>
+    <string name="disabled_by_creator_mode">Toiminto on poistettu käytöstä, koska luontitila on käytössä</string>
+</resources>

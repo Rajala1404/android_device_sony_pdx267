@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Настр. на качеството на изобр.</string>
+    <string name="high_refresh_rate_category">Висока честота на опресняване</string>
+    <string name="high_refresh_rate_title">Ползв. вис. честота на опресняване</string>
+    <string name="high_refresh_rate_summary">Задайте честотата на опресняване на максимум120 Hz за по-плавен дисплей. Включването на това ще увеличи разхода на батерията.</string>
+    <string name="min_refresh_rate_title">Минимална честота на опресняване</string>
+    <string name="realtime_hdr_drive_title">HDR система в реално време</string>
+    <string name="realtime_hdr_drive_summary">Всеки кадър с HDR съдържание ще бъде оптимизиран за видимост в съответствие с вашата зрителна среда</string>
+    <string name="adaptive_color_title">Адаптивен цвят</string>
+    <string name="adaptive_color_summary">Автоматично наглася цвета на екрана според средата и условията на употреба</string>
+    <string name="auto_creator_mode_title">Автом. режим за творци</string>
+    <string name="auto_creator_mode_summary">Режимът за творци автом. се прилага на определени прил.</string>
+    <string name="disabled_by_creator_mode">Функцията е забранена, тъй като режимът за творци е разрешен</string>
+</resources>

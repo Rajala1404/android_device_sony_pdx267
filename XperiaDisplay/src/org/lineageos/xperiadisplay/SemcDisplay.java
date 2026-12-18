@@ -74,12 +74,14 @@ final class SemcDisplay {
         return mVersion;
     }
 
+    // The HAL returns the result of storing the light values as its status, so success reads as
+    // DispStatus.ERROR; it logs its own failures. DisplayBooster ignores the status as well.
     void notifyAmbientLightValue(double lux) {
-        call("notify_ambientlight_value", s -> s.notify_ambientlight_value(lux));
+        call("notify_ambientlight_value", s -> s.notify_ambientlight_value(lux), false);
     }
 
     void notifyAmbientLightValues(float[] values) {
-        call("notify_ambientlight_values", s -> s.notify_ambientlight_values(values));
+        call("notify_ambientlight_values", s -> s.notify_ambientlight_values(values), false);
     }
 
     void notifyHbmStatus(int status) {
@@ -116,12 +118,16 @@ final class SemcDisplay {
     }
 
     private void call(String name, Call call) {
+        call(name, call, true);
+    }
+
+    private void call(String name, Call call, boolean checkStatus) {
         if (mService == null) {
             return;
         }
         try {
             int status = call.run(mService);
-            if (status != DispStatus.SUCCESS) {
+            if (checkStatus && status != DispStatus.SUCCESS) {
                 Log.w(TAG, name + " returned " + status);
             }
         } catch (RemoteException | RuntimeException e) {

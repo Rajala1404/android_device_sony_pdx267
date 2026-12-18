@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Postavke kvalitete slike</string>
+    <string name="high_refresh_rate_category">Visoka frekvencija osvježavanja</string>
+    <string name="high_refresh_rate_title">Upotreba veće brzine osvježavanja</string>
+    <string name="high_refresh_rate_summary">Postavite frekvenciju osvježavanja na maksimalno 120 Hz za zaslon bez titranja. Uključivanje ove funkcije povećava potrošnju baterije.</string>
+    <string name="min_refresh_rate_title">Minimalna brzina osvježavanja</string>
+    <string name="realtime_hdr_drive_title">Funkcija HDR u stvarnom vremenu</string>
+    <string name="realtime_hdr_drive_summary">Svaka sličica HDR sadržaja optimizirat će se u smislu vidljivosti sukladno vašem okruženjem gledanja</string>
+    <string name="adaptive_color_title">Prilagodljiva boja</string>
+    <string name="adaptive_color_summary">Automatsko prilagođavanje boje zaslona okolini i uvjetima upotrebe</string>
+    <string name="auto_creator_mode_title">Način automatske izrade</string>
+    <string name="auto_creator_mode_summary">Način za stvaranje automatski se primjenjuje na neke aplikacije</string>
+    <string name="disabled_by_creator_mode">Funkcija je onemogućena jer je omogućen način rada za stvaranje</string>
+</resources>

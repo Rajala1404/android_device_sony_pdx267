@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Ρυθμίσεις ποιότητας εικόνας</string>
+    <string name="high_refresh_rate_category">Υψηλός ρυθμός ανανέωσης</string>
+    <string name="high_refresh_rate_title">Χρήση υψηλού ρυθμού ανανέωσης</string>
+    <string name="high_refresh_rate_summary">Ρυθμίστε τον ρυθμό ανανέωσης σε έως 120 Hz για πιο ομαλή προβολή. Αν ενεργοποιήσετε αυτή τη λειτουργία θα αυξηθεί η κατανάλωση μπαταρίας.</string>
+    <string name="min_refresh_rate_title">Ελάχιστος ρυθμός ανανέωσης</string>
+    <string name="realtime_hdr_drive_title">Λειτουργία HDR σε πραγματικό χρόνο</string>
+    <string name="realtime_hdr_drive_summary">Κάθε καρέ περιεχομένου HDR θα βελτιστοποιηθεί για ορατότητα ανάλογα με το περιβάλλον προβολής σας</string>
+    <string name="adaptive_color_title">Προσαρμοστικό χρώμα</string>
+    <string name="adaptive_color_summary">Ρυθμίζει αυτόματα το χρώμα της οθόνης ανάλογα με το περιβάλλον και τις συνθήκες χρήσης</string>
+    <string name="auto_creator_mode_title">Αυτόματη λειτ. δημιουργού</string>
+    <string name="auto_creator_mode_summary">Η λειτ. δημιουργού εφαρμόζετ. αυτόματα σε συγκεκρ. εφαρμογ.</string>
+    <string name="disabled_by_creator_mode">Η λειτουργία απενεργοποιήθηκε επειδή ενεργοποιήθηκε η λειτουργία δημιουργού</string>
+</resources>

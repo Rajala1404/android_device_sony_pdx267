@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translations of its settings, from stock's color gamut settings, and LineageOS Settings' translation of the minimum refresh rate -->
+<resources>
+    <string name="image_quality_title">Mga setting ng kalidad ng imahe</string>
+    <string name="high_refresh_rate_category">Mataas na refresh rate</string>
+    <string name="high_refresh_rate_title">Gumamit ng Mataas na refresh rate</string>
+    <string name="high_refresh_rate_summary">I-set ang refresh rate sa max na 120 Hz para sa mas maayos na display. Mapapataas ang konsumo ng baterya sa pag-turn on nito.</string>
+    <string name="realtime_hdr_drive_title">Real-time na HDR drive</string>
+    <string name="realtime_hdr_drive_summary">Io-optimize ang bawat frame ng HDR content para sa visibility ayon sa viewing environment mo</string>
+    <string name="auto_creator_mode_title">Auto creator mode</string>
+    <string name="auto_creator_mode_summary">Awtomatikong ginagamit creator mode sa partikular na app</string>
+    <string name="disabled_by_creator_mode">Naka-disable ang function dahil naka-enable ang creator mode</string>
+</resources>
