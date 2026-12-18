@@ -322,6 +322,7 @@ PRODUCT_PACKAGES += \
     ServiceWifiRes-Pdx267-Overlay \
     SettingsProviderResTarget_Product \
     SettingsResCommon_Sys \
+    SettingsResTarget_Product \
     SystemUIResCommon_Sys \
     SystemUIResTarget_Product \
     TelephonyResCommon_Sys

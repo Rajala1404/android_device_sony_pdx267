@@ -377,7 +377,8 @@ These parts run as stock blobs:
   `CameraPanorama-Chikugo` and their permission packages). It replaces
   Aperture (`PRODUCT_NO_CAMERA`). Its two stock "soft skin off" overlays are
   rebuilt from source as `SomcCameraAppResTarget_Product`;
-- the CS40L26 vibrator HAL;
+- the CS40L26 vibrator HAL. As on stock, Settings offers three intensity
+  levels, so it shows sliders instead of switches (`SettingsResTarget_Product`);
 - the RBS fingerprint HAL;
 - display: the QTI display HAL (composer, allocator, mapper, SDM core) and
   the Sony display HAL. The qcom-caf sm8850 SDM core is newer than this
