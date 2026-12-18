@@ -174,6 +174,7 @@ include device/qcom/sepolicy_vndr/SEPolicy.mk
 -include hardware/sony/sepolicy/qti/SEPolicy.mk
 
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 
 # Verified Boot
 # Same chain layout as stock: boot (3), recovery (1) and vbmeta_system (2)

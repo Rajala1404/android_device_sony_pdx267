@@ -489,6 +489,10 @@ PRODUCT_PACKAGES += \
     firmware_WCNSS_qcom_cfg.ini_symlink \
     firmware_wlan_mac.bin_symlink
 
+# XperiaDisplay
+PRODUCT_PACKAGES += \
+    XperiaDisplay
+
 # XperiaParts
 PRODUCT_PACKAGES += \
     XperiaParts

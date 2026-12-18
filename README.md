@@ -114,18 +114,25 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   0.2 to 0.3 s before the modem's server), or at boot completion if that never
   happens. On the first boot with this, it started 66 ms after the modem and
   logged no `Not found`.
-- Refresh rate: the panel has 120, 60 and 15 Hz modes, and SurfaceFlinger uses
-  stock's timers (250 ms idle, 200 ms touch). Between gestures it drops to
-  15 Hz, and a touch then takes about 100 ms to start the switch back to
-  120 Hz, as in stock's SurfaceFlinger. Scrolling and zooming begin with a
-  hitch. Stock's SurfaceFlinger also loads Qualcomm's composer extension
-  (`libcomposerextn.qti`), which wakes up the GPU and the display through the
-  perf HAL for the first frame after idle and passes it the frame rate and
-  SurfaceFlinger's threads; LineageOS's SurfaceFlinger has no hook for it. The
-  work durations per refresh rate that the extension gives stock's
-  SurfaceFlinger (table 6 of `advanced_sf_offsets.xml`, and three quarters of a
-  frame below 60 Hz) are set through LineageOS's `debug.sf.*.duration.<fps>`
-  properties. Settings offers Smooth display and the minimum refresh rate.
+- Refresh rate: the panel has seven modes, from 120 Hz down to 15 Hz, and
+  SurfaceFlinger uses stock's timers (250 ms idle, 200 ms touch). With no
+  minimum refresh rate set, Android idles at 15 Hz, and every scroll and zoom
+  began with a hitch: the first frame came 75 to 92 ms after the touch, and
+  frames that SurfaceFlinger composed around the switch back to 120 Hz still
+  carried presentation times from the 15 Hz timeline, which the display driver
+  waited for, up to 60 ms. Stock never idles that low: its DisplayBooster sets
+  a minimum of 30 Hz. XperiaDisplay sets 60 Hz, which was smooth in testing,
+  and the display driver (sm8850-modules) no longer waits for an expected
+  present time more than two frames away. The work durations per refresh rate
+  that Qualcomm's composer extension gives stock's SurfaceFlinger (table 6 of
+  `advanced_sf_offsets.xml`, and three quarters of a frame below 60 Hz) are
+  set through LineageOS's `debug.sf.*.duration.<fps>` properties; LineageOS's
+  SurfaceFlinger has no hook for the extension itself. Check that gestures
+  start smoothly, and the always-on display, which the panel now enters from
+  its 60 Hz mode.
+- XperiaDisplay (see [below](#xperiadisplay)): check its entry in Settings >
+  Display, Creator mode in the camera app, adaptive color, HDR video and
+  sunlight readability. `logcat -s XperiaDisplay` shows the HAL connection.
 
 ## Kernel
 
@@ -303,6 +310,46 @@ Where the dist differs from stock, the modules that get loaded stay the same:
 - `vendor_dlkm` also gets `gpi.ko`, which stock does not have. No list loads
   it.
 
+## XperiaDisplay
+
+Stock's DisplayBooster cannot run on LineageOS. It calls Sony's framework
+(`DisplayManager.setConstantFrameRate()`), is signed with Sony's platform key
+and needs other Sony apps. XperiaDisplay does the parts of it that LineageOS
+allows. It runs in XperiaParts' SELinux domain and talks to Sony's display
+HAL through the `vendor.semc.hardware.aidldisplay` library of
+`hardware/sony`. Like DisplayBooster, it neither sets the HAL up nor
+registers a callback; XperiaParts does both for Creator mode and forwards the
+white balance to LiveDisplay. The HAL sends its sunlight tone mapping,
+backlight boost and color matrix commands to the composer's post-processing
+socket (`/dev/socket/pps`), which LineageOS' policy for it did not allow; the
+tree adds stock's rule.
+
+- Refresh rate: a minimum of 60 Hz for each user who has none (stock: 30 Hz).
+  Its page, Settings > Display > Refresh rate and picture quality, has High
+  refresh rate and Minimum refresh rate, as LineageOS's Settings shows
+  neither here.
+- Sunlight: passes the HAL the ambient light (Sony's combined light sensor,
+  filtered as `/vendor/etc/adaptive_color_config.xml` says), whether
+  auto-brightness is on and Android's high brightness state. The HAL uses them
+  for tone mapping in sunlight and its backlight boost. Off in battery saver,
+  as on stock in STAMINA mode.
+- Real-time HDR drive (the HAL's dynamic tone mapping) and adaptive color: on
+  by default, as on stock, with switches. Adaptive color is off in Creator
+  mode. Both stay on in battery saver. Stock also hands the adaptive color
+  matrix to Sony's system server, which LineageOS does not have; whether the
+  HAL applies it on its own has to be checked on the phone.
+- Creator mode while one of Sony's camera apps is in front, then the color
+  mode from before. If Creator mode was on before, it stays on. Switchable.
+- After three hours of manual brightness at or above Sony's normal maximum
+  (0.5333), the screen is dimmed until it is touched, as DisplayBooster's
+  DeboostController does.
+
+Not possible without Sony's framework or apps: Game enhancer's refresh rate
+requests and frame skipping, STAMINA's own refresh rate levels, X-Reality for
+mobile (Sony's SWIQI service), auto Creator mode for apps chosen in Sony's
+settings, and the VR headset and DisplayPort modes (Sony's
+`IFramerateController`, which LineageOS does not define).
+
 ## Extracting proprietary files
 
 ```sh
@@ -347,7 +394,8 @@ These parts are built from source:
 - NFC (`android.hardware.nfc2-service.nxp`);
 - Lineage health (charging control through `battchg_ext`);
 - touch: high polling rate through `lxs_ts_input/frame_rate_np`;
-- LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`.
+- LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`;
+- XperiaDisplay, in this tree (see [XperiaDisplay](#xperiadisplay)).
 
 ## Building
 

@@ -1,0 +1,3 @@
+# XperiaDisplay reads the light sensors and the display and power state through the
+# framework's app services, as platform apps can
+allow devicesetting_app app_api_service:service_manager find;

@@ -4,6 +4,8 @@
 //
 
 soong_namespace {
+    // XperiaDisplay uses the Java library of Sony's display HAL from hardware/sony
+    imports: ["hardware/sony"],
 }
 
 // WLAN: stock firmware links into persist. init.qcom.early_boot.sh writes

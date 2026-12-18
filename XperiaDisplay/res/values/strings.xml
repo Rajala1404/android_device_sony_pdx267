@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_name" translatable="false">XperiaDisplay</string>
+
+    <!-- Settings entry -->
+    <string name="display_settings_title">Refresh rate and picture quality</string>
+    <string name="display_settings_summary">High refresh rate, Real-time HDR drive, adaptive color</string>
+
+    <!-- Refresh rate -->
+    <string name="refresh_rate_category">Refresh rate</string>
+    <string name="high_refresh_rate_title">High refresh rate</string>
+    <string name="high_refresh_rate_summary">Set the refresh rate to max <xliff:g id="rate" example="120">%1$d</xliff:g> Hz for a smoother display</string>
+    <string name="min_refresh_rate_title">Minimum refresh rate</string>
+    <string name="refresh_rate_value"><xliff:g id="rate" example="60">%1$d</xliff:g> Hz</string>
+
+    <!-- Picture quality -->
+    <string name="picture_category">Picture quality</string>
+    <string name="realtime_hdr_drive_title">Real-time HDR drive</string>
+    <string name="realtime_hdr_drive_summary">Each frame of HDR content will be optimized for visibility according to your viewing environment</string>
+    <string name="adaptive_color_title">Adaptive color</string>
+    <string name="adaptive_color_summary">Automatically adjusts the screen color to the environment and conditions of use. Not used in Creator mode.</string>
+    <string name="camera_creator_mode_title">Creator mode in camera apps</string>
+    <string name="camera_creator_mode_summary">Use Creator mode while a Sony camera app is open. If Creator mode is already on, it stays on.</string>
+
+    <!-- Brightness above which three hours of manual brightness dim the screen, as
+         display_normal_max_brightness in Sony's DisplayBooster overlay for pdx267 -->
+    <string name="config_normal_max_brightness" translatable="false">0.5333</string>
+</resources>

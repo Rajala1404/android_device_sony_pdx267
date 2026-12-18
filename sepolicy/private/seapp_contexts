@@ -1,0 +1,2 @@
+# XperiaDisplay drives Sony's display HAL like XperiaParts, in the same domain
+user=system isPrivApp=true seinfo=platform name=org.lineageos.xperiadisplay domain=devicesetting_app type=app_data_file levelFrom=all
