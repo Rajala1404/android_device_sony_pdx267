@@ -170,10 +170,8 @@ final class DisplayBooster {
         mHandler = new Handler(thread.getLooper());
         mPrefsListener = (prefs, key) -> mHandler.post(this::update);
         // The settings fragment stores its switches in device protected storage
-        Context deviceContext = mContext.createDeviceProtectedStorageContext();
-        mPrefs = deviceContext.getSharedPreferences(
-                PreferenceManager.getDefaultSharedPreferencesName(deviceContext),
-                Context.MODE_PRIVATE);
+        mPrefs = PreferenceManager.getDefaultSharedPreferences(
+                mContext.createDeviceProtectedStorageContext());
         mDisplayManager = mContext.getSystemService(DisplayManager.class);
         mColorDisplayManager = mContext.getSystemService(ColorDisplayManager.class);
         mPowerManager = mContext.getSystemService(PowerManager.class);
