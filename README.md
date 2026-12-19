@@ -25,10 +25,9 @@ modem (the radio turns on), the five cameras, the sensors, GNSS, and the
 vibrator, thermal and audio HALs.
 
 The stock camera app takes photos and records videos with every camera, and
-the videos play. Battery cycle count and capacity are reported. Video colors
-while a video animates in or out, and the battery first use date, are
-addressed in the current tree but untested (see below). Calls and mobile
-data are still unchecked.
+the videos play with the right colors. Battery cycle count, capacity and first
+use date are reported, and the cycle count increases. Calls and mobile data
+are still unchecked.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
@@ -45,11 +44,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2805 entries were found;
+  - all 2810 entries were found;
   - the fixups of all 70 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1663 modules and no duplicate module names;
+  - 1668 modules and no duplicate module names;
   - no clash with `device.mk` packages or copied files, and no blob installs
     where a source module of the product (with its required modules) does.
 - No module that reaches a blob uses two versions of one AIDL interface, the
@@ -59,6 +58,10 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   declare is in a framework compatibility matrix and fits it (202504, or
   the device matrices; Dolby DMS is in `vintf/device_framework_matrix.xml`, as
   in stock's).
+- The product name properties were generated with LineageOS'
+  `gen_build_prop.py` and checked with its `post_process_props.py`. Loaded in
+  init's order, they give the names in [Notes](#notes), and Dolby's device
+  check passes; with the previous names it failed, as on the phone.
 - The SELinux policy (24.0 platform, `device/qcom/sepolicy`, `sepolicy_vndr`,
   `hardware/sony`, `device/lineage/sepolicy` and this tree) compiles with
   `checkpolicy` 3.9, and all neverallow rules pass.
@@ -98,6 +101,21 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   stock's. Stock's startup file and SELinux rules are used now, and the
   speakers, 3.5 mm jack, USB and Bluetooth audio and the microphone work.
   Still to check: the earpiece and calls.
+- Dolby: the DAP effect runs fully only if 3 of
+  `ro.product.vendor_dlkm.model` (`Pdx267`), `ro.product.vendor_dlkm.name`
+  (`pdx267`), `ro.product.brand` and `ro.product.manufacturer` (`Sony`) match;
+  the game DAP and spatializer effects contain the same check. With
+  LineageOS' names only the last two did, and the log showed
+  `Dolby Security Check is FAIL`: the effect then switches off its
+  equalizers, virtualizer, dialogue enhancer, volume leveler and bass
+  enhancer, and ignores setting changes. The names are now as on stock (see
+  [Notes](#notes)). Check `logcat -s DlbGenClass2` for `PASS`, and that
+  DolbySound's settings change the sound.
+- Satellite: telephony binds QTI's NtnSatApp
+  (`config_satellite_service_package`, as on stock), which was missing, so it
+  retried the bind forever. Check that `logcat -s SatelliteModemInterface`
+  shows no `Error binding`. QTI's transmit power service app (TxPwrAdmin) was
+  missing as well.
 - SELinux: the policy comes from `sepolicy_vndr` and `hardware/sony` plus the
   rules here: the vibrator, Sony key provisioning (`keyprovd`) and
   `charge_service` (both as in the stock ODM policy), the camera and thermal
@@ -106,7 +124,9 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   vendor and ODM policy: the audio HAL's MiscTA, secd, GPU and 360 Reality
   Audio rules, Dolby DMS, and MiscTA for the vibrator, which could not read its
   calibration (`miscta_get_unit_size: id=4730 error 5`). ThreeSixtyRASystem
-  runs in its own domain, `threesixtyra_app`, as on stock.
+  runs in its own domain, `threesixtyra_app`, as on stock. SoundEnhancement
+  targets SDK 35, so LineageOS runs it as `platform_app_36`, which gets the
+  audio property and Dolby DMS rules of `platform_app`, as on stock.
 - Camera: the Sony camera stack runs as stock blobs on top of CamX. Opening a
   camera needs `keyprovd` to set `vendor.sdm.wakeup`: before that, secd reports
   its key service as not ready, Sony's OpenCL kernels (`libsomc_chokoball*`)
@@ -123,15 +143,17 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   layer with 3D LUTs from the composer, laid out for the QTI-patched
   SurfaceFlinger on stock (RGB order, no EOTF), which AOSP's reads with red and
   blue swapped. `vendor.display.disable_query_luts=1` keeps the composer from
-  handing them over; the display hardware still tone maps the video. Check
-  the colors while a video opens and closes, and whether frames still drop.
+  handing them over; the display hardware still tone maps the video. The
+  colors are right now; check whether frames still drop.
 - Battery health: Sony's battery driver reports only the cycle count, learned
   capacity and battery dates that `charge_service` stores in it (from MiscTA
   and `battchg_ext`), so the stock daemon runs here as well. The first use
   date is recorded in MiscTA once by Sony's `BatteryFirstUsageChecker`, when
   network time is known and no valid date is stored. There is no source for a
   battery serial number or part status, on stock either. Check the cycle count,
-  capacity and first use date in Settings, and denials in the log.
+  capacity and first use date in Settings, and denials in the log. The first
+  use date shows, and the cycle count increased after a full discharge and
+  charge.
 - Thermal: `thermal-engine` waits 1 s for its QMI servers and adds no modem
   cooling devices whose server comes up after that. Started with class main as
   on stock, it missed the modem's by 20 to 110 ms on three of four logged
@@ -158,8 +180,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   start smoothly, and the always-on display, which the panel now enters from
   its 60 Hz mode.
 - XperiaDisplay (see [below](#xperiadisplay)): check its entry in Settings >
-  Display, Creator mode in the camera app, adaptive color, HDR video and
-  sunlight readability. `logcat -s XperiaDisplay` shows the HAL connection.
+  Display, Creator mode in the camera app, HDR video and sunlight
+  readability. `logcat -s XperiaDisplay` shows the HAL connection.
 
 ## Kernel
 
@@ -361,9 +383,16 @@ tree adds stock's rule.
   as on stock in STAMINA mode.
 - Real-time HDR drive (the HAL's dynamic tone mapping) and adaptive color: on
   by default, as on stock, with switches. Adaptive color is off in Creator
-  mode. Both stay on in battery saver. Stock also hands the adaptive color
-  matrix to Sony's system server, which LineageOS does not have; whether the
-  HAL applies it on its own has to be checked on the phone.
+  mode. Both stay on in battery saver. Adaptive color has no visible effect
+  here: the HAL does not apply its color matrix itself, but hands it, like
+  the white balance matrix, to a registered callback. On stock, Sony's system
+  server registers it and sends both matrices to Sony's SurfaceFlinger
+  (binder transaction 30001). LineageOS' SurfaceFlinger has no such
+  transaction, its other color matrix levels can only be set inside system
+  server, and LiveDisplay only takes RGB gains, which `hardware/sony`'s
+  LiveDisplay HAL does not implement. XperiaParts registers a callback only
+  while Creator mode is on, for the white balance. Without a framework change
+  the HAL logs `update_color_matrix_acm: registerCallback failed`.
 - Auto creator mode: Creator mode while one of Sony's camera apps is in
   front, then the color mode from before. If Creator mode was on before, it
   stays on.
@@ -416,7 +445,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2805
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2810
 entries.
 
 These parts run as stock blobs:
@@ -457,7 +486,8 @@ These parts run as stock blobs:
   whose classes they derive from;
 - Sony's sound settings: SoundEnhancement, DseeService, ExtendedAudioService
   and AudioModeProvider;
-- the QTI RIL, IMS, GNSS, sensors, Codec2 and WFD.
+- the QTI RIL, IMS, satellite service (NtnSatApp), transmit power service
+  (TxPwrAdmin), GNSS, sensors, Codec2 and WFD.
 
 Where a stock library has the same name as a source module, the stock library
 replaces it. Soong still writes install rules for the init scripts and VINTF
@@ -513,3 +543,9 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
 - USB uses Sony's VID `0FCE` and its compositions, including NCM. They are
   installed as `/odm/etc/usb_compositions.conf`. The QTI gadget HAL reads that
   file after QTI's `/vendor` copy, so Sony's entries win.
+- Product names: as on stock, the partitions other than system carry Sony's
+  platform names (device `pdx267`, model `Pdx267`, name `pdx267`). The product
+  partition, which init loads last, sets the names users and apps see
+  (`XQ-GE`, `XQ-GE54`, `XQ-GE54_EEA`) for all of them but `vendor_dlkm`, whose
+  names Dolby's effects check. `ro.product.product.*` keeps the platform
+  names, because the build does not let a partition set its own names twice.
