@@ -149,7 +149,7 @@ vendor/lib64/libtsr_codec2_store.so
 vendor/lib64/libupmix-lib.so
 
 # Audio (AGM)
-vendor/etc/vintf/manifest/Manifest_IAGM.xml
+vendor/etc/vintf/manifest/Manifest_IAGM.xml:vendor/etc/vintf/manifest/Manifest_IAGM-stock.xml
 vendor/lib64/libagm.so
 vendor/lib64/libagm_compress_plugin.so
 vendor/lib64/libagm_mixer_plugin.so
@@ -178,7 +178,7 @@ vendor/lib64/libsfplugin_ccodec_utils.so:vendor/lib64/libsfplugin_ccodec_utils-v
 # Audio (DSP RPC)
 # Adds /data/vendor/audio_dsp to the DSP library path, unlike the source build.
 vendor/bin/audioadsprpcd
-vendor/etc/init/vendor.qti.audio-adsprpc-service.rc
+vendor/etc/init/vendor.qti.audio-adsprpc-service.rc:vendor/etc/init/vendor.qti.audio-adsprpc-service-stock.rc
 
 # Audio (effects)
 # The effects that replace a source module have DISABLE_DEPS: Soong makes the
@@ -235,9 +235,9 @@ vendor/lib64/libmcs.so
 # The startup file adds the Trim Area group (oem_2993): PAL reads the speaker
 # calibration from MiscTA.
 vendor/bin/hw/audiohalservice.qti
-vendor/etc/init/audiohalservice_qti.rc
+vendor/etc/init/audiohalservice_qti.rc:vendor/etc/init/audiohalservice_qti-stock.rc
 vendor/etc/init/init.sony.audio.wnr.rc
-vendor/etc/vintf/manifest/soundtrigger.qti.xml
+vendor/etc/vintf/manifest/soundtrigger.qti.xml:vendor/etc/vintf/manifest/soundtrigger.qti-stock.xml
 vendor/lib64/hw/libaudiocorehal.default.so;DISABLE_DEPS;REQUIRED=manifest_audiocorehal_default.xml
 vendor/lib64/hw/libaudiocorehal.qti.so;DISABLE_DEPS
 vendor/lib64/hw/libaudioeffecthal.qti.so;DISABLE_DEPS;REQUIRED=audioeffectservice_qti.xml
@@ -258,8 +258,8 @@ vendor/lib64/vendor.qti.hardware.ListenSoundModelAidl-V1-ndk.so
 vendor/lib64/vendor.qti.hardware.ListenSoundModelAidl-V2-ndk.so
 
 # Audio (PAL)
-vendor/etc/vintf/manifest/Manifest_IPAL.xml
-vendor/etc/vintf/manifest/Manifest_IPALEventNotifier.xml
+vendor/etc/vintf/manifest/Manifest_IPAL.xml:vendor/etc/vintf/manifest/Manifest_IPAL-stock.xml
+vendor/etc/vintf/manifest/Manifest_IPALEventNotifier.xml:vendor/etc/vintf/manifest/Manifest_IPALEventNotifier-stock.xml
 vendor/lib64/libar-pal.so;DISABLE_DEPS
 vendor/lib64/libarmemlog.so
 vendor/lib64/libdev_bt.so

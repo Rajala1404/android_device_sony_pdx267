@@ -456,7 +456,9 @@ These parts run as stock blobs:
 - the QTI RIL, IMS, GNSS, sensors, Codec2 and WFD.
 
 Where a stock library has the same name as a source module, the stock library
-replaces it.
+replaces it. Soong still writes install rules for the init scripts and VINTF
+fragments that such source modules declare, so the stock copies of these
+files keep their contents under a `-stock` name.
 
 These parts are built from source:
 
