@@ -1,0 +1,9 @@
+# Lineage 24 runs platform apps that target SDK 36 or lower as
+# platform_app_36. SoundEnhancement targets SDK 35.
+
+# Sony's audio settings read the audio properties, as on stock
+get_prop(platform_app_36, vendor_audio_prop)
+get_prop(platform_app_36, vendor_audio_ui_prop)
+
+# Sony's sound settings drive Dolby DMS, as on stock
+hal_client_domain(platform_app_36, hal_aidl_dms)
