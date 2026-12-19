@@ -41,12 +41,13 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2807 entries were found;
+  - all 2805 entries were found;
   - the fixups of all 70 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1664 modules and no duplicate module names;
-  - no clash with `device.mk` packages or copied files.
+  - 1663 modules and no duplicate module names;
+  - no clash with `device.mk` packages or copied files, and no blob installs
+    where a source module of the product (with its required modules) does.
 - No module that reaches a blob uses two versions of one AIDL interface, the
   check Soong's `aidl_interface` build runs. This was evaluated from the
   Android.bp files, not with Soong.
@@ -401,6 +402,8 @@ place.
 
 The apps are signed with the LineageOS platform key, as stock signs them with
 its own.
+SoundEnhancement reports usage through Sony's IDD library; as for the camera
+app, `hardware/sony`'s dummy library takes its place, so nothing is collected.
 
 ## Extracting proprietary files
 
@@ -409,7 +412,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2807
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2805
 entries.
 
 These parts run as stock blobs:

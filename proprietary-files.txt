@@ -2802,11 +2802,10 @@ vendor/lib64/vendor.qti.snapdragonServices.qape-V1-ndk.so
 # Sound settings
 # Sony's audio settings (playback quality, DSEE, 360 Upmix, Dolby and the
 # recording effects). Signed with the platform key as on stock (platform_app).
+# The IDD library it uses is hardware/sony's com.sony.idd_dummy.
 product/etc/default-permissions/exceptions-soundenhancement.xml
-product/etc/permissions/com.sonyericsson.idd.xml
 product/etc/permissions/com.sonyericsson.soundenhancement.xml
 product/etc/sysconfig/config_com.sonyericsson.soundenhancement_preferences.xml
-product/framework/com.sonyericsson.idd_impl.jar
 product/app/AudioModeProvider/AudioModeProvider.apk
 product/priv-app/SoundEnhancement/SoundEnhancement.apk
 system_ext/etc/default-permissions/default-permissions-com.sonymobile.audioutil.xml
