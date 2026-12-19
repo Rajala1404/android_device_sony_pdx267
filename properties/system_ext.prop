@@ -4,6 +4,10 @@ ro.audio.ihaladaptervendorextension_enabled=true
 # DPM
 persist.vendor.dpm.feature=11
 
+# GPS
+# Stock sets this in vendor/build.prop, where vendor_init may not set it.
+persist.backup.ntpServer=0.pool.ntp.org
+
 # Perf
 ro.sys.perf.ktd_enable=true
 

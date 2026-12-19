@@ -264,9 +264,6 @@ ro.vendor.board.family=f-canoe
 vendor.idd.product.name=pdx267
 vendor.sony.securitysystem.product.name=pdx267
 
-# Time
-persist.backup.ntpServer=0.pool.ntp.org
-
 # USB
 ro.vendor.usb.pid_suffix=20d
 ro.vendor.usb.vid=0FCE
