@@ -1253,7 +1253,6 @@ vendor/etc/cne/wqeclient/VZW/VZW_profile5.xml
 vendor/etc/cne/wqeclient/VZW/VZW_profile6.xml
 vendor/etc/cne/wqeclient/VZW/VZW_profile7.xml
 vendor/etc/default-permissions/com.qualcomm.qti.cne.xml
-vendor/etc/default-permissions/vendor.qti.data.txpwradmin.xml
 vendor/etc/init/cnd.rc
 vendor/etc/sysconfig/cacert-oem-defined-uids.xml
 vendor/etc/vintf/manifest/cacert-saidl.xml
@@ -2354,6 +2353,19 @@ vendor/lib64/libqms_optimized_route_mgr_sdk.so
 vendor/lib64/libqms_packetstats_sdk.so
 vendor/lib64/libqms_sdf_sdk.so
 
+# QMS (satellite)
+# config_satellite_service_package and the satellite feature point telephony
+# at this app, which talks to the QMS satellite HAL.
+system_ext/app/NtnSatApp/NtnSatApp.apk
+system_ext/lib64/libNtnJni.so
+system_ext/lib64/libqms_ntnsatellite_sdk.so
+system_ext/lib64/libQmsNtnProto.so
+
+# QMS (transmit power)
+vendor/app/TxPwrAdmin/TxPwrAdmin.apk
+vendor/etc/default-permissions/vendor.qti.data.txpwradmin.xml
+vendor/lib64/libTxPwrJni.so
+
 # QSEECOM
 vendor/bin/qseecomd
 vendor/etc/gpfspath_oem_config.xml
@@ -2915,7 +2927,6 @@ vendor/lib64/vendor.qti.hardware.qteeconnector@1.0.so
 # Trusted user interface
 vendor/lib64/libsi.so
 vendor/lib64/libtrustedapploader.so
-vendor/lib64/libTxPwrJni.so
 
 # UBWCP
 vendor/bin/ubwcconvert
