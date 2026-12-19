@@ -51,8 +51,10 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - No module that reaches a blob uses two versions of one AIDL interface, the
   check Soong's `aidl_interface` build runs. This was evaluated from the
   Android.bp files, not with Soong.
-- The VINTF fragments declare no HAL instance twice and fit the 202504
-  framework matrix.
+- The VINTF fragments declare no HAL instance twice, and every HAL they
+  declare is in a framework compatibility matrix and fits it (202504, or
+  the device matrices; Dolby DMS is in `vintf/device_framework_matrix.xml`, as
+  in stock's).
 - The SELinux policy (24.0 platform, `device/qcom/sepolicy`, `sepolicy_vndr`,
   `hardware/sony`, `device/lineage/sepolicy` and this tree) compiles with
   `checkpolicy` 3.9, and all neverallow rules pass.
