@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.xperiaaudio">
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name">
+
+        <!-- The header of Sony's audio settings in Settings > Sound, as stock's
+             com.sonymobile.settings.CategoryProvider -->
+        <provider
+            android:name=".SoundCategoryProvider"
+            android:authorities="org.lineageos.xperiaaudio.categories"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.MANUFACTURER_APPLICATION_SETTING" />
+            </intent-filter>
+        </provider>
+    </application>
+</manifest>

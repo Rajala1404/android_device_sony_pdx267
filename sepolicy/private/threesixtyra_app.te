@@ -1,0 +1,13 @@
+# ThreeSixtyRASystem (from the stock product policy)
+typeattribute threesixtyra_app coredomain;
+
+app_domain(threesixtyra_app)
+net_domain(threesixtyra_app)
+
+allow threesixtyra_app {
+    activity_service
+    audio_service
+    audioserver_service
+    bluetooth_manager_service
+    permission_checker_service
+}:service_manager find;

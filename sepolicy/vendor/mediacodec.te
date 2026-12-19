@@ -1,0 +1,2 @@
+# The Dolby decoders read the Dolby settings from DMS (from the stock vendor policy)
+hal_client_domain(mediacodec, hal_aidl_dms)

@@ -27,8 +27,9 @@ vibrator, thermal and audio HALs.
 The stock camera app takes photos and records videos with every camera, and
 the videos play. Battery cycle count and capacity are reported. Video colors
 while a video animates in or out, and the battery first use date, are
-addressed in the current tree but untested (see below). Calls, mobile data
-and audio playback are still unchecked.
+addressed in the current tree but untested (see below). Calls and mobile
+data are still unchecked. Nothing played with the source-built audio stack;
+the tree now uses stock's (see below), which still needs testing.
 
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
 and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
@@ -40,12 +41,17 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2639 entries were found;
-  - the fixups of all 45 fixed-up blobs applied, and the NEEDED entries and
+  - all 2807 entries were found;
+  - the fixups of all 70 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1525 modules and no duplicate module names;
+  - 1664 modules and no duplicate module names;
   - no clash with `device.mk` packages or copied files.
+- No module that reaches a blob uses two versions of one AIDL interface, the
+  check Soong's `aidl_interface` build runs. This was evaluated from the
+  Android.bp files, not with Soong.
+- The VINTF fragments declare no HAL instance twice and fit the 202504
+  framework matrix.
 - The SELinux policy (24.0 platform, `device/qcom/sepolicy`, `sepolicy_vndr`,
   `hardware/sony`, `device/lineage/sepolicy` and this tree) compiles with
   `checkpolicy` 3.9, and all neverallow rules pass.
@@ -74,12 +80,28 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   `vendor.keymint-spu-qti`, `vendor.spdaemon` and `vendor.qti.hardware.spu.service`
   are running.
 - Codec2: the video service is relinked from `media.c2` V1 to V2, as on
-  OnePlus SM8850.
+  OnePlus SM8850. The Dolby and MPEG-H stores stay on V1, the version
+  LineageOS' `libcodec2_aidl` implements.
+- Audio: the vendor audio stack now comes from stock (see
+  [Extracting proprietary files](#extracting-proprietary-files)). With the
+  source-built AGM, PAL plugins and HAL service, nothing played: the stream
+  reached the DSP, but PAL could not read the speaker calibration from MiscTA
+  (units 4703 to 4705 and 4709 to 4711), because the HAL ran without stock's
+  Trim Area group and policy. The source effect HAL's classes also clashed with
+  stock's. Stock's startup file and SELinux rules are used now. Check the
+  speaker, earpiece, 3.5 mm jack, USB and Bluetooth audio, calls and
+  recording, and `logcat | grep -i -E "calibration|miscta|cirrus"`.
+- Sound settings (see [below](#sound-settings)): check Settings > Sound >
+  Quality, Dolby Sound, DSEE Ultimate and 360 Upmix.
 - SELinux: the policy comes from `sepolicy_vndr` and `hardware/sony` plus the
   rules here: the vibrator, Sony key provisioning (`keyprovd`) and
   `charge_service` (both as in the stock ODM policy), the camera and thermal
   properties, and wakeup and flash LED sysfs nodes. The denials left in the
-  first boot log are not allowed by the stock policy either.
+  first boot log are not allowed by the stock policy either. From the stock
+  vendor and ODM policy: the audio HAL's MiscTA, secd, GPU and 360 Reality
+  Audio rules, Dolby DMS, and MiscTA for the vibrator, which could not read its
+  calibration (`miscta_get_unit_size: id=4730 error 5`). ThreeSixtyRASystem
+  runs in its own domain, `threesixtyra_app`, as on stock.
 - Camera: the Sony camera stack runs as stock blobs on top of CamX. Opening a
   camera needs `keyprovd` to set `vendor.sdm.wakeup`: before that, secd reports
   its key service as not ready, Sony's OpenCL kernels (`libsomc_chokoball*`)
@@ -360,6 +382,26 @@ mobile (Sony's SWIQI service), auto Creator mode for apps chosen in Sony's
 settings, and the VR headset and DisplayPort modes (Sony's
 `IFramerateController`, which LineageOS does not define).
 
+## Sound settings
+
+Sony's audio settings app (SoundEnhancement) adds its pages to Settings >
+Sound itself, as `MANUFACTURER_APPLICATION_SETTING` entries, which LineageOS'
+Settings also loads: Playback quality (Dolby Sound, DSEE Ultimate, 360 Upmix)
+and Recording quality, with Sony's own translations. Which pages it shows
+depends on `ro.vendor.audio.setting_ui_version`, 3 as on stock, and on Dolby
+being present. The property is labeled so that platform apps can read it but
+the audio HAL cannot, as on stock.
+
+On stock, these pages sit under a Quality header that Sony's Settings
+extension (SemcSettings) adds. XperiaAudio adds the same header in the same
+way, at the top of the page: an entry without a target, which Settings shows
+as a category. It uses Sony's name and translations. LineageOS' AudioFX is
+left out (`TARGET_EXCLUDES_AUDIOFX`), as Sony's and Dolby's effects take its
+place.
+
+The apps are signed with the LineageOS platform key, as stock signs them with
+its own.
+
 ## Extracting proprietary files
 
 ```sh
@@ -367,7 +409,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2639
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2807
 entries.
 
 These parts run as stock blobs:
@@ -389,9 +431,24 @@ These parts run as stock blobs:
 - VPP (`vppservice`, with Sony's video effect HAL);
 - secd and SPC;
 - KeyMint: the TEE KeyMint and the SPU StrongBox KeyMint;
-- audio: the AIDL HAL core (`libaudiocorehal.qti`, `libaudioeffecthal.qti`),
-  the PAL core (`libar-pal`), its AR, PCM, compress and voice sessions and its
-  PCM and compress streams, as on OnePlus sm8850;
+- audio, all of the vendor stack: the HAL service with its core, effect and
+  sound trigger HALs, PAL with its devices, sessions and streams, AGM and its
+  plugins, the graph services (ACDB, GSL, GPR), the effects (AOSP's,
+  Qualcomm's, Sony's and Dolby's), the sound trigger plugins and the DSP RPC
+  daemon. The HAL libraries that LineageOS' SM8850 trees also take from stock
+  have `DISABLE_DEPS`, as there. `libar-pal` and `libaudioplatformconverter.qti`
+  have it too, so that their Android 16 AIDL versions do not reach the
+  qcom-caf sources, which Soong still evaluates. Stock's builds of
+  `libaudio_aidl_conversion_common_ndk` and `libaudioaidlcommon`, renamed
+  `-v36`, keep the effects on the AIDL types they were compiled against;
+- Dolby: DMS, the Dolby Codec2 store (AC-4 and Dolby Digital Plus), daxService
+  and DolbySound;
+- 360 Reality Audio: ThreeSixtyRASystem, ThreeSixtyRASettings and the Sony
+  Codec2 store (MPEG-H). The Dolby and MPEG-H decoders keep stock's
+  `libcodec2_soft_common` and `libsfplugin_ccodec_utils`, renamed `-v36`,
+  whose classes they derive from;
+- Sony's sound settings: SoundEnhancement, DseeService, ExtendedAudioService
+  and AudioModeProvider;
 - the QTI RIL, IMS, GNSS, sensors, Codec2 and WFD.
 
 Where a stock library has the same name as a source module, the stock library
@@ -399,14 +456,16 @@ replaces it.
 
 These parts are built from source:
 
-- audio: the HAL service, AGM and its plugins, the other PAL streams and
-  devices, and the effects;
+- audio: the Bluetooth audio provider, the HAL adapter extension
+  (`qtiaudiohalvendorextn`) and the AOSP libraries the stock HAL links, such
+  as tinyalsa;
 - health, power, thermal, USB, boot control and memtrack;
 - NFC (`android.hardware.nfc2-service.nxp`);
 - Lineage health (charging control through `battchg_ext`);
 - touch: high polling rate through `lxs_ts_input/frame_rate_np`;
 - LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`;
-- XperiaDisplay, in this tree (see [XperiaDisplay](#xperiadisplay)).
+- XperiaDisplay, in this tree (see [XperiaDisplay](#xperiadisplay));
+- XperiaAudio, in this tree (see [Sound settings](#sound-settings)).
 
 ## Building
 

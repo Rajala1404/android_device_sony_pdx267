@@ -1,2 +1,5 @@
+vendor_internal_prop(vendor_360ra_prop)
 vendor_internal_prop(vendor_somc_camera_prop)
 vendor_internal_prop(vendor_somc_thermal_prop)
+vendor_restricted_prop(vendor_360ra_restricted_prop)
+vendor_restricted_prop(vendor_audio_ui_prop)

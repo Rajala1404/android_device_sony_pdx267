@@ -2,3 +2,10 @@
 # battery's first use date in MiscTA
 allow platform_app hal_miscta_service:service_manager find;
 binder_call(platform_app, vendor_hal_miscta_default)
+
+# Sony's audio settings read the audio properties, as on stock
+get_prop(platform_app, vendor_audio_prop)
+get_prop(platform_app, vendor_audio_ui_prop)
+
+# daxService and DolbySound drive Dolby DMS
+hal_client_domain(platform_app, hal_aidl_dms)

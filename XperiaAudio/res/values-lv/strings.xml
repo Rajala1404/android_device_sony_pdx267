@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's translation of the category, from stock's Settings extension (SemcSettings) -->
+<resources>
+    <string name="sound_quality_category_title">Kvalitāte</string>
+</resources>

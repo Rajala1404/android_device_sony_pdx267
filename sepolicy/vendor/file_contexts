@@ -1,3 +1,9 @@
+# Audio
+/data/vendor/360ra(/.*)?                                        u:object_r:threesixtyra_vendor_data_file:s0
+/vendor/bin/hw/vendor\.dolby\.dms\.service                      u:object_r:hal_aidl_dms_default_exec:s0
+/vendor/bin/hw/vendor\.dolby\.media\.c2-default-service-dax     u:object_r:mediacodec_exec:s0
+/vendor/bin/hw/vendor\.sony\.tsr\.media\.c2-service             u:object_r:mediacodec_exec:s0
+
 # Charging
 /vendor/bin/charge_service                                      u:object_r:charge_service_exec:s0
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Sony's name of the category, from stock's Settings extension (SemcSettings), so that the
+     translations in values-* match stock's -->
+<resources>
+    <string name="app_name" translatable="false">XperiaAudio</string>
+
+    <string name="sound_quality_category_title">Quality</string>
+</resources>

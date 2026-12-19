@@ -1,0 +1,6 @@
+# ThreeSixtyRASystem writes the upmix filters and the personalized HRTF for the
+# audio HAL (from the stock vendor policy)
+allow threesixtyra_app threesixtyra_vendor_data_file:dir rw_dir_perms;
+allow threesixtyra_app threesixtyra_vendor_data_file:file create_file_perms;
+
+get_prop(threesixtyra_app, vendor_360ra_restricted_prop)

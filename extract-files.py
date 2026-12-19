@@ -22,6 +22,7 @@ namespace_imports = [
     'hardware/qcom-caf/sm8850',
     'hardware/qcom-caf/wlan',
     'hardware/sony',
+    'vendor/qcom/opensource/audio-hal/st-hal-ar',
     'vendor/qcom/opensource/commonsys-intf/display',
     'vendor/qcom/opensource/commonsys/display',
     'vendor/qcom/opensource/dataservices',
@@ -50,6 +51,7 @@ blob_fixups: blob_fixups_user_type = {
     'system_ext/lib64/libwfdservice.so': blob_fixup()
         .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
     (
+        'vendor/bin/hw/audiohalservice.qti',
         'vendor/bin/hw/vendor.qti.hardware.display.composer-service',
         'vendor/bin/poweropt-service',
         'vendor/lib64/camera/components/com.qti.node.fd.so',
@@ -68,8 +70,64 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/libsdmcore.so',
         'vendor/lib64/libstandbyfeature.so',
         'vendor/lib64/libvideooptfeature.so',
+        'vendor/lib64/soundfx/libquasar.so',
+        'vendor/lib64/soundfx/libtsrmspataidl.so',
     ): blob_fixup()
         .replace_needed('libtinyxml2.so', 'libtinyxml2-v36.so'),
+    # The stock effects and HAL keep stock's builds of these AOSP libraries,
+    # which follow the Android 16 audio AIDL types and classes.
+    (
+        'vendor/lib64/libaudioserviceexampleimpl.so',
+        'vendor/lib64/soundfx/libbundleaidl.so',
+        'vendor/lib64/soundfx/libdlbvolaidl.so',
+        'vendor/lib64/soundfx/libdownmixaidl.so',
+        'vendor/lib64/soundfx/libdseeaidl.so',
+        'vendor/lib64/soundfx/libdynamicsprocessingaidl.so',
+        'vendor/lib64/soundfx/libloudnessenhanceraidl.so',
+        'vendor/lib64/soundfx/libreverbaidl.so',
+        'vendor/lib64/soundfx/libswdapaidl.so',
+        'vendor/lib64/soundfx/libswgamedapaidl.so',
+        'vendor/lib64/soundfx/libswspatializeraidl.so',
+        'vendor/lib64/soundfx/libtsrmspataidl.so',
+        'vendor/lib64/soundfx/libtsrspataidl.so',
+        'vendor/lib64/soundfx/libtsrupmixaidl.so',
+        'vendor/lib64/soundfx/libvisualizeraidl.so',
+    ): blob_fixup()
+        .replace_needed('libaudio_aidl_conversion_common_ndk.so', 'libaudio_aidl_conversion_common_ndk-v36.so'),
+    (
+        'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
+        'vendor/lib64/hw/libaudiocorehal.default.so',
+        'vendor/lib64/libaudioserviceexampleimpl.so',
+        'vendor/lib64/soundfx/libbundleaidl.so',
+        'vendor/lib64/soundfx/libdlbvolaidl.so',
+        'vendor/lib64/soundfx/libdownmixaidl.so',
+        'vendor/lib64/soundfx/libdseeaidl.so',
+        'vendor/lib64/soundfx/libdynamicsprocessingaidl.so',
+        'vendor/lib64/soundfx/libloudnessenhanceraidl.so',
+        'vendor/lib64/soundfx/libreverbaidl.so',
+        'vendor/lib64/soundfx/libswdapaidl.so',
+        'vendor/lib64/soundfx/libswgamedapaidl.so',
+        'vendor/lib64/soundfx/libswspatializeraidl.so',
+        'vendor/lib64/soundfx/libtsrmspataidl.so',
+        'vendor/lib64/soundfx/libtsrspataidl.so',
+        'vendor/lib64/soundfx/libtsrupmixaidl.so',
+        'vendor/lib64/soundfx/libvisualizeraidl.so',
+    ): blob_fixup()
+        .replace_needed('libaudioaidlcommon.so', 'libaudioaidlcommon-v36.so'),
+    # The Dolby and MPEG-H decoders derive from Android 16's SimpleC2Component,
+    # so they keep stock's copies of the Codec2 software base libraries.
+    (
+        'vendor/lib64/libcodec2_soft_ac4dec.so',
+        'vendor/lib64/libcodec2_soft_ddpdec.so',
+    ): blob_fixup()
+        .replace_needed('libcodec2_soft_common.so', 'libcodec2_soft_common-v36.so'),
+    (
+        'vendor/lib64/libcodec2_soft_common-v36.so',
+        'vendor/lib64/libcodec2_soft_mha1dec.so',
+        'vendor/lib64/libcodec2_soft_mhm1dec.so',
+    ): blob_fixup()
+        .replace_needed('libcodec2_soft_common.so', 'libcodec2_soft_common-v36.so')
+        .replace_needed('libsfplugin_ccodec_utils.so', 'libsfplugin_ccodec_utils-v36.so'),
     (
         'vendor/bin/hw/android.hardware.security.keymint-service-spu-qti',
         'vendor/lib64/libspukeymint.so',
@@ -98,7 +156,7 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/etc/media_codecs_canoe_v2.xml',
         'vendor/etc/media_codecs_canoe_v3.xml',
     ): blob_fixup()
-        .regex_replace('.*media_codecs_(dolby_audio|google_audio|google_c2|google_telephony|google_video|sony_c2_audio).*\n', ''),
+        .regex_replace('.*media_codecs_(google_audio|google_c2|google_telephony|google_video).*\n', ''),
     'vendor/etc/seccomp_policy/syshealthmon.policy': blob_fixup()
         .add_line_if_missing('clock_gettime: 1'),
     (
@@ -112,8 +170,6 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace('gindoor_channel_support=0', 'gindoor_channel_support=1'),
     'vendor/lib64/camera/components/com.qti.node.dewarp.so': blob_fixup()
         .replace_needed('android.hardware.graphics.allocator-V1-ndk.so', 'android.hardware.graphics.allocator-V2-ndk.so'),
-    'vendor/lib64/libar-pal.so': blob_fixup()
-        .remove_needed('android.hardware.audio.effect-V3-ndk.so'),
     'vendor/lib64/libaudioserviceexampleimpl.so': blob_fixup()
         .add_needed('libaudioutils_shim.so')
         .add_needed('libbluetooth_audio_session_aidl_shim.so'),

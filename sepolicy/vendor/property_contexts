@@ -1,3 +1,11 @@
+# 360 Reality Audio
+persist.vendor.360ra.                   u:object_r:vendor_360ra_prop:s0
+persist.vendor.360ra.debug.tuning.parameter u:object_r:vendor_360ra_restricted_prop:s0
+vendor.360ra.                           u:object_r:vendor_360ra_prop:s0
+
+# Audio (readable by Sony's audio settings, as on stock)
+ro.vendor.audio.setting_ui_version      u:object_r:vendor_audio_ui_prop:s0
+
 # Camera
 vendor.camera.calibration.mode          u:object_r:vendor_somc_camera_prop:s0
 vendor.camera.factory.serial            u:object_r:vendor_somc_camera_prop:s0

@@ -1,0 +1,2 @@
+# Dolby DMS (from the stock vendor policy)
+hal_attribute(aidl_dms);

@@ -1,0 +1,8 @@
+# Dolby DMS serves the Dolby settings to the effects, the decoders and
+# daxService (from the stock vendor policy)
+binder_call(hal_aidl_dms_client, hal_aidl_dms_server)
+binder_call(hal_aidl_dms_server, hal_aidl_dms_client)
+
+hal_attribute_service(hal_aidl_dms, hal_aidl_dms_service)
+
+binder_use(hal_aidl_dms_server)

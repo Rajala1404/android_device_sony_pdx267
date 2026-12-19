@@ -110,10 +110,13 @@ vendor/lib/rfsa/adsp/libsomc_pnpserv_skel.so
 vendor/lib64/libadm.so
 vendor/lib64/libasb_log.so
 vendor/lib64/libaudio_log_utils.so
+vendor/lib64/libaudiochargerlistener.so
 vendor/lib64/libaudiofeaturestats.so
 vendor/lib64/libaudiokeymgr.so
+vendor/lib64/libaudioplatformconverter.qti.so;DISABLE_DEPS
 vendor/lib64/libaudiosnpewrapper.so
 vendor/lib64/libaudiosnpewrapper_context.so
+vendor/lib64/libbatterylistener.so
 vendor/lib64/libdsd2pcm.so
 vendor/lib64/libiVptApi.so;DISABLE_CHECKELF
 vendor/lib64/libiVptHkiDec.so
@@ -122,15 +125,121 @@ vendor/lib64/libqtigefar.so;DISABLE_DEPS
 vendor/lib64/libtsrspkenhance.so
 vendor/lib64/libXtcApi.so
 
+# Audio (360 Reality Audio)
+# ThreeSixtyRASystem writes the upmix filters and the personalized HRTF to
+# /data/vendor/360ra, which the upmix and spatializer effects read. The TSR
+# Codec2 store decodes MPEG-H.
+product/app/ThreeSixtyRASettings/ThreeSixtyRASettings.apk
+product/etc/default-permissions/default-permissions-360ra.apps.xml
+product/etc/permissions/com.sony.360ra.xml
+product/etc/permissions/jp.co.sony.threesixtyra.system.xml
+product/priv-app/ThreeSixtyRASystem/ThreeSixtyRASystem.apk
+system_ext/etc/permissions/com.sony.threesixtyra.audiofx.xml
+system_ext/framework/com.sony.threesixtyra.audiofx.jar
+vendor/bin/hw/vendor.sony.tsr.media.c2-service
+vendor/etc/alc.speaker.bin
+vendor/etc/init/init.360ra.rc
+vendor/etc/init/vendor.sony.tsr.media.c2-service.rc
+vendor/etc/media_codecs_sony_c2_audio.xml
+vendor/etc/seccomp_policy/vendor.sony.tsr.media.c2-default-seccomp_policy
+vendor/etc/vintf/manifest/vendor.sony.tsr.media.c2-service.xml
+vendor/lib64/libcodec2_soft_mha1dec.so
+vendor/lib64/libcodec2_soft_mhm1dec.so
+vendor/lib64/libtsr_codec2_store.so
+vendor/lib64/libupmix-lib.so
+
+# Audio (AGM)
+vendor/etc/vintf/manifest/Manifest_IAGM.xml
+vendor/lib64/libagm.so
+vendor/lib64/libagm_compress_plugin.so
+vendor/lib64/libagm_mixer_plugin.so
+vendor/lib64/libagm_pcm_plugin.so
+vendor/lib64/libagmclient.so
+vendor/lib64/libagmipcservice.so
+vendor/lib64/libagmmixer.so
+vendor/lib64/libsndcardparser.so
+
+# Audio (AOSP helpers)
+# Stock builds of AOSP libraries whose ABI follows the Android 16 audio AIDL
+# types and classes the stock effects and HAL were compiled against.
+vendor/lib64/libaudio_aidl_conversion_common_ndk.so:vendor/lib64/libaudio_aidl_conversion_common_ndk-v36.so;FIX_SONAME
+vendor/lib64/libaudioaidlcommon.so:vendor/lib64/libaudioaidlcommon-v36.so;FIX_SONAME
+
 # Audio (ASR)
 vendor/etc/vintf/manifest/qasr_vintf.xml
 vendor/lib64/libqasr.so
 vendor/lib64/vendor.qti.hardware.qasr-V3-ndk.so
 
+# Audio (Codec2)
+# The Dolby and MPEG-H decoders derive from Android 16's SimpleC2Component.
+vendor/lib64/libcodec2_soft_common.so:vendor/lib64/libcodec2_soft_common-v36.so;FIX_SONAME
+vendor/lib64/libsfplugin_ccodec_utils.so:vendor/lib64/libsfplugin_ccodec_utils-v36.so;FIX_SONAME
+
+# Audio (DSP RPC)
+# Adds /data/vendor/audio_dsp to the DSP library path, unlike the source build.
+vendor/bin/audioadsprpcd
+vendor/etc/init/vendor.qti.audio-adsprpc-service.rc
+
+# Audio (effects)
+vendor/etc/audio/sku_canoe/audio_effects_config.xml
+vendor/lib64/libznr.so
+vendor/lib64/librebuffering.so
+vendor/lib64/soundfx/libaudiopreprocessing.so
+vendor/lib64/soundfx/libbundleaidl.so
+vendor/lib64/soundfx/libbundlewrapper.so
+vendor/lib64/soundfx/libbundlewrapper1.so
+vendor/lib64/soundfx/libbundlewrapper2.so
+vendor/lib64/soundfx/libbundlewrapper3.so
+vendor/lib64/soundfx/libbundlewrapper4.so
+vendor/lib64/soundfx/libdlbvolaidl.so
+vendor/lib64/soundfx/libdnnrwrapper.so
+vendor/lib64/soundfx/libdownmix.so
+vendor/lib64/soundfx/libdownmixaidl.so
+vendor/lib64/soundfx/libdsee.so
+vendor/lib64/soundfx/libdseeaidl.so
+vendor/lib64/soundfx/libdynamicsprocessingaidl.so
+vendor/lib64/soundfx/libdynproc.so
+vendor/lib64/soundfx/libeffectproxy.so
+vendor/lib64/soundfx/libhapticgenerator.so
+vendor/lib64/soundfx/libldnhncr.so
+vendor/lib64/soundfx/libloudnessenhanceraidl.so
+vendor/lib64/soundfx/libqcompostprocbundle.so
+vendor/lib64/soundfx/libqcomvisualizer.so
+vendor/lib64/soundfx/libqcomvoiceprocessing.so
+vendor/lib64/soundfx/libquasar.so
+vendor/lib64/soundfx/libreverbaidl.so
+vendor/lib64/soundfx/libreverbwrapper.so
+vendor/lib64/soundfx/libswdapaidl.so
+vendor/lib64/soundfx/libswgamedapaidl.so
+vendor/lib64/soundfx/libswspatializeraidl.so
+vendor/lib64/soundfx/libtsrmspataidl.so
+vendor/lib64/soundfx/libtsrspataidl.so
+vendor/lib64/soundfx/libtsrupmixaidl.so
+vendor/lib64/soundfx/libvisualizer.so
+vendor/lib64/soundfx/libvisualizeraidl.so
+vendor/lib64/soundfx/libvolumelistener.so
+vendor/lib64/soundfx/libznrwrapper.so
+
+# Audio (graph services)
+vendor/lib64/libar-acdb.so
+vendor/lib64/libar-gpr.so
+vendor/lib64/libar-gsl.so
+vendor/lib64/libats.so
+vendor/lib64/liblx-ar_util.so
+vendor/lib64/liblx-osal.so
+vendor/lib64/libmcs.so
+
 # Audio (HAL)
+# The startup file adds the Trim Area group (oem_2993): PAL reads the speaker
+# calibration from MiscTA.
+vendor/bin/hw/audiohalservice.qti
+vendor/etc/init/audiohalservice_qti.rc
+vendor/etc/init/init.sony.audio.wnr.rc
+vendor/etc/vintf/manifest/soundtrigger.qti.xml
 vendor/lib64/hw/libaudiocorehal.default.so;DISABLE_DEPS;REQUIRED=manifest_audiocorehal_default.xml
 vendor/lib64/hw/libaudiocorehal.qti.so;DISABLE_DEPS
 vendor/lib64/hw/libaudioeffecthal.qti.so;DISABLE_DEPS;REQUIRED=audioeffectservice_qti.xml
+vendor/lib64/hw/libsoundtriggerhal.qti.so
 vendor/lib64/libaudioserviceexampleimpl.so;DISABLE_DEPS
 
 # Audio (Listen)
@@ -147,11 +256,36 @@ vendor/lib64/vendor.qti.hardware.ListenSoundModelAidl-V1-ndk.so
 vendor/lib64/vendor.qti.hardware.ListenSoundModelAidl-V2-ndk.so
 
 # Audio (PAL)
-vendor/lib64/libar-pal.so
+vendor/etc/vintf/manifest/Manifest_IPAL.xml
+vendor/etc/vintf/manifest/Manifest_IPALEventNotifier.xml
+vendor/lib64/libar-pal.so;DISABLE_DEPS
 vendor/lib64/libarmemlog.so
 vendor/lib64/libdev_bt.so
+vendor/lib64/libdev_display.so
+vendor/lib64/libdev_dummy.so
+vendor/lib64/libdev_ec_ref.so
+vendor/lib64/libdev_ext_ec.so
+vendor/lib64/libdev_fm.so
+vendor/lib64/libdev_handset.so
+vendor/lib64/libdev_handset_mic.so
+vendor/lib64/libdev_handset_va.so
+vendor/lib64/libdev_haptics.so
+vendor/lib64/libdev_headphone.so
+vendor/lib64/libdev_headset_mic.so
+vendor/lib64/libdev_headset_va.so
+vendor/lib64/libdev_proxy.so
 vendor/lib64/libdev_speaker.so
+vendor/lib64/libdev_speaker_mic.so
+vendor/lib64/libdev_ultrasound.so
+vendor/lib64/libdev_usb.so
+vendor/lib64/libfmpal.so
+vendor/lib64/libhfp_pal.so
+vendor/lib64/libpal_sounddose.so
+vendor/lib64/libpalclient.so
+vendor/lib64/libpaleventnotifier.so
+vendor/lib64/libpalipcservice.so
 vendor/lib64/libPeripheralStateUtils.so
+vendor/lib64/libsession_agm.so
 vendor/lib64/libsession_ar.so
 vendor/lib64/libsession_compress.so
 vendor/lib64/libsession_compress_config.so
@@ -159,15 +293,37 @@ vendor/lib64/libsession_pcm.so
 vendor/lib64/libsession_pcm_config.so
 vendor/lib64/libsession_voice.so
 vendor/lib64/libsession_voice_config.so
+vendor/lib64/libstream_acd.so
+vendor/lib64/libstream_asr.so
+vendor/lib64/libstream_calltranslation.so
+vendor/lib64/libstream_common.so
+vendor/lib64/libstream_commonproxy.so
 vendor/lib64/libstream_compress.so
+vendor/lib64/libstream_contextproxy.so
+vendor/lib64/libstream_dummy.so
+vendor/lib64/libstream_haptics.so
+vendor/lib64/libstream_incall.so
+vendor/lib64/libstream_nontunnel.so
 vendor/lib64/libstream_pcm.so
+vendor/lib64/libstream_sensorpcmdata.so
+vendor/lib64/libstream_sensorrenderer.so
+vendor/lib64/libstream_soundtrigger.so
+vendor/lib64/libstream_ultrasound.so
+
+# Audio (sound trigger)
+vendor/lib64/customva_plugin.so
+vendor/lib64/hotword_plugin.so
+vendor/lib64/libvui_utils.so
+vendor/lib64/sva_plugin.so
 
 # Audio configs
+vendor/etc/HapticsPolicy.xml
 vendor/etc/audio/sku_canoe/mcs_defs_canoe_qrd.xml
 vendor/etc/audio/sku_canoe/mixer_paths_canoe_qrd.xml
 vendor/etc/audio/sku_canoe/quasar_config.xml
 vendor/etc/audio/sku_canoe/resourcemanager_canoe_qrd.xml
 vendor/etc/audio_app_white_list.xml
+vendor/etc/audio_mspat_configuration.xml
 vendor/etc/zoom_noise_reduction/znr_default_44k.tbl
 vendor/etc/zoom_noise_reduction/znr_default_48k.tbl
 vendor/etc/zoom_noise_reduction/znr_Front_44k.tbl
@@ -1393,6 +1549,33 @@ vendor/bin/qdcmss
 vendor/etc/init/qdcmss.rc
 vendor/etc/init/vendor.qti.hardware.display.color-service.rc
 
+# Dolby
+# DMS serves Dolby's DAP settings to the effects and to daxService. The
+# Codec2 store decodes AC-4 and Dolby Digital (Plus).
+system_ext/etc/permissions/com.dolby.daxservice.xml
+system_ext/priv-app/daxService/daxService.apk
+system_ext/priv-app/DolbySound/DolbySound.apk
+vendor/bin/hw/vendor.dolby.dms.service
+vendor/bin/hw/vendor.dolby.media.c2-default-service-dax
+vendor/etc/dolby/dax-default-spatializer.xml
+vendor/etc/dolby/dax-default.xml
+vendor/etc/init/dms-service.rc
+vendor/etc/init/vendor.dolby.media.c2-default-service-dax.rc
+vendor/etc/media_codecs_dolby_audio.xml
+vendor/etc/vintf/manifest/dms-service.xml
+vendor/etc/vintf/manifest/vendor.dolby.media.c2-default-service-dax.xml
+vendor/lib64/libcodec2_soft_ac4dec.so
+vendor/lib64/libcodec2_soft_ddpdec.so
+vendor/lib64/libcodec2_store_dolby.so
+vendor/lib64/libdapparamstorage.so
+vendor/lib64/libdeccfg.so
+vendor/lib64/libdlbdsservice.so
+vendor/lib64/libdlbpreg.so
+vendor/lib64/libdmshal.so
+vendor/lib64/libspatializerparamstorage.so
+vendor/lib64/vendor.dolby.dms-V1-ndk.so
+vendor/lib64/vendor.dolby.hardware.dms@2.0.so
+
 # DPM
 system_ext/bin/dpmd
 system_ext/bin/tcmd
@@ -2613,6 +2796,24 @@ vendor/etc/init/snapdragon_services.rc
 vendor/etc/vintf/manifest/snapdragon_services.xml
 vendor/lib64/vendor.qti.snapdragonServices-V2-ndk.so
 vendor/lib64/vendor.qti.snapdragonServices.qape-V1-ndk.so
+
+# Sound settings
+# Sony's audio settings (playback quality, DSEE, 360 Upmix, Dolby and the
+# recording effects). Signed with the platform key as on stock (platform_app).
+product/etc/default-permissions/exceptions-soundenhancement.xml
+product/etc/permissions/com.sonyericsson.idd.xml
+product/etc/permissions/com.sonyericsson.soundenhancement.xml
+product/etc/sysconfig/config_com.sonyericsson.soundenhancement_preferences.xml
+product/framework/com.sonyericsson.idd_impl.jar
+product/app/AudioModeProvider/AudioModeProvider.apk
+product/priv-app/SoundEnhancement/SoundEnhancement.apk
+system_ext/etc/default-permissions/default-permissions-com.sonymobile.audioutil.xml
+system_ext/etc/permissions/com.sony.audioeffect.xml
+system_ext/etc/permissions/com.sony.soundenhancement.libs.xml
+system_ext/etc/permissions/com.sonymobile.audioutil.xml
+system_ext/framework/com.sony.soundenhancement.libs.jar
+system_ext/priv-app/DseeService/DseeService.apk
+system_ext/priv-app/ExtendedAudioService/ExtendedAudioService.apk
 
 # Soter
 vendor/bin/hw/vendor.qti.hardware.soter-service

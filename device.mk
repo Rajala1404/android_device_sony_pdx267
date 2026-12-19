@@ -33,98 +33,37 @@ PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 
 # Audio
+# The HAL, PAL, AGM, effects and DSP RPC daemon come from the stock vendor
+# partition (proprietary-files.txt), so the speaker calibration and the Sony
+# and Dolby effects match stock.
 PRODUCT_PACKAGES += \
-    android.hardware.audio.common-V1-ndk.vendor \
+    android.hardware.audio.core-V3-ndk.vendor \
     android.hardware.audio.core.sounddose-V1-ndk.vendor \
+    android.hardware.audio.core.sounddose-V3-ndk.vendor \
     audio.bluetooth.default \
     audio.r_submix.default \
     audio.usb.default \
-    audioadsprpcd \
-    audiohalservice.qti \
-    customva_plugin \
-    hotword_plugin \
-    libagm_compress_plugin \
-    libagm_mixer_plugin \
-    libagm_pcm_plugin \
-    libagmipcservice \
     libalsautilsv2.vendor \
-    libaudiochargerlistener \
-    libaudioplatformconverter.qti \
     libaudioutils_shim \
-    libbatterylistener \
     libbluetooth_audio_session_aidl_shim \
-    libbundleaidl \
-    libdev_display \
-    libdev_dummy \
-    libdev_ec_ref \
-    libdev_ext_ec \
-    libdev_fm \
-    libdev_handset \
-    libdev_handset_mic \
-    libdev_handset_va \
-    libdev_haptics \
-    libdev_headphone \
-    libdev_headset_mic \
-    libdev_headset_va \
-    libdev_proxy \
-    libdev_speaker_mic \
-    libdev_ultrasound \
-    libdev_usb \
-    libdownmixaidl \
-    libdynamicsprocessingaidl \
-    libhfp_pal \
-    libloudnessenhanceraidl \
-    libmcs \
     libmediautils_vendor.vendor \
     libmemunreachable.vendor \
-    libpal_sounddose \
-    libpaleventnotifier \
-    libpalipcservice \
-    libqcompostprocbundle \
-    libqcomvisualizer \
-    libqcomvoiceprocessing \
-    libreverbaidl \
-    libsession_agm \
-    libsoundtriggerhal.qti \
-    libstream_acd \
-    libstream_asr \
-    libstream_calltranslation \
-    libstream_common \
-    libstream_commonproxy \
-    libstream_contextproxy \
-    libstream_dummy \
-    libstream_haptics \
-    libstream_incall \
-    libstream_nontunnel \
-    libstream_sensorpcmdata \
-    libstream_sensorrenderer \
-    libstream_soundtrigger \
-    libstream_ultrasound \
+    libnbaio_mono \
     libtinyalsav2 \
     libtinycompress \
-    libvisualizeraidl \
-    qtiaudiohalvendorextn \
-    sva_plugin
+    qtiaudiohalvendorextn
 
-$(call soong_config_set,qtiaudio,extra_device_virtuals,4)
-$(call soong_config_set,qtiaudio,extra_out_devices,1)
-$(call soong_config_set,qtiaudio,extra_in_devices,1)
-$(call soong_config_set,qtiaudio,extra_stream_state_words,1)
-$(call soong_config_set_bool,qtiaudio,nonvirtual_stream_isinitialized,true)
-$(call soong_config_set_bool,qtiaudio,no_stream_mixer_event_callback,true)
-$(call soong_config_set_bool,qtiaudio,payload_builder_custom_codec_format,true)
-$(call soong_config_set_bool,qtiaudio,stream_ecns_tag,true)
+TARGET_EXCLUDES_AUDIOFX := true
 
 AUDIO_HAL_DIR := hardware/qcom-caf/sm8850/audio/primary-hal
 CONFIG_HAL_SRC_DIR := $(AUDIO_HAL_DIR)/configs/canoe
 CONFIG_PAL_SRC_DIR := $(AUDIO_HAL_DIR)/../pal/configs/qcom/mobile/canoe
 
-# The mixer paths, resource manager and MCS definitions for the
-# canoe-qrd-snd-card come from the stock vendor partition (Sony tuning).
+# These match the stock vendor partition byte for byte. The mixer paths,
+# resource manager, MCS definitions and effects come from stock directly.
 PRODUCT_COPY_FILES += \
     $(CONFIG_HAL_SRC_DIR)/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/audio_policy_configuration.xml \
-    $(CONFIG_PAL_SRC_DIR)/plugin_manager.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/plugin_manager.xml \
-    $(LOCAL_PATH)/configs/audio/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/audio_effects_config.xml
+    $(CONFIG_PAL_SRC_DIR)/plugin_manager.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/plugin_manager.xml
 
 PRODUCT_COPY_FILES += \
     $(AUDIO_HAL_DIR)/configs/common/bluetooth_qti_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_qti_audio_policy_configuration.xml \
@@ -489,6 +428,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     firmware_WCNSS_qcom_cfg.ini_symlink \
     firmware_wlan_mac.bin_symlink
+
+# XperiaAudio
+PRODUCT_PACKAGES += \
+    XperiaAudio
 
 # XperiaDisplay
 PRODUCT_PACKAGES += \

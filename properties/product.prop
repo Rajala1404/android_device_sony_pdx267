@@ -3,12 +3,14 @@ af.fast_track_multiplier=1
 audio.deep_buffer.media=true
 audio.offload.min.duration.secs=60
 audio.offload.video=false
+audio.safemedia.force=true
 audio.sys.mute.latency.factor=2
 audio.sys.noisy.broadcast.delay=500
 audio.sys.offload.pstimeout.secs=3
 audio.timecheck.timeout_duration_ms=8000
 media.stagefright.audio.deep=false
 ro.af.client_heap_size_kbyte=7168
+ro.audio.max_fast_tracks=16
 
 # Bluetooth
 bluetooth.core.le.max_number_of_concurrent_connections=10
