@@ -381,18 +381,20 @@ tree adds stock's rule.
   auto-brightness is on and Android's high brightness state. The HAL uses them
   for tone mapping in sunlight and its backlight boost. Off in battery saver,
   as on stock in STAMINA mode.
-- Real-time HDR drive (the HAL's dynamic tone mapping) and adaptive color: on
-  by default, as on stock, with switches. Adaptive color is off in Creator
-  mode. Both stay on in battery saver. Adaptive color has no visible effect
-  here: the HAL does not apply its color matrix itself, but hands it, like
-  the white balance matrix, to a registered callback. On stock, Sony's system
-  server registers it and sends both matrices to Sony's SurfaceFlinger
-  (binder transaction 30001). LineageOS' SurfaceFlinger has no such
-  transaction, its other color matrix levels can only be set inside system
-  server, and LiveDisplay only takes RGB gains, which `hardware/sony`'s
+- Real-time HDR drive (the HAL's dynamic tone mapping): on by default, as on
+  stock, with a switch. It stays on in battery saver.
+- Adaptive color: its switch is shown off and disabled, and the HAL is told
+  to keep it off. The HAL does not apply the color matrix it computes, but
+  hands it, like the white balance matrix, to a registered callback. On
+  stock, Sony's system server registers it and sends both matrices to Sony's
+  SurfaceFlinger (binder transaction 30001). LineageOS' SurfaceFlinger has no
+  such transaction, its other color matrix levels can only be set inside
+  system server, and LiveDisplay only takes RGB gains, which `hardware/sony`'s
   LiveDisplay HAL does not implement. XperiaParts registers a callback only
-  while Creator mode is on, for the white balance. Without a framework change
-  the HAL logs `update_color_matrix_acm: registerCallback failed`.
+  while Creator mode is on, for the white balance. Turned on, adaptive color
+  changed nothing, and the HAL logged
+  `update_color_matrix_acm: registerCallback failed`.
+  `DisplayBooster.ADAPTIVE_COLOR_AVAILABLE` turns it back on.
 - Auto creator mode: Creator mode while one of Sony's camera apps is in
   front, then the color mode from before. If Creator mode was on before, it
   stays on.
@@ -402,8 +404,8 @@ tree adds stock's rule.
 
 The page uses Sony's names and descriptions from stock's color gamut settings,
 with Sony's translations, and LineageOS Settings' translations of Minimum
-refresh rate. While XperiaParts' Creator mode is on, adaptive color and auto
-creator mode show Sony's note that Creator mode disables them.
+refresh rate. While XperiaParts' Creator mode is on, auto creator mode shows
+Sony's note that Creator mode disables it.
 
 XperiaParts' Creator mode sets LineageOS' Natural color mode, again at every
 boot while it is on, and Standard mode sets Adaptive. The Colors page lists

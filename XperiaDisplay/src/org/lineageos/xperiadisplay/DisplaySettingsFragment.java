@@ -37,6 +37,12 @@ public class DisplaySettingsFragment extends SettingsBasePreferenceFragment
         mHighRefreshRate = findPreference(KEY_HIGH_REFRESH_RATE);
         mHighRefreshRate.setOnPreferenceChangeListener(this);
         mAdaptiveColor = findPreference(DisplayBooster.KEY_ADAPTIVE_COLOR);
+        if (!DisplayBooster.ADAPTIVE_COLOR_AVAILABLE) {
+            // Shown off and disabled. setPersistent(false) keeps the stored choice.
+            mAdaptiveColor.setPersistent(false);
+            mAdaptiveColor.setChecked(false);
+            mAdaptiveColor.setEnabled(false);
+        }
         mAutoCreatorMode = findPreference(DisplayBooster.KEY_CAMERA_CREATOR_MODE);
 
         CharSequence[] entries = new CharSequence[mRefreshRates.length];
@@ -64,9 +70,11 @@ public class DisplaySettingsFragment extends SettingsBasePreferenceFragment
 
         // As in Sony's settings: both do nothing while XperiaParts' Creator mode is on
         boolean creatorMode = DisplayBooster.isCreatorModeEnabled(context);
-        mAdaptiveColor.setEnabled(!creatorMode);
-        mAdaptiveColor.setSummary(creatorMode
-                ? R.string.disabled_by_creator_mode : R.string.adaptive_color_summary);
+        if (DisplayBooster.ADAPTIVE_COLOR_AVAILABLE) {
+            mAdaptiveColor.setEnabled(!creatorMode);
+            mAdaptiveColor.setSummary(creatorMode
+                    ? R.string.disabled_by_creator_mode : R.string.adaptive_color_summary);
+        }
         mAutoCreatorMode.setEnabled(!creatorMode);
         mAutoCreatorMode.setSummary(creatorMode
                 ? R.string.disabled_by_creator_mode : R.string.auto_creator_mode_summary);

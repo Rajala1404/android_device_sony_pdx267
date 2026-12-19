@@ -38,9 +38,10 @@ import vendor.semc.hardware.aidldisplay.SsppColorMode;
 /**
  * The parts of Sony's DisplayBooster that LineageOS can run. It feeds Sony's display HAL the
  * ambient light, the brightness mode and the high brightness state, which the HAL needs for
- * tone mapping in sunlight and its backlight boost, and switches the HAL's Real-time HDR drive
- * and adaptive color. It turns Creator mode on while one of Sony's camera apps is in front and
- * dims the screen after three hours of manual brightness above the normal maximum.
+ * tone mapping in sunlight and its backlight boost, switches the HAL's Real-time HDR drive and
+ * keeps its adaptive color off (see ADAPTIVE_COLOR_AVAILABLE). It turns Creator mode on while
+ * one of Sony's camera apps is in front and dims the screen after three hours of manual
+ * brightness above the normal maximum.
  */
 final class DisplayBooster {
     private static final String TAG = "XperiaDisplay";
@@ -62,6 +63,14 @@ final class DisplayBooster {
 
     /** notify_adaptive_color_mode_status() came with version 2 of the display HAL */
     private static final int MIN_VERSION_ADAPTIVE_COLOR = 2;
+
+    /**
+     * Adaptive color is kept off. The HAL does not apply the color matrix it computes, but hands
+     * it to a callback that only Sony's system server implements, which applies it through a
+     * SurfaceFlinger transaction LineageOS does not have. Turned on, it changed nothing but
+     * filled the log with "update_color_matrix_acm: registerCallback failed".
+     */
+    static final boolean ADAPTIVE_COLOR_AVAILABLE = false;
 
     /** DisplayBooster's DeboostController dims the screen after this long */
     private static final long BOOST_TIMEOUT_MS = 3 * 60 * 60 * 1000L;
@@ -351,8 +360,9 @@ final class DisplayBooster {
         boolean hdrDrive = screenOn && mPrefs.getBoolean(KEY_REALTIME_HDR_DRIVE, true);
         boolean adaptiveColorSupported =
                 mSemcDisplay.getVersion() >= MIN_VERSION_ADAPTIVE_COLOR;
-        boolean adaptiveColor = adaptiveColorSupported && screenOn && !mCreatorMode
-                && !mInCameraApp && mPrefs.getBoolean(KEY_ADAPTIVE_COLOR, true);
+        // Sent once per connection even while unavailable, so that the HAL turns it off
+        boolean adaptiveColor = ADAPTIVE_COLOR_AVAILABLE && adaptiveColorSupported && screenOn
+                && !mCreatorMode && !mInCameraApp && mPrefs.getBoolean(KEY_ADAPTIVE_COLOR, true);
 
         if (!Objects.equals(mSentSbm, sbm)) {
             mSemcDisplay.notifySbmStatus(sbm);
