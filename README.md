@@ -436,9 +436,10 @@ These parts run as stock blobs:
   plugins, the graph services (ACDB, GSL, GPR), the effects (AOSP's,
   Qualcomm's, Sony's and Dolby's), the sound trigger plugins and the DSP RPC
   daemon. The HAL libraries that LineageOS' SM8850 trees also take from stock
-  have `DISABLE_DEPS`, as there. `libar-pal` and `libaudioplatformconverter.qti`
-  have it too, so that their Android 16 AIDL versions do not reach the
-  qcom-caf sources, which Soong still evaluates. Stock's builds of
+  have `DISABLE_DEPS`, as there. `libar-pal`, `libaudioplatformconverter.qti`
+  and the effects that replace a source module have it too, so that their
+  Android 16 AIDL versions do not reach the source modules, which Soong still
+  evaluates: a replaced module depends on its replacement. Stock's builds of
   `libaudio_aidl_conversion_common_ndk` and `libaudioaidlcommon`, renamed
   `-v36`, keep the effects on the AIDL types they were compiled against;
 - Dolby: DMS, the Dolby Codec2 store (AC-4 and Dolby Digital Plus), daxService

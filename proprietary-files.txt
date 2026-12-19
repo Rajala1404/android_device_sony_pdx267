@@ -181,11 +181,13 @@ vendor/bin/audioadsprpcd
 vendor/etc/init/vendor.qti.audio-adsprpc-service.rc
 
 # Audio (effects)
+# The effects that replace a source module have DISABLE_DEPS: Soong makes the
+# source module depend on its replacement, and their AIDL versions differ.
 vendor/etc/audio/sku_canoe/audio_effects_config.xml
 vendor/lib64/libznr.so
 vendor/lib64/librebuffering.so
 vendor/lib64/soundfx/libaudiopreprocessing.so
-vendor/lib64/soundfx/libbundleaidl.so
+vendor/lib64/soundfx/libbundleaidl.so;DISABLE_DEPS
 vendor/lib64/soundfx/libbundlewrapper.so
 vendor/lib64/soundfx/libbundlewrapper1.so
 vendor/lib64/soundfx/libbundlewrapper2.so
@@ -194,20 +196,20 @@ vendor/lib64/soundfx/libbundlewrapper4.so
 vendor/lib64/soundfx/libdlbvolaidl.so
 vendor/lib64/soundfx/libdnnrwrapper.so
 vendor/lib64/soundfx/libdownmix.so
-vendor/lib64/soundfx/libdownmixaidl.so
+vendor/lib64/soundfx/libdownmixaidl.so;DISABLE_DEPS
 vendor/lib64/soundfx/libdsee.so
 vendor/lib64/soundfx/libdseeaidl.so
-vendor/lib64/soundfx/libdynamicsprocessingaidl.so
+vendor/lib64/soundfx/libdynamicsprocessingaidl.so;DISABLE_DEPS
 vendor/lib64/soundfx/libdynproc.so
 vendor/lib64/soundfx/libeffectproxy.so
 vendor/lib64/soundfx/libhapticgenerator.so
 vendor/lib64/soundfx/libldnhncr.so
-vendor/lib64/soundfx/libloudnessenhanceraidl.so
-vendor/lib64/soundfx/libqcompostprocbundle.so
-vendor/lib64/soundfx/libqcomvisualizer.so
-vendor/lib64/soundfx/libqcomvoiceprocessing.so
+vendor/lib64/soundfx/libloudnessenhanceraidl.so;DISABLE_DEPS
+vendor/lib64/soundfx/libqcompostprocbundle.so;DISABLE_DEPS
+vendor/lib64/soundfx/libqcomvisualizer.so;DISABLE_DEPS
+vendor/lib64/soundfx/libqcomvoiceprocessing.so;DISABLE_DEPS
 vendor/lib64/soundfx/libquasar.so
-vendor/lib64/soundfx/libreverbaidl.so
+vendor/lib64/soundfx/libreverbaidl.so;DISABLE_DEPS
 vendor/lib64/soundfx/libreverbwrapper.so
 vendor/lib64/soundfx/libswdapaidl.so
 vendor/lib64/soundfx/libswgamedapaidl.so
@@ -216,8 +218,8 @@ vendor/lib64/soundfx/libtsrmspataidl.so
 vendor/lib64/soundfx/libtsrspataidl.so
 vendor/lib64/soundfx/libtsrupmixaidl.so
 vendor/lib64/soundfx/libvisualizer.so
-vendor/lib64/soundfx/libvisualizeraidl.so
-vendor/lib64/soundfx/libvolumelistener.so
+vendor/lib64/soundfx/libvisualizeraidl.so;DISABLE_DEPS
+vendor/lib64/soundfx/libvolumelistener.so;DISABLE_DEPS
 vendor/lib64/soundfx/libznrwrapper.so
 
 # Audio (graph services)
