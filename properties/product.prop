@@ -53,6 +53,24 @@ masterclear.allow_retain_esim_profiles_after_fdr=true
 # GMS
 ro.opa.eligible_device=true
 
+# Identity
+# The names users and apps see, as in stock's product partition. The other
+# partitions keep Sony's platform names (lineage_pdx267.mk); this file is
+# loaded last, so these values win for all of them but vendor_dlkm, whose
+# names Dolby's audio effects check.
+ro.product.device=XQ-GE
+ro.product.model=XQ-GE54
+ro.product.name=XQ-GE54_EEA
+ro.product.odm.device=XQ-GE
+ro.product.odm.model=XQ-GE54
+ro.product.odm.name=XQ-GE54_EEA
+ro.product.system_ext.device=XQ-GE
+ro.product.system_ext.model=XQ-GE54
+ro.product.system_ext.name=XQ-GE54_EEA
+ro.product.vendor.device=XQ-GE
+ro.product.vendor.model=XQ-GE54
+ro.product.vendor.name=XQ-GE54_EEA
+
 # NFC
 persist.nfc_cfg.config_file_name=libnfc-nci.conf
 

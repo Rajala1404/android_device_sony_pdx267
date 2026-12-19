@@ -24,10 +24,15 @@ PRODUCT_MODEL := XQ-GE54
 
 PRODUCT_GMS_CLIENTID_BASE := android-sonymobile
 
+# As on stock, the partitions other than system carry Sony's platform names
+# (device pdx267, model Pdx267, name pdx267): Dolby's audio effects turn most
+# of their processing off unless ro.product.vendor_dlkm.{model,name} match.
+# The names users and apps see are set in properties/product.prop, like in
+# stock's product partition.
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc="XQ-GE54_EEA-user 17 73.1.A.2.100 073001A002010001753941736 release-keys" \
     BuildFingerprint=Sony/XQ-GE54_EEA/XQ-GE:17/73.1.A.2.100/073001A002010001753941736:user/release-keys \
-    DeviceName=XQ-GE \
-    DeviceProduct=XQ-GE54_EEA \
+    DeviceProduct=pdx267 \
+    ProductModel=Pdx267 \
     SystemDevice=XQ-GE \
     SystemName=XQ-GE54_EEA
