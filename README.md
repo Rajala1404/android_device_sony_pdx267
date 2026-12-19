@@ -28,8 +28,12 @@ The stock camera app takes photos and records videos with every camera, and
 the videos play. Battery cycle count and capacity are reported. Video colors
 while a video animates in or out, and the battery first use date, are
 addressed in the current tree but untested (see below). Calls and mobile
-data are still unchecked. Nothing played with the source-built audio stack;
-the tree now uses stock's (see below), which still needs testing.
+data are still unchecked.
+
+Audio runs on stock's vendor stack (see below): both speakers play with the
+right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
+(with LDAC) and the microphone work. Sony's Quality settings are in Settings >
+Sound, and switching them keeps the sound working. The vibrator works too.
 
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
 and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
@@ -91,11 +95,9 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   reached the DSP, but PAL could not read the speaker calibration from MiscTA
   (units 4703 to 4705 and 4709 to 4711), because the HAL ran without stock's
   Trim Area group and policy. The source effect HAL's classes also clashed with
-  stock's. Stock's startup file and SELinux rules are used now. Check the
-  speaker, earpiece, 3.5 mm jack, USB and Bluetooth audio, calls and
-  recording, and `logcat | grep -i -E "calibration|miscta|cirrus"`.
-- Sound settings (see [below](#sound-settings)): check Settings > Sound >
-  Quality, Dolby Sound, DSEE Ultimate and 360 Upmix.
+  stock's. Stock's startup file and SELinux rules are used now, and the
+  speakers, 3.5 mm jack, USB and Bluetooth audio and the microphone work.
+  Still to check: the earpiece and calls.
 - SELinux: the policy comes from `sepolicy_vndr` and `hardware/sony` plus the
   rules here: the vibrator, Sony key provisioning (`keyprovd`) and
   `charge_service` (both as in the stock ODM policy), the camera and thermal
