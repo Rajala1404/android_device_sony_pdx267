@@ -555,7 +555,9 @@ Flashing partitions with fastboot does not touch them.
 The firmware and the vendor blobs come from the same OTA: to move to a newer
 stock version, extract everything from that version's OTA. Never extract from
 an OTA older than the firmware on the phone: older bootloader and TrustZone
-images can fail Qualcomm's rollback protection.
+images can fail Qualcomm's rollback protection. Recovery only checks that an
+OTA names its `ro.product.device`, `XQ-GE` (`TARGET_OTA_ASSERT_DEVICE`), which
+every XQ-GE variant reports, so extract from your own variant's OTA.
 
 Before installing an OTA for the first time, compare the firmware the phone
 runs with the OTA's. From the top of the source tree, in bash, with avbroot,

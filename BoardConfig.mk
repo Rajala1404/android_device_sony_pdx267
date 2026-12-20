@@ -33,7 +33,9 @@ TARGET_CPU_VARIANT := generic
 TARGET_CPU_VARIANT_RUNTIME := oryon
 
 # Assert
-TARGET_OTA_ASSERT_DEVICE := pdx267,XQ-GE54,XQ-GE44,XQ-GE74
+# Recovery checks the OTA against its ro.product.device, which is XQ-GE as
+# on stock (properties/product.prop).
+TARGET_OTA_ASSERT_DEVICE := pdx267,XQ-GE
 
 # Audio
 AUDIO_FEATURE_ENABLED_DLKM := true
