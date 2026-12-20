@@ -80,6 +80,12 @@ ro.product.vendor.device=XQ-GE
 ro.product.vendor.model=XQ-GE54
 ro.product.vendor.name=XQ-GE54_EEA
 
+# Media
+# As on stock, audio decoders may report sample rates up to 2.8224 MHz, the
+# rate of DSD64, instead of Android's default limit of 192 kHz.
+ro.mediacodec.max_sample_rate=2822400
+ro.mediacodec.min_sample_rate=7350
+
 # NFC
 persist.nfc_cfg.config_file_name=libnfc-nci.conf
 
