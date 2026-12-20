@@ -208,8 +208,10 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - Firmware (see [below](#firmware)): the OTA now carries stock's 38 firmware
   images. Extracted from the stock OTA, they match its payload manifest's
   sizes and SHA-256 hashes, and the build rules for all of them pass the SHA-1
-  check. Compare them with the firmware the phone runs before installing an
-  OTA, then check that the phone boots from the slot the OTA installed to.
+  check. On the test phone, all 38 in a built OTA match the slot it runs; the
+  other slot differs in 37. Still to check: installing an OTA from a build
+  with the partition labels below, booting from the slot it installed to, and
+  which LUNs hold `tme_config` and `tzxflattest`.
 
 ## Kernel
 
@@ -588,6 +590,22 @@ done
 
 Install the OTA only if all 38 lines say `same`. Run the loops again with the
 other slot's suffix to see what that slot holds.
+
+`update_engine` writes the partitions under the policy of the build that runs
+it, so that build has to label all 38 as writable: from the Android system for
+the Updater, from recovery for a sideload. Stock labels `tzxflattest` and
+`pvmfw_signed` in its ODM policy, which this tree does not ship; the tree
+labels them itself since `1fdf92d`. An OTA from an older build stops at
+`tzxflattest`, before it switches slots.
+
+At the end, the boot control HAL (LineageOS's QTI `bootctrl`) switches slots.
+Every partition in the boot LUNs, such as `xbl` and the TME images, switches
+with the boot LUN, whatever its name. Outside them, the HAL switches only the
+partitions on its list, by their GPT entries. The list lacks `tzxflattest` and
+has the TME config as `tme_cfg`, where Sony's is `tme_config`; stock's HAL has
+both. As long as an OTA carries the firmware the phone runs, both slots hold
+the same images and this changes nothing. Before an OTA brings newer firmware,
+check that both partitions are in the boot LUNs, next to `xbl`.
 
 ## Building
 
