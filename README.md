@@ -205,6 +205,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - XperiaDisplay (see [below](#xperiadisplay)): check its entry in Settings >
   Display, Creator mode in the camera app, HDR video and sunlight
   readability. `logcat -s XperiaDisplay` shows the HAL connection.
+- Firmware (see [below](#firmware)): the OTA now carries stock's 38 firmware
+  images. Extracted from the stock OTA, they match its payload manifest's
+  sizes and SHA-256 hashes, and the build rules for all of them pass the SHA-1
+  check. Compare them with the firmware the phone runs before installing an
+  OTA, then check that the phone boots from the slot the OTA installed to.
 
 ## Kernel
 
@@ -471,7 +476,8 @@ cd device/sony/pdx267
 ```
 
 The list was generated against 73.1.A.2.100 and pins nothing. It holds 2810
-entries.
+entries. `extract-files.py` also copies the firmware images that
+`proprietary-firmware.txt` lists (see [Firmware](#firmware)).
 
 These parts run as stock blobs:
 
@@ -531,6 +537,57 @@ These parts are built from source:
 - LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`;
 - XperiaDisplay, in this tree (see [XperiaDisplay](#xperiadisplay));
 - XperiaAudio, in this tree (see [Sound settings](#sound-settings)).
+
+## Firmware
+
+`proprietary-firmware.txt` lists the 38 partitions that stock's OTA writes
+besides the 15 that LineageOS builds: the boot chain (`xbl`, `xbl_config`,
+`abl`, `uefi`), TrustZone and its apps, the AOP, CPUCP, SoCCP, PDP and TME
+firmware, the modem, the DSPs, Bluetooth and the VM images (`vm-bootsys`).
+`extract-files.py` copies them unchanged from the OTA to
+`vendor/sony/pdx267/radio`. The build stops if an image's SHA-1 differs from
+the one recorded at extraction, and adds the partitions to
+`AB_OTA_PARTITIONS`. So, as with stock's OTA, an OTA writes them to the slot
+it installs to; without them, that slot keeps whatever firmware it had.
+Flashing partitions with fastboot does not touch them.
+
+The firmware and the vendor blobs come from the same OTA: to move to a newer
+stock version, extract everything from that version's OTA. Never extract from
+an OTA older than the firmware on the phone: older bootloader and TrustZone
+images can fail Qualcomm's rollback protection.
+
+Before installing an OTA for the first time, compare the firmware the phone
+runs with the OTA's. From the top of the source tree, with avbroot, on a
+userdebug build:
+
+```sh
+OTA=$(ls -t out/target/product/pdx267/lineage-24.0-*-pdx267.zip | head -1)
+FW=$(grep -o '^[^#;]*\.img' device/sony/pdx267/proprietary-firmware.txt | sed 's/\.img$//')
+
+# 53 partitions: the 38 firmware partitions and the 15 LineageOS builds
+avbroot ota list --input "$OTA" | wc -l
+
+avbroot ota extract --input "$OTA" --directory fwcheck/ota \
+    $(for p in $FW; do echo --partition $p; done)
+
+# The same number of bytes from the slot the phone runs; an OTA writes no more
+adb root && adb wait-for-device
+slot=$(adb shell getprop ro.boot.slot_suffix | tr -d '\r')
+mkdir -p fwcheck/phone$slot
+for p in $FW; do
+    n=$(wc -c < fwcheck/ota/$p.img)
+    adb exec-out "head -c $n /dev/block/bootdevice/by-name/$p$slot" \
+        > fwcheck/phone$slot/$p.img
+done
+
+for p in $FW; do
+    cmp -s fwcheck/ota/$p.img fwcheck/phone$slot/$p.img \
+        && echo "same      $p" || echo "DIFFERENT $p"
+done
+```
+
+Install the OTA only if all 38 lines say `same`. Run the loops again with the
+other slot's suffix to see what that slot holds.
 
 ## Building
 
