@@ -26,8 +26,11 @@ vibrator, thermal and audio HALs.
 
 The stock camera app takes photos and records videos with every camera, and
 the videos play with the right colors. Battery cycle count, capacity and first
-use date are reported, and the cycle count increases. Calls and mobile data
-are still unchecked.
+use date are reported, and the cycle count increases.
+
+With a SIM, LTE data works, and VoLTE calls connect, with the voice on the
+earpiece or, when switched, the speaker. Settings offered no 5G, which the
+current tree addresses (see below). A microSD card mounts.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
@@ -111,6 +114,14 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   enhancer, and ignores setting changes. The names are now as on stock (see
   [Notes](#notes)). Check `logcat -s DlbGenClass2` for `PASS`, and that
   DolbySound's settings change the sound.
+- 5G: the modem reports NR, but telephony left it out. Without
+  `ro.telephony.default_network`, Android's default network mode is
+  WCDMA-preferred, and telephony also derives the carrier's allowed network
+  types from it: 2G/3G only. So Settings showed no 5G modes and a new SIM
+  started on 3G. It is now `26,26` (NR/LTE/GSM/WCDMA on both slots), as on
+  stock. A SIM that was already set up keeps its stored mode: choose 5G under
+  Preferred network type once, then check that the phone camps on NR where
+  the carrier offers it.
 - Satellite: telephony binds QTI's NtnSatApp
   (`config_satellite_service_package`, as on stock), which was missing, so it
   retried the bind forever. Check that `logcat -s SatelliteModemInterface`
