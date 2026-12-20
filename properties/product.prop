@@ -11,6 +11,15 @@ audio.timecheck.timeout_duration_ms=8000
 media.stagefright.audio.deep=false
 ro.af.client_heap_size_kbyte=7168
 ro.audio.max_fast_tracks=16
+# Volume steps, as on stock. PAL maps the call volume onto the ACDB's voice
+# volume levels (maxVolIndex 8 in resourcemanager_canoe_qrd.xml): with
+# Android's default of 5 call steps, some steps skip levels. The media volume
+# index runs from 0 to 30 on stock: Sony's ExtendedAudioService hands it to
+# the Dolby processing in the audio HAL, and the overlay's safe headphone
+# volume index (16) is on that scale.
+ro.config.media_vol_steps=30
+ro.config.vc_call_vol_default=7
+ro.config.vc_call_vol_steps=8
 
 # Bluetooth
 bluetooth.core.le.max_number_of_concurrent_connections=10
