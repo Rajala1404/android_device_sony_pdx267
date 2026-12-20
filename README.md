@@ -209,10 +209,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   images. Extracted from the stock OTA, they match its payload manifest's
   sizes and SHA-256 hashes, and the build rules for all of them pass the SHA-1
   check. On the test phone, all 38 in a built OTA match the slot it runs; the
-  other slot differs in 37, and its `imagefv` was empty, which a slot switch
-  would not have survived (see below). Still to check: installing an OTA from
-  a build with the partition labels below, after making both `imagefv` copies
-  equal, and booting from the slot it installed to.
+  other slot differs in 37. Still to check: installing an OTA from a build
+  with the partition labels below, and booting from the slot it installed to.
 
 ## Kernel
 
@@ -610,39 +608,17 @@ is in the boot LUNs as `tme_config`. As long as an OTA carries the firmware the
 phone runs, both slots hold the same images and this changes nothing; before
 an OTA brings newer firmware, the HAL's list needs `tzxflattest`.
 
-The partitions that stock's OTA does not write switch slots too, and XBL stops
-the boot if it cannot load ImageFv from `imagefv` (`NonFatal = <0x00>` in
-`xbl_config`). Both HALs move its GUID with the slot. On the test phone
-`imagefv_b` was empty, so switching to slot b with any OTA, LineageOS's or
-Sony's, would have stopped the boot in XBL, before fastboot. Before the first
-slot switch, and before any `fastboot --set-active`, check that the A/B
-partitions outside the OTA match on both slots:
-
-```sh
-names=$(adb shell ls /dev/block/bootdevice/by-name/ | tr -d '\r')
-parts=$(avbroot ota list --input "$OTA")
-for n in $(echo "$names"); do
-    case $n in *_a) p=${n%_a} ;; *) continue ;; esac
-    echo "$names" | grep -qx "${p}_b" || continue
-    echo "$parts" | grep -qx "$p" && continue
-    set -- $(adb shell sha256sum /dev/block/bootdevice/by-name/${p}_a /dev/block/bootdevice/by-name/${p}_b | tr -d '\r' | cut -d' ' -f1)
-    [ $# -eq 2 ] && [ "$1" = "$2" ] && echo "identical $p" || echo "DIFFERENT $p"
-done
-```
-
-`qweslicstore` may differ: TrustZone's licence service keeps its data there,
-and no bootloader loads it. If `imagefv` differs and only one copy starts with
-an ELF header, the phone boots from that one: copy it over the other. With
-`imagefv_a` as that copy:
-
-```sh
-A=/dev/block/bootdevice/by-name/imagefv_a
-B=/dev/block/bootdevice/by-name/imagefv_b
-adb shell blockdev --getsize64 $A $B           # the same size twice
-adb shell "head -c 4 $A | od -A n -t x1"       # 7f 45 4c 46, an ELF image
-adb shell dd if=$A of=$B bs=4096 conv=fsync
-adb shell sha256sum $A $B                      # the same hash twice
-```
+The A/B partitions that stock's OTA does not write switch with the slot as
+well; on the test phone these are `imagefv`, `multiimgqti`, `pvmfw_signed`,
+`qtvm_dtbo` and `qweslicstore`. `multiimgqti`, `pvmfw_signed` and `qtvm_dtbo`
+match on both slots. `imagefv_b` is empty, but nothing loads ImageFv at boot:
+it appears only in UEFI's on-demand loader table in `xbl_config` (`pil`, whose
+`AutoStartImages` is empty), the display feature that would request it is off
+(`EnableDisplayImageFv = <0x00 0x00>`), and `imagefv_a` holds only a 16 KiB
+stub. Slot b's partitions have never been marked as booted successfully, so
+slot b is most likely as it left the factory, which is also how stock's first
+OTA finds it. `qweslicstore` holds data that TrustZone's licence service
+writes, so the slots drift apart; no bootloader loads it.
 
 ## Building
 
