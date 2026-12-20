@@ -209,9 +209,10 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   images. Extracted from the stock OTA, they match its payload manifest's
   sizes and SHA-256 hashes, and the build rules for all of them pass the SHA-1
   check. On the test phone, all 38 in a built OTA match the slot it runs; the
-  other slot differs in 37. Still to check: installing an OTA from a build
-  with the partition labels below, booting from the slot it installed to, and
-  which LUNs hold `tme_config` and `tzxflattest`.
+  other slot differs in 37, and its `imagefv` was empty, which a slot switch
+  would not have survived (see below). Still to check: installing an OTA from
+  a build with the partition labels below, after making both `imagefv` copies
+  equal, and booting from the slot it installed to.
 
 ## Kernel
 
@@ -559,8 +560,8 @@ an OTA older than the firmware on the phone: older bootloader and TrustZone
 images can fail Qualcomm's rollback protection.
 
 Before installing an OTA for the first time, compare the firmware the phone
-runs with the OTA's. From the top of the source tree, with avbroot, on a
-userdebug build:
+runs with the OTA's. From the top of the source tree, in bash, with avbroot,
+on a userdebug build:
 
 ```sh
 OTA=$(ls -t out/target/product/pdx267/lineage-24.0-*-pdx267.zip | head -1)
@@ -599,13 +600,49 @@ labels them itself since `1fdf92d`. An OTA from an older build stops at
 `tzxflattest`, before it switches slots.
 
 At the end, the boot control HAL (LineageOS's QTI `bootctrl`) switches slots.
-Every partition in the boot LUNs, such as `xbl` and the TME images, switches
-with the boot LUN, whatever its name. Outside them, the HAL switches only the
-partitions on its list, by their GPT entries. The list lacks `tzxflattest` and
-has the TME config as `tme_cfg`, where Sony's is `tme_config`; stock's HAL has
-both. As long as an OTA carries the firmware the phone runs, both slots hold
-the same images and this changes nothing. Before an OTA brings newer firmware,
-check that both partitions are in the boot LUNs, next to `xbl`.
+Every partition in the boot LUNs (`sdb` for slot a, `sdc` for slot b), such as
+`xbl` and the TME images, switches with the boot LUN, whatever its name.
+Outside them, the bootloaders load each image from the partition that carries
+its type GUID, and the HAL moves the GUIDs of the partitions on its list to the
+new slot. The list lacks `tzxflattest` (on `sda`), so its GUID stays on the old
+slot; stock's HAL has it. The TME config, which the list knows as `tme_cfg`,
+is in the boot LUNs as `tme_config`. As long as an OTA carries the firmware the
+phone runs, both slots hold the same images and this changes nothing; before
+an OTA brings newer firmware, the HAL's list needs `tzxflattest`.
+
+The partitions that stock's OTA does not write switch slots too, and XBL stops
+the boot if it cannot load ImageFv from `imagefv` (`NonFatal = <0x00>` in
+`xbl_config`). Both HALs move its GUID with the slot. On the test phone
+`imagefv_b` was empty, so switching to slot b with any OTA, LineageOS's or
+Sony's, would have stopped the boot in XBL, before fastboot. Before the first
+slot switch, and before any `fastboot --set-active`, check that the A/B
+partitions outside the OTA match on both slots:
+
+```sh
+names=$(adb shell ls /dev/block/bootdevice/by-name/ | tr -d '\r')
+parts=$(avbroot ota list --input "$OTA")
+for n in $(echo "$names"); do
+    case $n in *_a) p=${n%_a} ;; *) continue ;; esac
+    echo "$names" | grep -qx "${p}_b" || continue
+    echo "$parts" | grep -qx "$p" && continue
+    set -- $(adb shell sha256sum /dev/block/bootdevice/by-name/${p}_a /dev/block/bootdevice/by-name/${p}_b | tr -d '\r' | cut -d' ' -f1)
+    [ $# -eq 2 ] && [ "$1" = "$2" ] && echo "identical $p" || echo "DIFFERENT $p"
+done
+```
+
+`qweslicstore` may differ: TrustZone's licence service keeps its data there,
+and no bootloader loads it. If `imagefv` differs and only one copy starts with
+an ELF header, the phone boots from that one: copy it over the other. With
+`imagefv_a` as that copy:
+
+```sh
+A=/dev/block/bootdevice/by-name/imagefv_a
+B=/dev/block/bootdevice/by-name/imagefv_b
+adb shell blockdev --getsize64 $A $B           # the same size twice
+adb shell "head -c 4 $A | od -A n -t x1"       # 7f 45 4c 46, an ELF image
+adb shell dd if=$A of=$B bs=4096 conv=fsync
+adb shell sha256sum $A $B                      # the same hash twice
+```
 
 ## Building
 
