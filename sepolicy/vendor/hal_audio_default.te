@@ -1,7 +1,10 @@
 # From the stock vendor and odm policy
 
-# PAL reads the speaker calibration from MiscTA
+# PAL looks up the speaker calibration in MiscTA
 unix_socket_connect(hal_audio_default, tad, tad)
+
+# Sony's audio settings UI version, which stock labels vendor_audio_prop
+get_prop(hal_audio_default, vendor_audio_ui_prop)
 
 # Secure zone state
 allow hal_audio_default hal_secd_service:service_manager find;
