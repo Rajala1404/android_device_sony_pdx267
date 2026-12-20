@@ -619,8 +619,8 @@ to 0, and only logs a failed mount. DisplayDxe also writes its own debug files,
 such as `display_regs.txt`, to the partition named `imagefv_b`, so nothing
 should be copied there. Slot b's partitions have never been marked as booted
 successfully, so slot b is most likely as it left the factory, which is also
-how stock's first OTA finds it. `qweslicstore` holds data that TrustZone's licence service
-writes, so the slots drift apart; no bootloader loads it.
+how stock's first OTA finds it. `qweslicstore` holds data that TrustZone's
+licence service writes, so the slots drift apart; no bootloader loads it.
 
 ## Building
 
