@@ -562,7 +562,7 @@ runs with the OTA's. From the top of the source tree, in bash, with avbroot,
 on a userdebug build:
 
 ```sh
-OTA=$(ls -t out/target/product/pdx267/lineage-24.0-*-pdx267.zip | head -1)
+OTA=out/target/product/pdx267/lineage_pdx267-ota.zip
 FW=$(grep -o '^[^#;]*\.img' device/sony/pdx267/proprietary-firmware.txt | sed 's/\.img$//')
 
 # 53 partitions: the 38 firmware partitions and the 15 LineageOS builds
