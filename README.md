@@ -94,13 +94,13 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   LineageOS' `libcodec2_aidl` implements.
 - Audio: the vendor audio stack now comes from stock (see
   [Extracting proprietary files](#extracting-proprietary-files)). With the
-  source-built AGM, PAL plugins and HAL service, nothing played: the stream
-  reached the DSP, but PAL could not read the speaker calibration from MiscTA
-  (units 4703 to 4705 and 4709 to 4711), because the HAL ran without stock's
-  Trim Area group and policy. The source effect HAL's classes also clashed with
-  stock's. Stock's startup file and SELinux rules are used now, and the
-  speakers, 3.5 mm jack, USB and Bluetooth audio and the microphone work.
-  Still to check: the earpiece and calls.
+  source-built AGM, PAL plugins and HAL service, nothing played, although the
+  stream reached the DSP, and the source effect HAL's classes clashed with
+  stock's. With stock's stack, startup file and SELinux rules, the speakers,
+  3.5 mm jack, USB and Bluetooth audio and the microphone work. The speaker
+  calibration that PAL looks up in MiscTA is not on this phone (see
+  [Notes](#notes)); the amplifiers still report their calibration as
+  applied. Still to check: the earpiece and calls.
 - Dolby: the DAP effect runs fully only if 3 of
   `ro.product.vendor_dlkm.model` (`Pdx267`), `ro.product.vendor_dlkm.name`
   (`pdx267`), `ro.product.brand` and `ro.product.manufacturer` (`Sony`) match;
@@ -121,9 +121,9 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   `charge_service` (both as in the stock ODM policy), the camera and thermal
   properties, and wakeup and flash LED sysfs nodes. The denials left in the
   first boot log are not allowed by the stock policy either. From the stock
-  vendor and ODM policy: the audio HAL's MiscTA, secd, GPU and 360 Reality
-  Audio rules, Dolby DMS, and MiscTA for the vibrator, which could not read its
-  calibration (`miscta_get_unit_size: id=4730 error 5`). ThreeSixtyRASystem
+  vendor and ODM policy: the audio HAL's MiscTA, secd, GPU, 360 Reality Audio
+  and settings UI version rules, Dolby DMS, and MiscTA for the vibrator.
+  ThreeSixtyRASystem
   runs in its own domain, `threesixtyra_app`, as on stock. SoundEnhancement
   targets SDK 35, so LineageOS runs it as `platform_app_36`, which gets the
   audio property and Dolby DMS rules of `platform_app`, as on stock.
@@ -551,3 +551,10 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
   (`XQ-GE`, `XQ-GE54`, `XQ-GE54_EEA`) for all of them but `vendor_dlkm`, whose
   names Dolby's effects check. `ro.product.product.*` keeps the platform
   names, because the build does not let a partition set its own names twice.
+- Trim Area: this phone has no MiscTA units for the speaker amplifier
+  calibration (4700 to 4714), the vibrator calibration (4730) or two camera
+  values (2581 and 4892), so their reads fail with `error 5`. `tad` answers 5
+  for a unit it does not have: Sony's `wait4tad` probes it with such a unit
+  and accepts 5. The reads fail the same way when the HALs are restarted after
+  boot, and other units (2804, 2805, 10030) read and write normally. All the
+  Trim Area parts here are stock's, so stock reads the same.

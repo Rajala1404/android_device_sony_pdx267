@@ -232,8 +232,8 @@ vendor/lib64/liblx-osal.so
 vendor/lib64/libmcs.so
 
 # Audio (HAL)
-# The startup file adds the Trim Area group (oem_2993): PAL reads the speaker
-# calibration from MiscTA.
+# The startup file adds the Trim Area group (oem_2993): PAL looks up the
+# speaker calibration in MiscTA.
 vendor/bin/hw/audiohalservice.qti
 vendor/etc/init/audiohalservice_qti.rc:vendor/etc/init/audiohalservice_qti-stock.rc
 vendor/etc/init/init.sony.audio.wnr.rc
