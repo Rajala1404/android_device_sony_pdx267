@@ -28,9 +28,10 @@ The stock camera app takes photos and records videos with every camera, and
 the videos play with the right colors. Battery cycle count, capacity and first
 use date are reported, and the cycle count increases.
 
-With a SIM, LTE data works, and VoLTE calls connect, with the voice on the
-earpiece or, when switched, the speaker. Settings offered no 5G, which the
-current tree addresses (see below). A microSD card mounts.
+With a SIM, LTE data and 5G work, and VoLTE calls connect, with the voice on
+the earpiece or, when switched, the speaker. In calls the volume keys moved in
+5 large steps, and the speaker crackled at the top one; the current tree uses
+stock's 8 call volume steps (see below). A microSD card mounts.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
@@ -103,7 +104,19 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   3.5 mm jack, USB and Bluetooth audio and the microphone work. The speaker
   calibration that PAL looks up in MiscTA is not on this phone (see
   [Notes](#notes)); the amplifiers still report their calibration as
-  applied. Still to check: the earpiece and calls.
+  applied. The earpiece and the speaker work in calls.
+- Volume steps: stock sets 8 call volume steps (default 7) and 30 media
+  steps (`ro.config.vc_call_vol_steps`, `ro.config.vc_call_vol_default`,
+  `ro.config.media_vol_steps`); the tree did not. PAL maps the call volume
+  onto the ACDB's voice volume levels (`maxVolIndex` 8 in
+  `resourcemanager_canoe_qrd.xml`), so with Android's 5 call steps the keys
+  skipped levels, and the top step went from level 2 straight to the
+  loudest, 0. Android 17 shows the call volume on Bluetooth SCO's scale (1
+  to 15), but the keys still moved in 5 steps. With 30 media steps, the
+  volume index that ExtendedAudioService hands to the Dolby processing and
+  the overlay's safe headphone volume index (16) are on stock's scale again.
+  Check that the volume keys move the call volume in 8 steps, and whether the
+  speaker still crackles at the top one.
 - Dolby: the DAP effect runs fully only if 3 of
   `ro.product.vendor_dlkm.model` (`Pdx267`), `ro.product.vendor_dlkm.name`
   (`pdx267`), `ro.product.brand` and `ro.product.manufacturer` (`Sony`) match;
@@ -120,8 +133,7 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   types from it: 2G/3G only. So Settings showed no 5G modes and a new SIM
   started on 3G. It is now `26,26` (NR/LTE/GSM/WCDMA on both slots), as on
   stock. A SIM that was already set up keeps its stored mode: choose 5G under
-  Preferred network type once, then check that the phone camps on NR where
-  the carrier offers it.
+  Preferred network type once. 5G then works.
 - Satellite: telephony binds QTI's NtnSatApp
   (`config_satellite_service_package`, as on stock), which was missing, so it
   retried the bind forever. Check that `logcat -s SatelliteModemInterface`
@@ -562,6 +574,9 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
   (`XQ-GE`, `XQ-GE54`, `XQ-GE54_EEA`) for all of them but `vendor_dlkm`, whose
   names Dolby's effects check. `ro.product.product.*` keeps the platform
   names, because the build does not let a partition set its own names twice.
+- Sample rates: as on stock, `ro.mediacodec.max_sample_rate` lets audio
+  decoders report sample rates up to 2.8224 MHz (DSD64) instead of Android's
+  192 kHz. The QTI DSD decoder's codec config allows up to 22.5792 MHz.
 - Trim Area: this phone has no MiscTA units for the speaker amplifier
   calibration (4700 to 4714), the vibrator calibration (4730) or two camera
   values (2581 and 4892), so their reads fail with `error 5`. `tad` answers 5
