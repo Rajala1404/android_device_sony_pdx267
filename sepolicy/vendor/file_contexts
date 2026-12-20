@@ -7,6 +7,11 @@
 # Charging
 /vendor/bin/charge_service                                      u:object_r:charge_service_exec:s0
 
+# Firmware
+# Stock labels these A/B partitions in its ODM policy; OTAs write tzxflattest
+/dev/block/platform/soc/1d84000\.ufshc/by-name/pvmfw_signed_[ab]  u:object_r:vendor_custom_ab_block_device:s0
+/dev/block/platform/soc/1d84000\.ufshc/by-name/tzxflattest_[ab]   u:object_r:vendor_custom_ab_block_device:s0
+
 # Key provisioning
 /vendor/bin/spu_install_keybox                                  u:object_r:spu_install_keybox_exec:s0
 
