@@ -611,13 +611,15 @@ an OTA brings newer firmware, the HAL's list needs `tzxflattest`.
 The A/B partitions that stock's OTA does not write switch with the slot as
 well; on the test phone these are `imagefv`, `multiimgqti`, `pvmfw_signed`,
 `qtvm_dtbo` and `qweslicstore`. `multiimgqti`, `pvmfw_signed` and `qtvm_dtbo`
-match on both slots. `imagefv_b` is empty, but nothing loads ImageFv at boot:
-it appears only in UEFI's on-demand loader table in `xbl_config` (`pil`, whose
-`AutoStartImages` is empty), the display feature that would request it is off
-(`EnableDisplayImageFv = <0x00 0x00>`), and `imagefv_a` holds only a 16 KiB
-stub. Slot b's partitions have never been marked as booted successfully, so
-slot b is most likely as it left the factory, which is also how stock's first
-OTA finds it. `qweslicstore` holds data that TrustZone's licence service
+match on both slots. `imagefv_b` is empty, and it is not a second copy of
+ImageFv. `imagefv_a`, a Sony-signed image, holds nine bitmaps for UEFI's
+charging and thermal screens. Of UEFI's 200 modules only DisplayDxe uses them:
+it mounts ImageFv only if `EnableDisplayImageFv` is 1, which `xbl_config` sets
+to 0, and only logs a failed mount. DisplayDxe also writes its own debug files,
+such as `display_regs.txt`, to the partition named `imagefv_b`, so nothing
+should be copied there. Slot b's partitions have never been marked as booted
+successfully, so slot b is most likely as it left the factory, which is also
+how stock's first OTA finds it. `qweslicstore` holds data that TrustZone's licence service
 writes, so the slots drift apart; no bootloader loads it.
 
 ## Building
