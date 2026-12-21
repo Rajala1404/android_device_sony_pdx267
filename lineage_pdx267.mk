@@ -30,8 +30,6 @@ PRODUCT_GMS_CLIENTID_BASE := android-sonymobile
 # The names users and apps see are set in properties/product.prop, like in
 # stock's product partition.
 PRODUCT_BUILD_PROP_OVERRIDES += \
-    BuildDesc="XQ-GE54_EEA-user 17 73.1.A.2.100 073001A002010001753941736 release-keys" \
-    BuildFingerprint=Sony/XQ-GE54_EEA/XQ-GE:17/73.1.A.2.100/073001A002010001753941736:user/release-keys \
     DeviceProduct=pdx267 \
     ProductModel=Pdx267 \
     SystemDevice=XQ-GE \
