@@ -20,11 +20,11 @@ properties, overlays and the blob list.
 ## Status
 
 **The tree builds and boots LineageOS 24.0** on an XQ-GE54 with the
-73.1.A.2.100 firmware. Touch, the setup wizard, and fingerprint enrolment and
-unlock work. In the boot log, these also start without errors: the display
-(stock display HAL) and LiveDisplay, Wi-Fi (it scans), Bluetooth, NFC, the
-modem (the radio turns on), the five cameras, the sensors, GNSS, and the
-vibrator, thermal and audio HALs.
+73.1.A.2.100 firmware. Touch, the setup wizard, Wi-Fi, the Wi-Fi hotspot, and
+fingerprint enrolment and unlock work. In the boot log, these also start
+without errors: the display (stock display HAL) and LiveDisplay, Bluetooth,
+NFC, the modem (the radio turns on), the five cameras, the sensors, GNSS, and
+the vibrator, thermal and audio HALs.
 
 The stock camera app takes photos and records videos with every camera, and
 the videos play with the right colors. Photos also work with a locked
@@ -55,6 +55,9 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - 360 Upmix by ear, which needs headphones. The log shows that it starts and
   stops with its setting.
 - The camera modes that use SNPE (bokeh and scene detection).
+- Night mode in other camera apps, through Sony's camera extension library.
+- Battery Share, and charging the phone wirelessly.
+- A GPS fix, NFC with a tag or a payment terminal, Wi-Fi calling and eSIM.
 - HDR video with Real-time HDR drive (see [XperiaDisplay](#xperiadisplay)).
 - Whether videos still drop frames now and then, as an early build did.
 - Satellite messaging.
@@ -70,11 +73,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2810 entries were found;
-  - the fixups of all 71 fixed-up blobs applied, and the NEEDED entries and
+  - all 2812 entries were found;
+  - the fixups of all 74 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
-  - 1668 modules and no duplicate module names;
+  - 1669 modules and no duplicate module names;
   - no clash with `device.mk` packages or copied files, and no blob installs
     where a source module of the product (with its required modules) does.
 - No module that reaches a blob uses two versions of one AIDL interface, the
@@ -511,7 +514,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2810
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2812
 entries. `extract-files.py` also copies the firmware images that
 `proprietary-firmware.txt` lists (see [Firmware](#firmware)). It patches three
 of Sony's Java files (`blob-patches/`) with apktool and temporary git commits,
@@ -524,6 +527,10 @@ These parts run as stock blobs:
   `CameraPanorama-Chikugo` and their permission packages). It replaces
   Aperture (`PRODUCT_NO_CAMERA`). Its two stock "soft skin off" overlays are
   rebuilt from source as `SomcCameraAppResTarget_Product`;
+- Sony's camera extension library (`com.sonymobile.camera.extensions_impl`).
+  Other camera apps can use Sony's Night mode through it, by way of CameraX or
+  Camera2 extensions. It offers no other mode. Its JPEG encoder
+  (`libencoderjpeg_jni`) is built from source;
 - the CS40L26 vibrator HAL. As on stock, Settings offers three intensity
   levels, so it shows sliders instead of switches (`SettingsResTarget_Product`);
 - the RBS fingerprint HAL;
@@ -571,6 +578,9 @@ These parts are built from source:
 - health, power, thermal, USB, boot control and memtrack;
 - NFC (`android.hardware.nfc2-service.nxp`);
 - Lineage health (charging control through `battchg_ext`);
+- Battery Share, as LineageOS' PowerShare HAL, through
+  `qcom-battery/wireless_boost_en`. Its Quick Settings tile, Wireless
+  PowerShare, has to be added to the panel first;
 - touch: high polling rate through `lxs_ts_input/frame_rate_np`;
 - LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`;
 - XperiaDisplay, in this tree (see [XperiaDisplay](#xperiadisplay));
