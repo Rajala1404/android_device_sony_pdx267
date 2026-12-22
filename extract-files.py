@@ -234,15 +234,21 @@ stock_patch_levels = {
     ),
 }
 
-# Stock properties with the version of a blob, by the file that sets them
+# Properties with the version of a blob, for the partition that has them on stock
 stock_version_props = {
-    'product/etc/build.prop': [
-        'ro.vendor.audio.setting_ui_version',
-    ],
-    'vendor/build.prop': [
-        'ro.vendor.dolby.dax.version',
-        'ro.vendor.perf-hal.ver',
-    ],
+    'PRODUCT_PRODUCT_PROPERTIES': (
+        'product/etc/build.prop',
+        [
+            'ro.vendor.audio.setting_ui_version',
+        ],
+    ),
+    'PRODUCT_VENDOR_PROPERTIES': (
+        'vendor/build.prop',
+        [
+            'ro.vendor.dolby.dax.version',
+            'ro.vendor.perf-hal.ver',
+        ],
+    ),
 }
 
 avbtool_path = path.join(android_root, 'external/avb/avbtool.py')
@@ -295,12 +301,12 @@ def write_firmware_values(ctx: MakefilesCtx, packages_ctx: ProductPackagesCtx):
 
         ctx.board_config_mk_out.write(f'{variable} := {value}\n')
 
-    ctx.product_mk_out.write('\nPRODUCT_VENDOR_PROPERTIES +=')
-    for file, names in stock_version_props.items():
+    for variable, (file, names) in stock_version_props.items():
+        ctx.product_mk_out.write(f'\n{variable} +=')
         for name in names:
             value = read_stock_prop(packages_ctx, file, name)
             ctx.product_mk_out.write(f' \\\n    {name}={value}')
-    ctx.product_mk_out.write('\n')
+        ctx.product_mk_out.write('\n')
 
 
 module = ExtractUtilsModule(

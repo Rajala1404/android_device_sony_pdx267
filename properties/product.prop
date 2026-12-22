@@ -20,6 +20,7 @@ ro.audio.max_fast_tracks=16
 ro.config.media_vol_steps=30
 ro.config.vc_call_vol_default=7
 ro.config.vc_call_vol_steps=8
+vendor.audio.bt.hearing_protection.ce=true
 
 # Bluetooth
 bluetooth.core.le.max_number_of_concurrent_connections=10

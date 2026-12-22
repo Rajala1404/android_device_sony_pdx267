@@ -7,7 +7,6 @@ ro.audio.spatializer_enabled=true
 ro.audio.usecase_validator_enabled=true
 vendor.360ra.effect=1
 vendor.audio.adm.buffering.ms=3
-vendor.audio.bt.hearing_protection.ce=true
 vendor.audio.c2.preferred=true
 vendor.audio.compress_capture.aac=true
 vendor.audio.compress_capture.enabled=true
