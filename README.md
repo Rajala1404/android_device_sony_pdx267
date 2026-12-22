@@ -669,9 +669,10 @@ recovery for a sideload. The OTA that brings this HAL is therefore still
 switched by LineageOS' own, and `tzxflattest` follows from the next OTA on.
 That does no harm while the OTAs carry the firmware the phone runs, because
 both slots then hold the same images. Before installing an OTA with newer
-firmware, check that `tzxflattest` has followed a switch. This only reads the
-partition table. `tzxflattest` and `vbmeta_system` must both be active in the
-slot the phone runs:
+firmware, check that it works. The command only reads the partition table.
+After that next OTA, `tzxflattest` and `vbmeta_system` must both be active in
+the slot the phone runs. Before it, the check proves nothing: a mark that
+stayed behind is on the right slot every other time:
 
 ```sh
 adb root && adb wait-for-device
