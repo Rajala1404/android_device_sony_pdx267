@@ -43,10 +43,11 @@ right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
 Sound. The Dolby Sound switch, modes and equalizer, DSEE Ultimate and 360 Upmix
 change the sound during playback. The vibrator works too.
 
-OTAs carry stock's firmware (see [Firmware](#firmware)). They install from
-recovery, and the phone boots from the slot they were installed to. The tree's
-own boot control HAL switches the slots, `tzxflattest` included. Signed with a
-custom AVB key, LineageOS also boots with a locked bootloader (see
+OTAs carry stock's firmware (see [Firmware](#firmware)). They install with
+LineageOS' Updater and from recovery, and the phone boots from the slot they
+were installed to. An incremental OTA worked with the Updater as well. The
+tree's own boot control HAL switches the slots, `tzxflattest` included. Signed
+with a custom AVB key, LineageOS also boots with a locked bootloader (see
 [Notes](#notes)).
 
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
@@ -67,7 +68,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - Whether videos still drop frames now and then, as an early build did.
 - Satellite messaging.
 - An OTA with newer firmware. Only a build that already has the tree's own boot
-  control HAL may install one (see [below](#firmware)).
+  control HAL may install one, and only with the Updater: recovery has its own
+  copy of the HAL, which has not switched slots yet (see [below](#firmware)).
 - The other variants, XQ-GE44 and XQ-GE74.
 
 ### What has been checked
@@ -719,11 +721,13 @@ recovery for a sideload. The OTA that brings this HAL is therefore still
 switched by LineageOS' own, and `tzxflattest` follows from the next OTA on.
 That does no harm while the OTAs carry the firmware the phone runs, because
 both slots then hold the same images. Before installing an OTA with newer
-firmware, check that it works, as it did on the test phone. The command only
-reads the partition table. After that next OTA, `tzxflattest` and
-`vbmeta_system` must both be active in the slot the phone runs. Before it, the
-check proves nothing: a mark that stayed behind is on the right slot every
-other time:
+firmware, check that it works. The command only reads the partition table.
+After that next OTA, `tzxflattest` and `vbmeta_system` must both be active in
+the slot the phone runs. Before it, the check proves nothing: a mark that stayed
+behind is on the right slot every other time. The result only counts for the way
+the OTA was installed. On the test phone it was right twice in a row with the
+Updater; a sideload has not been checked. So install the OTA with newer firmware
+with the Updater, or check a sideload with the same firmware first:
 
 ```sh
 adb root && adb wait-for-device
