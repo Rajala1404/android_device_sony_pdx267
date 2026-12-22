@@ -1,0 +1,4 @@
+# From the stock odm policy
+
+# The startup reason, which SPC's PIN cache checks, comes from tad
+unix_socket_connect(vendor_hal_spc_default, tad, tad)
