@@ -73,7 +73,7 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2812 entries were found;
+  - all 2821 entries were found;
   - the fixups of all 74 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
@@ -522,7 +522,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2812
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2821
 entries. `extract-files.py` also copies the firmware images that
 `proprietary-firmware.txt` lists (see [Firmware](#firmware)). It patches three
 of Sony's Java files (`blob-patches/`) with apktool and temporary git commits,
@@ -613,6 +613,20 @@ an OTA older than the firmware on the phone: older bootloader and TrustZone
 images can fail Qualcomm's rollback protection. Recovery only checks that an
 OTA names its `ro.product.device`, `XQ-GE` (`TARGET_OTA_ASSERT_DEVICE`), which
 every XQ-GE variant reports, so extract from your own variant's OTA.
+
+These parts follow the extracted version by themselves: the security patch
+level of the vendor and boot images, the versions of Dolby, the perf HAL and
+Sony's sound settings, the dEQP levels of the GPU driver, and the configs that
+stock's audio libraries read. `extract-files.py` takes the values from stock's
+`build.prop` files and writes them to the generated makefiles. The build stops
+if the patch level is missing, because the TEE ties the keys of the encrypted
+data to it.
+
+These parts were made for 73.1.A.2.100 by hand and need a look for a newer
+version: the module lists, which have to match the kernel, the device trees
+(see [Device trees](#device-trees)), `vintf/manifest_canoe.xml`, the init
+scripts, the properties, the overlays, and the fixups and patches that
+`extract-files.py` applies.
 
 Before installing an OTA for the first time, compare the firmware the phone
 runs with the OTA's. From the top of the source tree, in bash, with avbroot,
