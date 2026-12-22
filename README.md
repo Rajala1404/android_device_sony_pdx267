@@ -55,7 +55,7 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
   - all 2810 entries were found;
-  - the fixups of all 70 fixed-up blobs applied, and the NEEDED entries and
+  - the fixups of all 71 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
   - 1668 modules and no duplicate module names;
@@ -135,10 +135,12 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   listener. So once switched off during playback, Dolby stayed off until the
   playback stopped. Stock's AudioFlinger exempts the Dolby, DSEE and 360 Upmix
   effects. LineageOS' exempts only Dolby's, by a type that this blob does not
-  report, so `extract-files.py` changes the blob's type to that one. DSEE
-  Ultimate and 360 Upmix are still paused: switched on during playback, they
-  should start once it is paused and resumed. Check that the Dolby Sound
-  switch, modes and equalizer change the sound during playback.
+  report, so `extract-files.py` gives all three blobs that type. DSEE uses one
+  ID as both its type and its UUID, so the effects config, DseeService and
+  Sony's sound library get the new ID too. Sony's 360 library opened Upmix by
+  its type and now uses its UUID. Check that the Dolby Sound switch, modes and
+  equalizer, DSEE Ultimate and 360 Upmix (on headphones) change the sound
+  during playback.
 - 5G: the modem reports NR, but telephony left it out. Without
   `ro.telephony.default_network`, Android's default network mode is
   WCDMA-preferred, and telephony also derives the carrier's allowed network
@@ -493,7 +495,9 @@ cd device/sony/pdx267
 
 The list was generated against 73.1.A.2.100 and pins nothing. It holds 2810
 entries. `extract-files.py` also copies the firmware images that
-`proprietary-firmware.txt` lists (see [Firmware](#firmware)).
+`proprietary-firmware.txt` lists (see [Firmware](#firmware)). It patches three
+of Sony's Java files (`blob-patches/`) with apktool and temporary git commits,
+so git needs a `user.name` and `user.email`.
 
 These parts run as stock blobs:
 
