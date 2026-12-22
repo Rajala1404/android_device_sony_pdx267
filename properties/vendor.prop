@@ -72,6 +72,7 @@ ro.vendor.qcom.bluetooth.nl_xdump.supported=true
 ro.camera.disableHeicUltraHDR=true
 ro.camera.enableCamera1MaxZsl=1
 ro.camera.notify_nfc=1
+ro.camerax.extensions.enabled=true
 ro.usb.uvc.enabled=false
 vendor.camera.enable.uvc=true
 

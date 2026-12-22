@@ -882,6 +882,12 @@ vendor/camera/version.dat
 vendor/camera/weather_csv.dat
 vendor/camera/weather_npy.dat
 
+# Camera extensions
+# Offers Sony's Night mode to other camera apps, through CameraX and Camera2
+# extensions (ro.camerax.extensions.enabled).
+vendor/etc/permissions/com.sonymobile.camera.extensions.xml
+vendor/framework/com.sonymobile.camera.extensions_impl.jar
+
 # Camera models
 odm/lib64/bm6a81v04s14n00.sm8845.bin
 odm/lib64/bm6a81v04s14n01.sm8845.bin
