@@ -6,6 +6,8 @@
 
 import os
 import re
+import struct
+from collections.abc import Iterator
 from os import path
 from typing import Any
 
@@ -271,6 +273,86 @@ def write_boot_avb_props(
         f.writelines(f'{name}={value}\n' for name, value in props)
 
 
+def read_protobuf(data: bytes) -> Iterator[tuple[int, Any]]:
+    """Yield the number and the value of each field of a protobuf message."""
+    pos = 0
+
+    def read_varint() -> int:
+        nonlocal pos
+        value = shift = 0
+        while True:
+            byte = data[pos]
+            pos += 1
+            value |= (byte & 0x7F) << shift
+            shift += 7
+            if byte < 0x80:
+                return value
+
+    while pos < len(data):
+        key = read_varint()
+        value: Any = read_varint()
+        if key & 7 == 2:
+            # The number was the length of a string or a message
+            pos += value
+            value = data[pos - value : pos]
+        elif key & 7 != 0:
+            raise ValueError(f'Unexpected protobuf wire type {key & 7}')
+
+        yield key >> 3, value
+
+
+def read_payload_partitions(file_path: str) -> set[str]:
+    """Return the partitions that an OTA payload writes."""
+    with open(file_path, 'rb') as f:
+        magic, _, manifest_size, _ = struct.unpack('>4sQQI', f.read(24))
+        if magic != b'CrAU':
+            raise ValueError(f'{file_path} is not an OTA payload')
+
+        manifest = f.read(manifest_size)
+
+    # See DeltaArchiveManifest.partitions and PartitionUpdate.partition_name in
+    # system/update_engine/update_metadata.proto
+    return {
+        name.decode()
+        for field, partition in read_protobuf(manifest)
+        if field == 13
+        for partition_field, name in read_protobuf(partition)
+        if partition_field == 1
+    }
+
+
+def check_ota_partitions(
+    ctx: ExtractCtx,
+    file_path: str,
+    work_dir: str,
+    *args: Any,
+    **kwargs: Any,
+) -> None:
+    """Stop if the stock OTA writes a partition that ours would leave out.
+
+    The slot would then boot with a mix of old and new firmware.
+    """
+    board_config_path = path.join(module.device_path, 'BoardConfig.mk')
+    with open(board_config_path, encoding='utf-8') as f:
+        built = re.search(
+            r'^AB_OTA_PARTITIONS \+= \\\n((?:.*\\\n)*.*)$',
+            f.read(),
+            re.MULTILINE,
+        )
+
+    assert built is not None
+    ours = set(built[1].replace('\\', '').split())
+    ours.update(file.root for file in module.get_firmware_files())
+
+    missing = read_payload_partitions(file_path) - ours
+    if missing:
+        raise ValueError(
+            f'The stock OTA also writes {", ".join(sorted(missing))}. '
+            'See "Firmware" in README.md before adding it to '
+            'proprietary-firmware.txt.'
+        )
+
+
 def read_stock_prop(ctx: ProductPackagesCtx, file: str, name: str) -> str:
     file_path = path.join(ctx.vendor_prop_path, file)
     if not path.isfile(file_path):
@@ -315,7 +397,10 @@ module = ExtractUtilsModule(
     blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
-    extract_fns={r'boot\.img$': write_boot_avb_props},
+    extract_fns={
+        r'boot\.img$': write_boot_avb_props,
+        r'payload\.bin$': check_ota_partitions,
+    },
     add_firmware_proprietary_file=True,
     skip_main_proprietary_file=True,
 )
