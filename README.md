@@ -1,7 +1,9 @@
 # Sony Xperia 1 VIII (pdx267)
 
 LineageOS device tree for the Sony Xperia 1 VIII, built for the EEA model
-XQ-GE54. The asserts also accept XQ-GE44 and XQ-GE74.
+XQ-GE54. OTAs assert the device name `XQ-GE`, not the model, so they also
+install on the other variants (XQ-GE44 and XQ-GE74). Those were not tested,
+and need their own firmware images (see [Firmware](#firmware)).
 
 | | |
 | --- | --- |
@@ -29,14 +31,18 @@ the videos play with the right colors. Battery cycle count, capacity and first
 use date are reported, and the cycle count increases.
 
 With a SIM, LTE data and 5G work, and VoLTE calls connect, with the voice on
-the earpiece or, when switched, the speaker. In calls the volume keys moved in
-5 large steps, and the speaker crackled at the top one; the current tree uses
-stock's 8 call volume steps (see below). A microSD card mounts.
+the earpiece or, when switched, the speaker. The call volume has stock's 8
+steps. A microSD card mounts.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
 (with LDAC) and the microphone work. Sony's Quality settings are in Settings >
 Sound, and switching them keeps the sound working. The vibrator works too.
+
+OTAs carry stock's firmware (see [Firmware](#firmware)). One installed from
+recovery, and the phone booted from the slot it was installed to. Signed with
+a custom AVB key, LineageOS also boots with a locked bootloader (see
+[Notes](#notes)).
 
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
 and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
@@ -84,9 +90,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 ### What needs testing on a device
 
 - Kernel: the modules are built from Sony's 73.1.A.2.74 sources, while the
-  device trees and blobs are from 73.1.A.2.100. The first boot brought up the
-  display, cameras, sensors, WLAN, Bluetooth and NFC. Touch, audio output and
-  charging are still unchecked.
+  device trees and blobs are from 73.1.A.2.100. The display, touch, cameras,
+  sensors, WLAN, Bluetooth, NFC, audio, the modem and charging work with them.
 - StrongBox: as on stock, the SPU KeyMint 4 blob serves `IKeyMintDevice/strongbox`.
   Its init script starts it when `ro.vendor.board.family` is `f-canoe` and
   `ro.vendor.qti.soc_name` is `canoe`. The eSE StrongBox in the stock vendor
@@ -107,16 +112,15 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   applied. The earpiece and the speaker work in calls.
 - Volume steps: stock sets 8 call volume steps (default 7) and 30 media
   steps (`ro.config.vc_call_vol_steps`, `ro.config.vc_call_vol_default`,
-  `ro.config.media_vol_steps`); the tree did not. PAL maps the call volume
+  `ro.config.media_vol_steps`), and so does the tree. PAL maps the call volume
   onto the ACDB's voice volume levels (`maxVolIndex` 8 in
   `resourcemanager_canoe_qrd.xml`), so with Android's 5 call steps the keys
-  skipped levels, and the top step went from level 2 straight to the
-  loudest, 0. Android 17 shows the call volume on Bluetooth SCO's scale (1
-  to 15), but the keys still moved in 5 steps. With 30 media steps, the
-  volume index that ExtendedAudioService hands to the Dolby processing and
-  the overlay's safe headphone volume index (16) are on stock's scale again.
-  Check that the volume keys move the call volume in 8 steps, and whether the
-  speaker still crackles at the top one.
+  skipped levels, the top step went from level 2 straight to the loudest, 0,
+  and the speaker crackled there. Android 17 shows the call volume on
+  Bluetooth SCO's scale (1 to 15), but the keys still moved in 5 steps.
+  Stock's 8 steps fixed the call volume. With 30 media steps, the volume index
+  that ExtendedAudioService hands to the Dolby processing and the overlay's
+  safe headphone volume index (16) are on stock's scale.
 - Dolby: the DAP effect runs fully only if 3 of
   `ro.product.vendor_dlkm.model` (`Pdx267`), `ro.product.vendor_dlkm.name`
   (`pdx267`), `ro.product.brand` and `ro.product.manufacturer` (`Sony`) match;
@@ -125,7 +129,7 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   `Dolby Security Check is FAIL`: the effect then switches off its
   equalizers, virtualizer, dialogue enhancer, volume leveler and bass
   enhancer, and ignores setting changes. The names are now as on stock (see
-  [Notes](#notes)). Check `logcat -s DlbGenClass2` for `PASS`, and that
+  [Notes](#notes)), and `logcat -s DlbGenClass2` shows `PASS`. Check that
   DolbySound's settings change the sound.
 - 5G: the modem reports NR, but telephony left it out. Without
   `ro.telephony.default_network`, Android's default network mode is
@@ -135,10 +139,10 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   stock. A SIM that was already set up keeps its stored mode: choose 5G under
   Preferred network type once. 5G then works.
 - Satellite: telephony binds QTI's NtnSatApp
-  (`config_satellite_service_package`, as on stock), which was missing, so it
-  retried the bind forever. Check that `logcat -s SatelliteModemInterface`
+  (`config_satellite_service_package`, as on stock). While it was missing,
+  telephony retried the bind forever; now `logcat -s SatelliteModemInterface`
   shows no `Error binding`. QTI's transmit power service app (TxPwrAdmin) was
-  missing as well.
+  missing as well. Satellite messaging itself is untested.
 - SELinux: the policy comes from `sepolicy_vndr` and `hardware/sony` plus the
   rules here: the vibrator, Sony key provisioning (`keyprovd`) and
   `charge_service` (both as in the stock ODM policy), the camera and thermal
@@ -199,18 +203,20 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   that Qualcomm's composer extension gives stock's SurfaceFlinger (table 6 of
   `advanced_sf_offsets.xml`, and three quarters of a frame below 60 Hz) are
   set through LineageOS's `debug.sf.*.duration.<fps>` properties; LineageOS's
-  SurfaceFlinger has no hook for the extension itself. Check that gestures
-  start smoothly, and the always-on display, which the panel now enters from
-  its 60 Hz mode.
-- XperiaDisplay (see [below](#xperiadisplay)): check its entry in Settings >
-  Display, Creator mode in the camera app, HDR video and sunlight
-  readability. `logcat -s XperiaDisplay` shows the HAL connection.
-- Firmware (see [below](#firmware)): the OTA now carries stock's 38 firmware
-  images. Extracted from the stock OTA, they match its payload manifest's
-  sizes and SHA-256 hashes, and the build rules for all of them pass the SHA-1
-  check. On the test phone, all 38 in a built OTA match the slot it runs; the
-  other slot differs in 37. Still to check: installing an OTA from a build
-  with the partition labels below, and booting from the slot it installed to.
+  SurfaceFlinger has no hook for the extension itself. Gestures now start
+  smoothly, and the always-on display, which the panel enters from its 60 Hz
+  mode, works.
+- XperiaDisplay (see [below](#xperiadisplay)): its settings page, the minimum
+  refresh rate and the sunlight boost work. Check auto creator mode in the
+  camera app and HDR video. `logcat -s XperiaDisplay` shows the HAL
+  connection.
+- Firmware (see [below](#firmware)): OTAs carry stock's 38 firmware images.
+  In a built OTA, all of them have the sizes and SHA-256 hashes of the stock
+  OTA's payload manifest. Before the first OTA, they also matched the slot the
+  test phone ran, while 37 differed in the other slot, which that OTA then
+  wrote and the phone booted from. Still to check: dumping that slot after
+  the install and comparing it with the OTA, and an OTA with newer firmware,
+  which first needs the boot control change described below.
 
 ## Kernel
 
@@ -314,7 +320,8 @@ manifest and `TARGET_KERNEL_BAZEL_FLAGS`, and of `generated_kernel_includes`
   headers are the same files that LineageOS' SM8850 platform ships, so
   `hardware/qcom-caf` finds the headers it expects.
 
-Not checked: booting, and the Android build itself.
+The Android build runs the same targets, and the phone boots the result (see
+[Status](#status)).
 
 ### Local manifest
 
@@ -619,10 +626,11 @@ charging and thermal screens. Of UEFI's 200 modules only DisplayDxe uses them:
 it mounts ImageFv only if `EnableDisplayImageFv` is 1, which `xbl_config` sets
 to 0, and only logs a failed mount. DisplayDxe also writes its own debug files,
 such as `display_regs.txt`, to the partition named `imagefv_b`, so nothing
-should be copied there. Slot b's partitions have never been marked as booted
-successfully, so slot b is most likely as it left the factory, which is also
-how stock's first OTA finds it. `qweslicstore` holds data that TrustZone's
-licence service writes, so the slots drift apart; no bootloader loads it.
+should be copied there. Before the first OTA, slot b's partitions had never
+been marked as booted successfully, so slot b was most likely as it left the
+factory, which is also how stock's first OTA finds it; the phone booted from it
+with `imagefv_b` empty. `qweslicstore` holds data that TrustZone's licence
+service writes, so the slots drift apart; no bootloader loads it.
 
 ## Building
 
@@ -650,7 +658,12 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
 
 - AVB uses the stock chain layout. `boot` is chained at rollback index
   location 3, `recovery` at 1 and `vbmeta_system` at 2. `vbmeta_system` covers
-  `init_boot`, `pvmfw`, `product`, `system` and `system_ext`.
+  `init_boot`, `pvmfw`, `product`, `system` and `system_ext`. As on stock, the
+  rollback indexes are the security patch date. `vbmeta` and the chained
+  images are signed with the build's `AVB_CUSTOM_KEY_PATH`, or with AOSP's
+  public test key if it is not set. Unless `WITH_AVB` is `true`, `vbmeta`
+  has the flags set that turn verification off; a locked bootloader needs
+  both a custom key and `WITH_AVB`.
 - Super is 24696061952 bytes, group `somc_dynamic_partitions`. Virtual A/B
   uses lz4 compression and COW version 3, as stock does.
 - WLAN: `init.qcom.early_boot.sh` writes
@@ -666,6 +679,15 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
   (`XQ-GE`, `XQ-GE54`, `XQ-GE54_EEA`) for all of them but `vendor_dlkm`, whose
   names Dolby's effects check. `ro.product.product.*` keeps the platform
   names, because the build does not let a partition set its own names twice.
+- Build description and fingerprint: these are LineageOS' own, not stock's.
+  Do not set `BuildDesc` or `BuildFingerprint` in
+  `PRODUCT_BUILD_PROP_OVERRIDES`. LineageOS writes such a fingerprint to the
+  partitions' `build.prop` files, and so to the OTA's care map, while the AVB
+  descriptors keep the real one. The tree used to set stock's values: an OTA
+  built with them failed `avbroot ota verify` on its care map, and the phone
+  reported the system as corrupt once its bootloader was locked. After
+  `avbroot ota patch`, which also writes a new care map, the same OTA booted
+  with a locked bootloader. Removing the two values from the tree fixed it.
 - Sample rates: as on stock, `ro.mediacodec.max_sample_rate` lets audio
   decoders report sample rates up to 2.8224 MHz (DSD64) instead of Android's
   192 kHz. The QTI DSD decoder's codec config allows up to 22.5792 MHz.
