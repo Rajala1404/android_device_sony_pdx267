@@ -1,3 +1,6 @@
+# Battery Share
+genfscon sysfs /class/qcom-battery/wireless_boost_en u:object_r:vendor_sysfs_battery_supply:s0
+
 # Camera flash
 genfscon sysfs /devices/dsi_panel_driver/camera_flash_brightness u:object_r:vendor_sysfs_graphics:s0
 genfscon sysfs /devices/platform/soc/c400000.arbiter/spmi-0/0-01/c426000.spmi:pmh0101@1:led-controller@ee00/leds u:object_r:sysfs_leds:s0

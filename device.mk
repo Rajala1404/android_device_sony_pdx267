@@ -284,6 +284,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     vendor/qcom/opensource/power/config/canoe/powerhint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.xml
 
+# PowerShare
+$(call soong_config_set,lineage_powershare,powershare_path,/sys/class/qcom-battery/wireless_boost_en)
+
+PRODUCT_PACKAGES += \
+    vendor.lineage.powershare-service.default
+
 # QSPA
 PRODUCT_PACKAGES += \
     qspa_vendor.rc \

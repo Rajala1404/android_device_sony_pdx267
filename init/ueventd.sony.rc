@@ -88,7 +88,7 @@ external_firmware_handler /devices/platform/soc/soc:gh-secure-vm-loader@1/firmwa
 /sys/class/battchg_ext smart_charging_activation   0664 system system
 /sys/class/battchg_ext smart_charging_interruption 0664 system system
 
-/sys/class/qcom-battery wireless_boost_en          0664 root root
+/sys/class/qcom-battery wireless_boost_en          0664 system system
 /sys/class/qcom-battery ship_mode_en               0664 root root
 
 /sys/class/power_supply/battery uevent             0664 root root
