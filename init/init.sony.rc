@@ -92,6 +92,19 @@ service tad /vendor/bin/tad /dev/block/bootdevice/by-name/TA 0,16
     socket tad stream 0660 system oem_2993
     disabled
 
+# LiveDisplay connects to the display composer (display.qservice) when it starts
+# and aborts if the composer has not registered it yet. Started with its class,
+# it came too early on some boots. Start it when LineageOS first asks for it,
+# which it does when the boot completes.
+service vendor.livedisplay-hal /vendor/bin/hw/vendor.lineage.livedisplay-service.sony
+    override
+    class late_start
+    user system
+    group system
+    interface aidl vendor.lineage.livedisplay.IPictureAdjustment/default
+    interface aidl vendor.lineage.livedisplay.ISunlightEnhancement/default
+    disabled
+
 # Touch power state follows the panel
 on property:vendor.backlight_on=1
     write /sys/devices/virtual/input/lxs_ts_input/enable 1
