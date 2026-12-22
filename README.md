@@ -27,8 +27,9 @@ modem (the radio turns on), the five cameras, the sensors, GNSS, and the
 vibrator, thermal and audio HALs.
 
 The stock camera app takes photos and records videos with every camera, and
-the videos play with the right colors. Battery cycle count, capacity and first
-use date are reported, and the cycle count increases.
+the videos play with the right colors. Photos also work with a locked
+bootloader. Battery cycle count, capacity and first use date are reported, and
+the cycle count increases.
 
 With a SIM, LTE data and 5G work, and VoLTE calls connect, with the voice on
 the earpiece or, when switched, the speaker. The call volume has stock's 8
@@ -37,7 +38,9 @@ steps. A microSD card mounts.
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
 (with LDAC) and the microphone work. Sony's Quality settings are in Settings >
-Sound, and switching them keeps the sound working. The vibrator works too.
+Sound. The Dolby Sound switch, modes and equalizer change the sound during
+playback, and DSEE Ultimate starts and stops with its setting. The vibrator
+works too.
 
 OTAs carry stock's firmware (see [Firmware](#firmware)). One installed from
 recovery, and the phone booted from the slot it was installed to. Signed with
@@ -46,6 +49,19 @@ a custom AVB key, LineageOS also boots with a locked bootloader (see
 
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
 and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
+
+### Not tested yet
+
+- 360 Upmix by ear, which needs headphones. The log shows that it starts and
+  stops with its setting.
+- The camera modes that use SNPE (bokeh and scene detection).
+- HDR video with Real-time HDR drive (see [XperiaDisplay](#xperiadisplay)).
+- Whether videos still drop frames now and then, as an early build did.
+- Satellite messaging.
+- Firmware: comparing the slot an OTA wrote with the OTA, and installing an
+  OTA with newer firmware, which first needs the boot control change described
+  [below](#firmware).
+- The other variants, XQ-GE44 and XQ-GE74.
 
 ### What has been checked
 
@@ -87,7 +103,10 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - The `lxs_ts` sysfs nodes used by the Lineage touch HAL were checked against
   Sony's kernel source for this phone.
 
-### What needs testing on a device
+### What works and what it needed
+
+These parts work on the phone. The notes say what they needed, and for some how
+the log shows that they work.
 
 - Kernel: the modules are built from Sony's 73.1.A.2.74 sources, while the
   device trees and blobs are from 73.1.A.2.100. The display, touch, cameras,
@@ -95,13 +114,12 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - StrongBox: as on stock, the SPU KeyMint 4 blob serves `IKeyMintDevice/strongbox`.
   Its init script starts it when `ro.vendor.board.family` is `f-canoe` and
   `ro.vendor.qti.soc_name` is `canoe`. The eSE StrongBox in the stock vendor
-  image only runs on other SoCs, and stock declares no Weaver HAL. Check that
-  `vendor.keymint-spu-qti`, `vendor.spdaemon` and `vendor.qti.hardware.spu.service`
-  are running.
+  image only runs on other SoCs, and stock declares no Weaver HAL. At boot,
+  `keystore2` logs KeyMint version 400 for `STRONGBOX`.
 - Codec2: the video service is relinked from `media.c2` V1 to V2, as on
   OnePlus SM8850. The Dolby and MPEG-H stores stay on V1, the version
   LineageOS' `libcodec2_aidl` implements.
-- Audio: the vendor audio stack now comes from stock (see
+- Audio: the vendor audio stack comes from stock (see
   [Extracting proprietary files](#extracting-proprietary-files)). With the
   source-built AGM, PAL plugins and HAL service, nothing played, although the
   stream reached the DSP, and the source effect HAL's classes clashed with
@@ -138,9 +156,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   report, so `extract-files.py` gives all three blobs that type. DSEE uses one
   ID as both its type and its UUID, so the effects config, DseeService and
   Sony's sound library get the new ID too. Sony's 360 library opened Upmix by
-  its type and now uses its UUID. Check that the Dolby Sound switch, modes and
-  equalizer, DSEE Ultimate and 360 Upmix (on headphones) change the sound
-  during playback.
+  its type and now uses its UUID. All three now start and stop with their
+  settings during playback.
 - 5G: the modem reports NR, but telephony left it out. Without
   `ro.telephony.default_network`, Android's default network mode is
   WCDMA-preferred, and telephony also derives the carrier's allowed network
@@ -169,8 +186,7 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   its key service as not ready, Sony's OpenCL kernels (`libsomc_chokoball*`)
   cannot be prepared and the open never returns. Photos are processed on the
   DSP through QNN: without the HTP V81 libraries (`libQnnHtpV81*`) the
-  snapshot fails and the provider aborts to restart the camera. Check the
-  modes that use SNPE (bokeh and scene detection).
+  snapshot fails and the provider aborts to restart the camera.
 - Video playback: the QTI hardware decoders run Sony's VPP filter, which asks
   `vppservice` for Sony's video effect HAL (`IAidlSwiqi`). `vppservice`
   registers that HAL itself, which needs its VINTF fragment
@@ -181,16 +197,14 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   SurfaceFlinger on stock (RGB order, no EOTF), which AOSP's reads with red and
   blue swapped. `vendor.display.disable_query_luts=1` keeps the composer from
   handing them over; the display hardware still tone maps the video. The
-  colors are right now; check whether frames still drop.
+  colors are right now.
 - Battery health: Sony's battery driver reports only the cycle count, learned
   capacity and battery dates that `charge_service` stores in it (from MiscTA
   and `battchg_ext`), so the stock daemon runs here as well. The first use
   date is recorded in MiscTA once by Sony's `BatteryFirstUsageChecker`, when
   network time is known and no valid date is stored. There is no source for a
-  battery serial number or part status, on stock either. Check the cycle count,
-  capacity and first use date in Settings, and denials in the log. The first
-  use date shows, and the cycle count increased after a full discharge and
-  charge.
+  battery serial number or part status, on stock either. The first use date
+  shows, and the cycle count increased after a full discharge and charge.
 - Thermal: `thermal-engine` waits 1 s for its QMI servers and adds no modem
   cooling devices whose server comes up after that. Started with class main as
   on stock, it missed the modem's by 20 to 110 ms on three of four logged
@@ -216,17 +230,21 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   SurfaceFlinger has no hook for the extension itself. Gestures now start
   smoothly, and the always-on display, which the panel enters from its 60 Hz
   mode, works.
+- LiveDisplay: its service connects to the display composer
+  (`display.qservice`) when it starts and aborts if the composer has not
+  registered it yet. Started with class late_start, it came too early on two
+  logged boots and only worked once init restarted it 5 s later.
+  `init.sony.rc` now starts it when LineageOS first asks for it, which it does
+  when the boot completes.
 - XperiaDisplay (see [below](#xperiadisplay)): its settings page, the minimum
-  refresh rate and the sunlight boost work. Check auto creator mode in the
-  camera app and HDR video. `logcat -s XperiaDisplay` shows the HAL
-  connection.
+  refresh rate, the sunlight boost and auto creator mode work.
+  `logcat -s XperiaDisplay` shows the HAL connection and when a camera app
+  switches Creator mode on and off.
 - Firmware (see [below](#firmware)): OTAs carry stock's 38 firmware images.
   In a built OTA, all of them have the sizes and SHA-256 hashes of the stock
   OTA's payload manifest. Before the first OTA, they also matched the slot the
   test phone ran, while 37 differed in the other slot, which that OTA then
-  wrote and the phone booted from. Still to check: dumping that slot after
-  the install and comparing it with the OTA, and an OTA with newer firmware,
-  which first needs the boot control change described below.
+  wrote and the phone booted from.
 
 ## Kernel
 
