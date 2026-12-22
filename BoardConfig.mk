@@ -229,11 +229,17 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 # Include the proprietary files BoardConfig.
 include vendor/sony/pdx267/BoardConfigVendor.mk
 
-# Security patch level
-# extract-files.py writes that of the stock firmware to BoardConfigVendor.mk. The
-# TEE ties the keys of the encrypted data to it: with an older one, or none,
-# /data can't be decrypted anymore.
+# Security patch levels
+# Each image has its own. extract-files.py writes those of stock's boot and
+# vendor images to BoardConfigVendor.mk. The TEE ties the keys of the encrypted
+# data to both: with an older one, or none, /data can't be decrypted anymore.
+ifeq ($(BOOT_SECURITY_PATCH),)
+$(error BOOT_SECURITY_PATCH is not set. Run extract-files.py again)
+endif
 ifeq ($(VENDOR_SECURITY_PATCH),)
 $(error VENDOR_SECURITY_PATCH is not set. Run extract-files.py again)
 endif
-BOOT_SECURITY_PATCH := $(VENDOR_SECURITY_PATCH)
+
+# init_boot belongs to the system, as on stock. Without this it would get the
+# level of boot.
+INIT_BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)

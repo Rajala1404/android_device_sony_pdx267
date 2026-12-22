@@ -2885,7 +2885,9 @@ vendor/lib64/libsubsystem_control.so
 
 # Stock properties
 # Not installed: extract-files.py reads the values from them that depend on the
-# firmware, such as the security patch level.
+# firmware, such as the security patch levels. It writes boot/avb.prop itself,
+# from the AVB properties of the boot image.
+boot/avb.prop;EXTRACT_ONLY
 product/etc/build.prop;EXTRACT_ONLY
 vendor/build.prop;EXTRACT_ONLY
 

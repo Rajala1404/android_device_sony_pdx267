@@ -4,9 +4,12 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+import os
 import re
 from os import path
+from typing import Any
 
+from extract_utils.extract import ExtractCtx
 from extract_utils.fixups_blob import (
     blob_fixup,
     blob_fixups_user_type,
@@ -23,6 +26,8 @@ from extract_utils.makefiles import (
     MakefilesCtx,
     ProductPackagesCtx,
 )
+from extract_utils.tools import android_root
+from extract_utils.utils import run_cmd
 
 namespace_imports = [
     'device/sony/pdx267',
@@ -217,6 +222,18 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('android.hardware.radio-V1-ndk.so', 'android.hardware.radio-V4-ndk.so'),
 }  # fmt: skip
 
+# Each image has a patch level of its own, so take each from its own source
+stock_patch_levels = {
+    'BOOT_SECURITY_PATCH': (
+        'boot/avb.prop',
+        'com.android.build.boot.security_patch',
+    ),
+    'VENDOR_SECURITY_PATCH': (
+        'vendor/build.prop',
+        'ro.vendor.build.security_patch',
+    ),
+}
+
 # Stock properties with the version of a blob, by the file that sets them
 stock_version_props = {
     'product/etc/build.prop': [
@@ -228,6 +245,25 @@ stock_version_props = {
     ],
 }
 
+avbtool_path = path.join(android_root, 'external/avb/avbtool.py')
+
+
+def write_boot_avb_props(
+    ctx: ExtractCtx,
+    file_path: str,
+    work_dir: str,
+    *args: Any,
+    **kwargs: Any,
+) -> None:
+    """Write the AVB properties of the stock boot image to boot/avb.prop."""
+    info = run_cmd([avbtool_path, 'info_image', '--image', file_path])
+    props = re.findall(r"Prop: (\S+) -> '(.*)'", info)
+
+    boot_dir = path.join(work_dir, 'boot')
+    os.makedirs(boot_dir, exist_ok=True)
+    with open(path.join(boot_dir, 'avb.prop'), 'w', encoding='utf-8') as f:
+        f.writelines(f'{name}={value}\n' for name, value in props)
+
 
 def read_stock_prop(ctx: ProductPackagesCtx, file: str, name: str) -> str:
     file_path = path.join(ctx.vendor_prop_path, file)
@@ -236,28 +272,28 @@ def read_stock_prop(ctx: ProductPackagesCtx, file: str, name: str) -> str:
             f'{file_path} is missing: extract from the stock OTA first'
         )
 
+    props = {}
     with open(file_path, encoding='utf-8') as f:
         for line in f:
             key, _, value = line.strip().partition('=')
-            if key == name and value:
-                return value
+            # Stock sets some properties twice. Like in init, the last one wins.
+            props[key] = value
 
-    raise ValueError(f'{name} is not set in the stock {file}')
+    if not props.get(name):
+        raise ValueError(f'{name} is not set in the stock {file}')
+
+    return props[name]
 
 
 def write_firmware_values(ctx: MakefilesCtx, packages_ctx: ProductPackagesCtx):
     """Let the build use the values of the extracted firmware."""
-    patch_level = read_stock_prop(
-        packages_ctx,
-        'vendor/build.prop',
-        'ro.vendor.build.security_patch',
-    )
-    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', patch_level):
-        raise ValueError(
-            f'Unexpected stock security patch level: {patch_level}'
-        )
+    ctx.board_config_mk_out.write('\n')
+    for variable, (file, name) in stock_patch_levels.items():
+        value = read_stock_prop(packages_ctx, file, name)
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', value):
+            raise ValueError(f'Unexpected {name} in the stock {file}: {value}')
 
-    ctx.board_config_mk_out.write(f'\nVENDOR_SECURITY_PATCH := {patch_level}\n')
+        ctx.board_config_mk_out.write(f'{variable} := {value}\n')
 
     ctx.product_mk_out.write('\nPRODUCT_VENDOR_PROPERTIES +=')
     for file, names in stock_version_props.items():
@@ -273,6 +309,7 @@ module = ExtractUtilsModule(
     blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
+    extract_fns={r'boot\.img$': write_boot_avb_props},
     add_firmware_proprietary_file=True,
     skip_main_proprietary_file=True,
 )
