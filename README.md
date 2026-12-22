@@ -694,17 +694,14 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
   public test key if it is not set. Unless `WITH_AVB` is `true`, `vbmeta`
   has the flags set that turn verification off; a locked bootloader needs
   both a custom key and `WITH_AVB`.
-- Hardware key attestation through the TEE, and Widevine L1, do not work, on
-  stock or LineageOS, once the bootloader has been unlocked, which is required
-  to flash a custom AVB key. Unlocking deletes the device key (the bootloader's
-  unlock path removes the `DK` Trim Area unit). Sony's `keyprovd` then cannot
-  verify its key blob (`secd` logs `blob with index 0 has failed verification`
-  and `ANDROID_ATTEST status NOT_PROVISIONED`), so the TEE's attestation keys
-  and Widevine L1 keys are never reprovisioned, and Sony does not restore them.
-  StrongBox keys and attestation are unaffected and work. Apps that require
-  TEE key attestation (some banking or ID apps) or Widevine L1 (HD in some
-  streaming apps) may refuse to run or drop to SD; Widevine L3 works.
-  `logcat -s RkpdWidevine` shows the repeated `ERROR_DRM_GENERIC_OEM`.
+- On the test phone, the TEE gets no attestation keys and Widevine L1 cannot be
+  provisioned, with the bootloader unlocked or locked with a custom key.
+  KeyMint fails to create the request for the keys, which come from Google's
+  server (`RpcGenerateCertificateV2Request failed`), and Widevine reports
+  `ERROR_DRM_GENERIC_OEM`. The cause is not known, nor whether stock has the
+  same problem once the bootloader has been unlocked. StrongBox does get its
+  keys, and its attestation works. Apps that need TEE attestation or Widevine
+  L1 may refuse to run, or play videos in SD only.
 - Super is 24696061952 bytes, group `somc_dynamic_partitions`. Virtual A/B
   uses lz4 compression and COW version 3, as stock does.
 - WLAN: `init.qcom.early_boot.sh` writes
