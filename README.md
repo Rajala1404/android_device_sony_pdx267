@@ -149,9 +149,9 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   properties, and wakeup and flash LED sysfs nodes. The denials left in the
   first boot log are not allowed by the stock policy either. From the stock
   vendor and ODM policy: the audio HAL's MiscTA, secd, GPU, 360 Reality Audio
-  and settings UI version rules, Dolby DMS, and MiscTA for the vibrator.
-  ThreeSixtyRASystem
-  runs in its own domain, `threesixtyra_app`, as on stock. SoundEnhancement
+  and settings UI version rules, Dolby DMS, and MiscTA for the vibrator and
+  the SPC service. ThreeSixtyRASystem runs in its own domain,
+  `threesixtyra_app`, as on stock. SoundEnhancement
   targets SDK 35, so LineageOS runs it as `platform_app_36`, which gets the
   audio property and Dolby DMS rules of `platform_app`, as on stock.
 - Camera: the Sony camera stack runs as stock blobs on top of CamX. Opening a
@@ -679,15 +679,6 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
   (`XQ-GE`, `XQ-GE54`, `XQ-GE54_EEA`) for all of them but `vendor_dlkm`, whose
   names Dolby's effects check. `ro.product.product.*` keeps the platform
   names, because the build does not let a partition set its own names twice.
-- Build description and fingerprint: these are LineageOS' own, not stock's.
-  Do not set `BuildDesc` or `BuildFingerprint` in
-  `PRODUCT_BUILD_PROP_OVERRIDES`. LineageOS writes such a fingerprint to the
-  partitions' `build.prop` files, and so to the OTA's care map, while the AVB
-  descriptors keep the real one. The tree used to set stock's values: an OTA
-  built with them failed `avbroot ota verify` on its care map, and the phone
-  reported the system as corrupt once its bootloader was locked. After
-  `avbroot ota patch`, which also writes a new care map, the same OTA booted
-  with a locked bootloader. Removing the two values from the tree fixed it.
 - Sample rates: as on stock, `ro.mediacodec.max_sample_rate` lets audio
   decoders report sample rates up to 2.8224 MHz (DSD64) instead of Android's
   192 kHz. The QTI DSD decoder's codec config allows up to 22.5792 MHz.
