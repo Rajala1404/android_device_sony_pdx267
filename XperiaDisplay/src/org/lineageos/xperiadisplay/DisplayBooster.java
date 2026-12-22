@@ -163,6 +163,19 @@ final class DisplayBooster {
         public void onTaskStackChanged() {
             mHandler.post(DisplayBooster.this::updateForegroundApp);
         }
+
+        // onTaskStackChanged() is not sent when an app closes while the screen is off, as the
+        // camera app does if the camera key opened it. These two are, when its task goes and when
+        // the next app gets the focus.
+        @Override
+        public void onTaskRemoved(int taskId) {
+            mHandler.post(DisplayBooster.this::updateForegroundApp);
+        }
+
+        @Override
+        public void onTaskFocusChanged(int taskId, boolean focused) {
+            mHandler.post(DisplayBooster.this::updateForegroundApp);
+        }
     };
 
     static synchronized DisplayBooster getInstance(Context context) {
