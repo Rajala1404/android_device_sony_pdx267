@@ -42,9 +42,10 @@ Sound. The Dolby Sound switch, modes and equalizer change the sound during
 playback, and DSEE Ultimate starts and stops with its setting. The vibrator
 works too.
 
-OTAs carry stock's firmware (see [Firmware](#firmware)). One installed from
-recovery, and the phone booted from the slot it was installed to. Signed with
-a custom AVB key, LineageOS also boots with a locked bootloader (see
+OTAs carry stock's firmware (see [Firmware](#firmware)). They install from
+recovery, and the phone boots from the slot they were installed to. The tree's
+own boot control HAL switches the slots, `tzxflattest` included. Signed with a
+custom AVB key, LineageOS also boots with a locked bootloader (see
 [Notes](#notes)).
 
 The kernel was built in a LineageOS `kernel-6.12` workspace with the targets
@@ -61,9 +62,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - HDR video with Real-time HDR drive (see [XperiaDisplay](#xperiadisplay)).
 - Whether videos still drop frames now and then, as an early build did.
 - Satellite messaging.
-- Firmware: comparing the slot an OTA wrote with the OTA, the tree's own boot
-  control HAL, and an OTA with newer firmware, which only a build that already
-  has that HAL may install (see [below](#firmware)).
+- An OTA with newer firmware. Only a build that already has the tree's own boot
+  control HAL may install one (see [below](#firmware)).
 - The other variants, XQ-GE44 and XQ-GE74.
 
 ### What has been checked
@@ -627,6 +627,13 @@ image on stock. `init_boot` gets LineageOS' own level, because it belongs to
 the system. The build stops if the level of `boot` or `vendor` is missing: the
 TEE ties the keys of the encrypted data to them.
 
+The extraction stops if the stock OTA writes a partition that is neither in
+`AB_OTA_PARTITIONS` in `BoardConfig.mk` nor in `proprietary-firmware.txt`.
+LineageOS' OTAs would leave it out, and the new slot would boot with a mix of
+old and new firmware. Before adding such a partition to the list, make sure
+that the boot control HAL switches it and that `update_engine` may write it
+(both described below).
+
 These parts were made for 73.1.A.2.100 by hand and need a look for a newer
 version: the module lists, which have to match the kernel, the device trees
 (see [Device trees](#device-trees)), `vintf/manifest_canoe.xml`, the init
@@ -688,10 +695,11 @@ recovery for a sideload. The OTA that brings this HAL is therefore still
 switched by LineageOS' own, and `tzxflattest` follows from the next OTA on.
 That does no harm while the OTAs carry the firmware the phone runs, because
 both slots then hold the same images. Before installing an OTA with newer
-firmware, check that it works. The command only reads the partition table.
-After that next OTA, `tzxflattest` and `vbmeta_system` must both be active in
-the slot the phone runs. Before it, the check proves nothing: a mark that
-stayed behind is on the right slot every other time:
+firmware, check that it works, as it did on the test phone. The command only
+reads the partition table. After that next OTA, `tzxflattest` and
+`vbmeta_system` must both be active in the slot the phone runs. Before it, the
+check proves nothing: a mark that stayed behind is on the right slot every
+other time:
 
 ```sh
 adb root && adb wait-for-device
