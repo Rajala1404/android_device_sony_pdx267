@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+import re
+from os import path
+
 from extract_utils.fixups_blob import (
     blob_fixup,
     blob_fixups_user_type,
@@ -15,6 +18,10 @@ from extract_utils.fixups_lib import (
 from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
+)
+from extract_utils.makefiles import (
+    MakefilesCtx,
+    ProductPackagesCtx,
 )
 
 namespace_imports = [
@@ -210,6 +217,56 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('android.hardware.radio-V1-ndk.so', 'android.hardware.radio-V4-ndk.so'),
 }  # fmt: skip
 
+# Stock properties with the version of a blob, by the file that sets them
+stock_version_props = {
+    'product/etc/build.prop': [
+        'ro.vendor.audio.setting_ui_version',
+    ],
+    'vendor/build.prop': [
+        'ro.vendor.dolby.dax.version',
+        'ro.vendor.perf-hal.ver',
+    ],
+}
+
+
+def read_stock_prop(ctx: ProductPackagesCtx, file: str, name: str) -> str:
+    file_path = path.join(ctx.vendor_prop_path, file)
+    if not path.isfile(file_path):
+        raise ValueError(
+            f'{file_path} is missing: extract from the stock OTA first'
+        )
+
+    with open(file_path, encoding='utf-8') as f:
+        for line in f:
+            key, _, value = line.strip().partition('=')
+            if key == name and value:
+                return value
+
+    raise ValueError(f'{name} is not set in the stock {file}')
+
+
+def write_firmware_values(ctx: MakefilesCtx, packages_ctx: ProductPackagesCtx):
+    """Let the build use the values of the extracted firmware."""
+    patch_level = read_stock_prop(
+        packages_ctx,
+        'vendor/build.prop',
+        'ro.vendor.build.security_patch',
+    )
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', patch_level):
+        raise ValueError(
+            f'Unexpected stock security patch level: {patch_level}'
+        )
+
+    ctx.board_config_mk_out.write(f'\nVENDOR_SECURITY_PATCH := {patch_level}\n')
+
+    ctx.product_mk_out.write('\nPRODUCT_VENDOR_PROPERTIES +=')
+    for file, names in stock_version_props.items():
+        for name in names:
+            value = read_stock_prop(packages_ctx, file, name)
+            ctx.product_mk_out.write(f' \\\n    {name}={value}')
+    ctx.product_mk_out.write('\n')
+
+
 module = ExtractUtilsModule(
     'pdx267',
     'sony',
@@ -217,6 +274,11 @@ module = ExtractUtilsModule(
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
     add_firmware_proprietary_file=True,
+    skip_main_proprietary_file=True,
+)
+module.add_proprietary_file(
+    'proprietary-files.txt',
+    post_makefile_generation_fn=write_firmware_values,
 )
 
 if __name__ == '__main__':

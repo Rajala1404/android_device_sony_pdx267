@@ -165,10 +165,6 @@ TARGET_USERIMAGES_USE_F2FS := true
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true
 
-# Security patch level (stock 73.1.A.2.100)
-BOOT_SECURITY_PATCH := 2026-11-01
-VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
-
 # SEPolicy
 include device/qcom/sepolicy_vndr/SEPolicy.mk
 # hardware/sony comes from lineage.dependencies. breakfast syncs those only
@@ -232,3 +228,12 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 
 # Include the proprietary files BoardConfig.
 include vendor/sony/pdx267/BoardConfigVendor.mk
+
+# Security patch level
+# extract-files.py writes that of the stock firmware to BoardConfigVendor.mk. The
+# TEE ties the keys of the encrypted data to it: with an older one, or none,
+# /data can't be decrypted anymore.
+ifeq ($(VENDOR_SECURITY_PATCH),)
+$(error VENDOR_SECURITY_PATCH is not set. Run extract-files.py again)
+endif
+BOOT_SECURITY_PATCH := $(VENDOR_SECURITY_PATCH)
