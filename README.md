@@ -27,20 +27,21 @@ NFC, the modem (the radio turns on), the five cameras, the sensors, GNSS, and
 the vibrator, thermal and audio HALs.
 
 The stock camera app takes photos and records videos with every camera, and
-the videos play with the right colors. Photos also work with a locked
-bootloader. Battery cycle count, capacity and first use date are reported, and
-the cycle count increases.
+the videos play with the right colors. AI camera, object tracking, automatic
+framing, 48 MP photos, bokeh video, slow motion and 4K video at 120 fps work.
+Photos also work with a locked bootloader. Battery cycle count, capacity and
+first use date are reported, and the cycle count increases. The phone charges
+wirelessly, and charges other phones with Battery Share.
 
 With a SIM, LTE data and 5G work, and VoLTE calls connect, with the voice on
 the earpiece or, when switched, the speaker. The call volume has stock's 8
-steps. A microSD card mounts.
+steps. A microSD card mounts, and NFC reads tags.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
 (with LDAC) and the microphone work. Sony's Quality settings are in Settings >
-Sound. The Dolby Sound switch, modes and equalizer change the sound during
-playback, and DSEE Ultimate starts and stops with its setting. The vibrator
-works too.
+Sound. The Dolby Sound switch, modes and equalizer, DSEE Ultimate and 360 Upmix
+change the sound during playback. The vibrator works too.
 
 OTAs carry stock's firmware (see [Firmware](#firmware)). They install from
 recovery, and the phone boots from the slot they were installed to. The tree's
@@ -53,12 +54,13 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 ### Not tested yet
 
-- 360 Upmix by ear, which needs headphones. The log shows that it starts and
-  stops with its setting.
-- The camera modes that use SNPE (bokeh and scene detection).
+- Bokeh photos at the right distance. In the test the camera reported that the
+  subject was too close.
 - Night mode in other camera apps, through Sony's camera extension library.
-- Battery Share, and charging the phone wirelessly.
-- A GPS fix, NFC with a tag or a payment terminal, Wi-Fi calling and eSIM.
+- The tree's own PowerShare HAL, which switches Battery Share and ends it (see
+  [below](#what-works-and-what-it-needed)). The test above still used
+  LineageOS' default HAL.
+- A GPS fix, NFC with a payment terminal, Wi-Fi calling and eSIM.
 - HDR video with Real-time HDR drive (see [XperiaDisplay](#xperiadisplay)).
 - Whether videos still drop frames now and then, as an early build did.
 - Satellite messaging.
@@ -216,6 +218,17 @@ the log shows that they work.
   network time is known and no valid date is stored. There is no source for a
   battery serial number or part status, on stock either. The first use date
   shows, and the cycle count increased after a full discharge and charge.
+- Battery Share: the charger's `wireless_boost_en` switch turns it on, and
+  another phone then charged with 2.5 to 3 W. The charger firmware confirms a
+  change at once but makes it about 0.1 s later. LineageOS' default PowerShare
+  HAL returns before that, so its tile showed the state from before the tap.
+  The HAL in `powershare` waits for the change, as Sony's tile does. It also
+  ends sharing when Sony's app would: at 30% battery, after 5 minutes without a
+  device, 1 minute after the device is gone, after 3 hours (the app's default
+  limits), when a USB charger is connected, and when the charger reports a
+  reason to stop, such as a full battery or too much heat. Unlike Sony's app,
+  it does not end sharing when the camera opens. The tile's notification only
+  goes away when the quick settings are opened the next time.
 - Thermal: `thermal-engine` waits 1 s for its QMI servers and adds no modem
   cooling devices whose server comes up after that. Started with class main as
   on stock, it missed the modem's by 20 to 110 ms on three of four logged
@@ -586,9 +599,8 @@ These parts are built from source:
 - health, power, thermal, USB, boot control and memtrack;
 - NFC (`android.hardware.nfc2-service.nxp`);
 - Lineage health (charging control through `battchg_ext`);
-- Battery Share, as LineageOS' PowerShare HAL, through
-  `qcom-battery/wireless_boost_en`. Its Quick Settings tile, Wireless
-  PowerShare, has to be added to the panel first;
+- Battery Share: a PowerShare HAL in this tree (`powershare`). LineageOS' Quick
+  Settings tile for it, Wireless PowerShare, has to be added to the panel first;
 - touch: high polling rate through `lxs_ts_input/frame_rate_np`;
 - LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`;
 - XperiaDisplay, in this tree (see [XperiaDisplay](#xperiadisplay));
