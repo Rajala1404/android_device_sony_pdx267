@@ -88,6 +88,10 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/soundfx/libtsrmspataidl.so',
     ): blob_fixup()
         .replace_needed('libtinyxml2.so', 'libtinyxml2-v36.so'),
+    # The color tables for videos that the GPU composes are made for Qualcomm's
+    # changes to stock's SurfaceFlinger. composer-shim translates them.
+    'vendor/bin/hw/vendor.qti.hardware.display.composer-service': blob_fixup()
+        .add_needed('libcomposer_luts_shim.so'),
     # The stock effects and HAL keep stock's builds of these AOSP libraries,
     # which follow the Android 16 audio AIDL types and classes.
     (

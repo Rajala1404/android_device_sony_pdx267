@@ -1,0 +1,17 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libcomposer_luts_shim",
+    srcs: ["composer_luts_shim.cpp"],
+    cflags: ["-fvisibility=hidden"],
+    shared_libs: [
+        "android.hardware.graphics.composer3-V4-ndk",
+        "libbinder_ndk",
+        "libcutils",
+        "liblog",
+    ],
+    vendor: true,
+}
