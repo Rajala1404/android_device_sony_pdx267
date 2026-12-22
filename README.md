@@ -57,6 +57,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - Bokeh photos at the right distance. In the test the camera reported that the
   subject was too close.
 - Night mode in other camera apps, through Sony's camera extension library.
+- Sony's video colors while a video opens or closes (see
+  [below](#what-works-and-what-it-needed)).
 - The tree's own PowerShare HAL, which switches Battery Share and ends it (see
   [below](#what-works-and-what-it-needed)). The test above still used
   LineageOS' default HAL.
@@ -204,13 +206,21 @@ the log shows that they work.
   `vppservice` for Sony's video effect HAL (`IAidlSwiqi`). `vppservice`
   registers that HAL itself, which needs its VINTF fragment
   (`vendor.somc.hardware.videoeffect.xml`); without it every decoder start
-  waits 5 s and MediaCodec gives up first. Videos play now. They also showed
-  wrong colors while they animated in or out: the GPU then composes the video
-  layer with 3D LUTs from the composer, laid out for the QTI-patched
-  SurfaceFlinger on stock (RGB order, no EOTF), which AOSP's reads with red and
-  blue swapped. `vendor.display.disable_query_luts=1` keeps the composer from
-  handing them over; the display hardware still tone maps the video. The
-  colors are right now.
+  waits 5 s and MediaCodec gives up first. Videos play now.
+- Video colors: while a video opens or closes, the GPU composes it instead of
+  the display hardware. For that, the display HAL gives SurfaceFlinger Sony's
+  color table for the video, which is more vivid than the plain conversion in
+  the Standard color mode. The table is made for Qualcomm's changes to stock's
+  SurfaceFlinger: red changes fastest, and it takes and returns gamma-encoded
+  values. AOSP's follows the composer3 interface, where blue changes fastest and
+  values are linear, so the videos showed red and blue swapped. With the tables
+  switched off (`vendor.display.disable_query_luts=1`), the colors were right,
+  but changed once the animation was over. `libcomposer_luts_shim`, in
+  `composer-shim`, now translates each table into a chain that SurfaceFlinger
+  applies step by step: a curve, the table in the right order, the reverse curve
+  and a matrix. With Sony's tables and the formulas of both shaders, the result
+  for SDR video differs from stock's by less than 1 of 255. The library itself
+  was only tested in an emulator so far.
 - Battery health: Sony's battery driver reports only the cycle count, learned
   capacity and battery dates that `charge_service` stores in it (from MiscTA
   and `battchg_ext`), so the stock daemon runs here as well. The first use
@@ -602,6 +612,8 @@ These parts are built from source:
 - Battery Share: a PowerShare HAL in this tree (`powershare`). LineageOS' Quick
   Settings tile for it, Wireless PowerShare, has to be added to the panel first;
 - touch: high polling rate through `lxs_ts_input/frame_rate_np`;
+- a shim for stock's display HAL, in this tree (`composer-shim`), for the video
+  colors;
 - LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`;
 - XperiaDisplay, in this tree (see [XperiaDisplay](#xperiadisplay));
 - XperiaAudio, in this tree (see [Sound settings](#sound-settings)).
