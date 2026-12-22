@@ -73,7 +73,7 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   [What the kernel build was checked for](#what-the-kernel-build-was-checked-for).
 - `extract-files.py` was run against the extracted 73.1.A.2.100 OTA with
   LineageOS `extract-utils`:
-  - all 2821 entries were found;
+  - all 2822 entries were found;
   - the fixups of all 74 fixed-up blobs applied, and the NEEDED entries and
     config edits they produce were checked.
 - The generated vendor makefiles have:
@@ -413,7 +413,7 @@ would fail without the entry.
 | `modules.load` | `vendor_dlkm` | 302 |
 | `modules.load.vendor_boot` | `vendor_boot` first stage | 117 |
 | `modules.load.recovery` | recovery | 319 |
-| `modules.blocklist` | | 59 |
+| `modules.blocklist` | `vendor_dlkm` and `vendor_boot`, where it is the same | 59 |
 | `system_dlkm.modules.blocklist` | `vendor_dlkm` | 7 |
 
 Stock `system_dlkm` ships 103 GKI modules and an empty `modules.load`. Those
@@ -522,7 +522,7 @@ cd device/sony/pdx267
 ./extract-files.py /path/to/ota.full-73.1.A.2.100.zip
 ```
 
-The list was generated against 73.1.A.2.100 and pins nothing. It holds 2821
+The list was generated against 73.1.A.2.100 and pins nothing. It holds 2822
 entries. `extract-files.py` also copies the firmware images that
 `proprietary-firmware.txt` lists (see [Firmware](#firmware)). It patches three
 of Sony's Java files (`blob-patches/`) with apktool and temporary git commits,
@@ -615,12 +615,17 @@ OTA names its `ro.product.device`, `XQ-GE` (`TARGET_OTA_ASSERT_DEVICE`), which
 every XQ-GE variant reports, so extract from your own variant's OTA.
 
 These parts follow the extracted version by themselves: the security patch
-level of the vendor and boot images, the versions of Dolby, the perf HAL and
+levels of the boot and vendor images, the versions of Dolby, the perf HAL and
 Sony's sound settings, the dEQP levels of the GPU driver, and the configs that
-stock's audio libraries read. `extract-files.py` takes the values from stock's
-`build.prop` files and writes them to the generated makefiles. The build stops
-if the patch level is missing, because the TEE ties the keys of the encrypted
-data to it.
+stock's audio libraries read. `extract-files.py` writes the values to the
+generated makefiles. It takes them from stock's `build.prop` files and, for
+`boot`, from the AVB properties of stock's boot image.
+
+The patch levels of the images are independent of each other, even while stock
+has the same date in all of them. `boot` and `vendor` get the level of the same
+image on stock. `init_boot` gets LineageOS' own level, because it belongs to
+the system. The build stops if the level of `boot` or `vendor` is missing: the
+TEE ties the keys of the encrypted data to them.
 
 These parts were made for 73.1.A.2.100 by hand and need a look for a newer
 version: the module lists, which have to match the kernel, the device trees
@@ -767,9 +772,10 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
 - Product names: as on stock, the partitions other than system carry Sony's
   platform names (device `pdx267`, model `Pdx267`, name `pdx267`). The product
   partition, which init loads last, sets the names users and apps see
-  (`XQ-GE`, `XQ-GE54`, `XQ-GE54_EEA`) for all of them but `vendor_dlkm`, whose
-  names Dolby's effects check. `ro.product.product.*` keeps the platform
-  names, because the build does not let a partition set its own names twice.
+  (`XQ-GE`, `XQ-GE54`, `XQ-GE54_EEA`). As on stock, it leaves out the name of
+  `system_ext` and all names of `vendor_dlkm`, which Dolby's effects check.
+  `ro.product.product.*` keeps the platform names, because the build does not
+  let a partition set its own names twice.
 - Sample rates: as on stock, `ro.mediacodec.max_sample_rate` lets audio
   decoders report sample rates up to 2.8224 MHz (DSD64) instead of Android's
   192 kHz. The QTI DSD decoder's codec config allows up to 22.5792 MHz.
