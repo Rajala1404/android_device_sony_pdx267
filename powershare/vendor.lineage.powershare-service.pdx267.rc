@@ -1,0 +1,5 @@
+service vendor.powershare-pdx267 /vendor/bin/hw/vendor.lineage.powershare-service.pdx267
+    class hal
+    user system
+    group system
+    capabilities BLOCK_SUSPEND WAKE_ALARM

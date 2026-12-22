@@ -1,0 +1,5 @@
+# The PowerShare HAL in powershare/ also ends PowerShare by itself: it watches
+# the charger's events and the USB charger, and its timer wakes the phone
+allow hal_lineage_powershare_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+r_dir_file(hal_lineage_powershare_default, vendor_sysfs_usb_supply)
+allow hal_lineage_powershare_default self:capability2 { block_suspend wake_alarm };

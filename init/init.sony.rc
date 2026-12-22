@@ -63,7 +63,7 @@ on boot
     write /sys/class/battchg_ext/smart_charging_activation 1
     chown system system /sys/class/battchg_ext/smart_charging_interruption
 
-    # Battery Share, switched by vendor.lineage.powershare-service.default.
+    # Battery Share, switched by vendor.lineage.powershare-service.pdx267.
     # ueventd sets the owner too, but its event comes before the driver has
     # created the file.
     chown system system /sys/class/qcom-battery/wireless_boost_en

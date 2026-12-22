@@ -18,6 +18,9 @@
 # Key provisioning
 /vendor/bin/spu_install_keybox                                  u:object_r:spu_install_keybox_exec:s0
 
+# PowerShare
+/vendor/bin/hw/vendor\.lineage\.powershare-service\.pdx267      u:object_r:hal_lineage_powershare_default_exec:s0
+
 # UFS
 /dev/0:0:0:0                                                    u:object_r:vendor_bsg_device:s0
 

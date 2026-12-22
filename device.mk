@@ -280,10 +280,8 @@ PRODUCT_COPY_FILES += \
     vendor/qcom/opensource/power/config/canoe/powerhint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.xml
 
 # PowerShare
-$(call soong_config_set,lineage_powershare,powershare_path,/sys/class/qcom-battery/wireless_boost_en)
-
 PRODUCT_PACKAGES += \
-    vendor.lineage.powershare-service.default
+    vendor.lineage.powershare-service.pdx267
 
 # QSPA
 PRODUCT_PACKAGES += \
