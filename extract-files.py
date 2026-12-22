@@ -116,10 +116,30 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('libaudioaidlcommon.so', 'libaudioaidlcommon-v36.so'),
     # While a stream has an effect of its own, AudioFlinger pauses the effects
     # on the output mix. Here every media stream has one, Dolby's volume
-    # listener. LineageOS exempts the Dolby effect by this type, stock by its
-    # UUID; the blob reports AOSP's example type for vendor effects.
+    # listener. Stock's AudioFlinger exempts Dolby, DSEE and 360 Upmix by their
+    # IDs. LineageOS' exempts the Dolby effect type 46d279d9, which the blob
+    # does not report (it has AOSP's example type), so all three get that type.
     'vendor/lib64/soundfx/libswdapaidl.so': blob_fixup()
         .binary_regex_replace(b'fa81dbde-588b-11ed-9b6a-0242ac120002', b'46d279d9-9be7-453d-9d7c-ef937f675587'),
+    # The type is the second of the two IDs. UpmixAudioEffect opened the effect
+    # by it, and now uses the UUID.
+    'vendor/lib64/soundfx/libtsrupmixaidl.so': blob_fixup()
+        .binary_regex_replace(
+            b'(eced456e-a166-fcf1-5c7b-44a2701daa1c\x00)eced456e-a166-fcf1-5c7b-44a2701daa1c',
+            b'\\g<1>46d279d9-9be7-453d-9d7c-ef937f675587',
+        ),
+    'system_ext/framework/com.sony.threesixtyra.audiofx.jar': blob_fixup()
+        .apktool_patch('blob-patches/com.sony.threesixtyra.audiofx.patch'),
+    # DSEE has one ID for both its type and its UUID, so its users need the new
+    # one too. SoundEnhancement takes it from the library, not from its own copy.
+    'vendor/lib64/soundfx/libdseeaidl.so': blob_fixup()
+        .binary_regex_replace(b'0ca9dd34-7a41-11ee-b962-0242ac120002', b'46d279d9-9be7-453d-9d7c-ef937f675587'),
+    'vendor/etc/audio/sku_canoe/audio_effects_config.xml': blob_fixup()
+        .regex_replace('0ca9dd34-7a41-11ee-b962-0242ac120002', '46d279d9-9be7-453d-9d7c-ef937f675587'),
+    'system_ext/framework/com.sony.soundenhancement.libs.jar': blob_fixup()
+        .apktool_patch('blob-patches/com.sony.soundenhancement.libs.patch'),
+    'system_ext/priv-app/DseeService/DseeService.apk': blob_fixup()
+        .apktool_patch('blob-patches/DseeService.patch'),
     # The Dolby and MPEG-H decoders derive from Android 16's SimpleC2Component,
     # so they keep stock's copies of the Codec2 software base libraries.
     (

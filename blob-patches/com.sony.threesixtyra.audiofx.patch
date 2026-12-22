@@ -1,0 +1,16 @@
+com.sony.threesixtyra.audiofx: Open the upmix effect by its UUID, not by its
+type, which extract-files.py changes
+
+diff --git a/smali/com/sony/threesixtyra/audiofx/UpmixAudioEffect.smali b/smali/com/sony/threesixtyra/audiofx/UpmixAudioEffect.smali
+index 28db296..d081efb 100644
+--- a/smali/com/sony/threesixtyra/audiofx/UpmixAudioEffect.smali
++++ b/smali/com/sony/threesixtyra/audiofx/UpmixAudioEffect.smali
+@@ -120,7 +120,7 @@
+ 
+     const/4 v2, 0x0
+ 
+-    invoke-direct {p0, v0, v1, v2, v2}, Landroid/media/audiofx/AudioEffect;-><init>(Ljava/util/UUID;Ljava/util/UUID;II)V
++    invoke-direct {p0, v1, v0, v2, v2}, Landroid/media/audiofx/AudioEffect;-><init>(Ljava/util/UUID;Ljava/util/UUID;II)V
+ 
+     .line 50
+     const/4 v0, 0x0

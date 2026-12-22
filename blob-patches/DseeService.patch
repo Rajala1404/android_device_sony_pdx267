@@ -1,0 +1,15 @@
+DseeService: Use the ID that extract-files.py gives the DSEE effect
+
+diff --git a/smali/com/sony/dseestatus/libs/DseeConstants.smali b/smali/com/sony/dseestatus/libs/DseeConstants.smali
+index bcb862d..e94793d 100644
+--- a/smali/com/sony/dseestatus/libs/DseeConstants.smali
++++ b/smali/com/sony/dseestatus/libs/DseeConstants.smali
+@@ -24,7 +24,7 @@
+     .locals 1
+ 
+     .line 11
+-    const-string v0, "0ca9dd34-7a41-11ee-b962-0242ac120002"
++    const-string v0, "46d279d9-9be7-453d-9d7c-ef937f675587"
+ 
+     .line 12
+     invoke-static {v0}, Ljava/util/UUID;->fromString(Ljava/lang/String;)Ljava/util/UUID;
