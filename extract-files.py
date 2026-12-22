@@ -114,6 +114,12 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/soundfx/libvisualizeraidl.so',
     ): blob_fixup()
         .replace_needed('libaudioaidlcommon.so', 'libaudioaidlcommon-v36.so'),
+    # While a stream has an effect of its own, AudioFlinger pauses the effects
+    # on the output mix. Here every media stream has one, Dolby's volume
+    # listener. LineageOS exempts the Dolby effect by this type, stock by its
+    # UUID; the blob reports AOSP's example type for vendor effects.
+    'vendor/lib64/soundfx/libswdapaidl.so': blob_fixup()
+        .binary_regex_replace(b'fa81dbde-588b-11ed-9b6a-0242ac120002', b'46d279d9-9be7-453d-9d7c-ef937f675587'),
     # The Dolby and MPEG-H decoders derive from Android 16's SimpleC2Component,
     # so they keep stock's copies of the Codec2 software base libraries.
     (
