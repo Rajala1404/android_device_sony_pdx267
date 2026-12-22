@@ -129,8 +129,16 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   `Dolby Security Check is FAIL`: the effect then switches off its
   equalizers, virtualizer, dialogue enhancer, volume leveler and bass
   enhancer, and ignores setting changes. The names are now as on stock (see
-  [Notes](#notes)), and `logcat -s DlbGenClass2` shows `PASS`. Check that
-  DolbySound's settings change the sound.
+  [Notes](#notes)), and `logcat -s DlbGenClass2` shows `PASS`.
+  AudioFlinger also pauses the effects on the output mix while a stream has an
+  effect of its own, and here every media stream has one, Dolby's volume
+  listener. So once switched off during playback, Dolby stayed off until the
+  playback stopped. Stock's AudioFlinger exempts the Dolby, DSEE and 360 Upmix
+  effects. LineageOS' exempts only Dolby's, by a type that this blob does not
+  report, so `extract-files.py` changes the blob's type to that one. DSEE
+  Ultimate and 360 Upmix are still paused: switched on during playback, they
+  should start once it is paused and resumed. Check that the Dolby Sound
+  switch, modes and equalizer change the sound during playback.
 - 5G: the modem reports NR, but telephony left it out. Without
   `ro.telephony.default_network`, Android's default network mode is
   WCDMA-preferred, and telephony also derives the carrier's allowed network
