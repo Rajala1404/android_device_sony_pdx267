@@ -61,9 +61,9 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - HDR video with Real-time HDR drive (see [XperiaDisplay](#xperiadisplay)).
 - Whether videos still drop frames now and then, as an early build did.
 - Satellite messaging.
-- Firmware: comparing the slot an OTA wrote with the OTA, and installing an
-  OTA with newer firmware, which first needs the boot control change described
-  [below](#firmware).
+- Firmware: comparing the slot an OTA wrote with the OTA, the tree's own boot
+  control HAL, and an OTA with newer firmware, which only a build that already
+  has that HAL may install (see [below](#firmware)).
 - The other variants, XQ-GE44 and XQ-GE74.
 
 ### What has been checked
@@ -105,6 +105,14 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   `BoardConfig.mk` exists.
 - The `lxs_ts` sysfs nodes used by the Lineage touch HAL were checked against
   Sony's kernel source for this phone.
+- The boot control HAL (see [Firmware](#firmware)): LineageOS' unchanged code
+  with this tree's partition list was run on simulated disks that have the
+  phone's partition names. Slot switches in both directions gave exactly the
+  expected partition tables, also when the HAL before it had left `tzxflattest`
+  behind. Cutting the power at every single write of a switch never left a disk
+  without a valid partition table. Stock's HAL library, run on the same disks in
+  an emulator, switches the same partitions the same way, and also
+  `pvmfw_signed` and `qtvm_dtbo`, which no OTA writes.
 
 ### What works and what it needed
 
@@ -646,31 +654,51 @@ the Updater, from recovery for a sideload. Stock labels `tzxflattest` and
 labels them itself since `1fdf92d`. An OTA from an older build stops at
 `tzxflattest`, before it switches slots.
 
-At the end, the boot control HAL (LineageOS's QTI `bootctrl`) switches slots.
-Every partition in the boot LUNs (`sdb` for slot a, `sdc` for slot b), such as
-`xbl` and the TME images, switches with the boot LUN, whatever its name.
-Outside them, the bootloaders load each image from the partition that carries
-its type GUID, and the HAL moves the GUIDs of the partitions on its list to the
-new slot. The list lacks `tzxflattest` (on `sda`), so its GUID stays on the old
-slot; stock's HAL has it. The TME config, which the list knows as `tme_cfg`,
-is in the boot LUNs as `tme_config`. As long as an OTA carries the firmware the
-phone runs, both slots hold the same images and this changes nothing; before
-an OTA brings newer firmware, the HAL's list needs `tzxflattest`.
+At the end, the boot control HAL switches slots. Every partition in the boot
+LUNs (`sdb` for slot a, `sdc` for slot b), such as `xbl` and the TME images,
+switches with the boot LUN, whatever its name. Outside them, the bootloaders
+load each image from the partition that carries its type GUID, and the HAL
+moves the GUIDs of the partitions on its list to the new slot. The list of
+LineageOS' QTI `bootctrl` lacks `tzxflattest` (on `sda`), which stock's has. So
+`bootctrl/` builds LineageOS' HAL with that name added, for Android and for
+recovery. Names that LineageOS adds later are picked up, or the build stops
+with a message, also if LineageOS adds `tzxflattest` itself.
 
-The A/B partitions that stock's OTA does not write switch with the slot as
-well; on the test phone these are `imagefv`, `multiimgqti`, `pvmfw_signed`,
-`qtvm_dtbo` and `qweslicstore`. `multiimgqti`, `pvmfw_signed` and `qtvm_dtbo`
-match on both slots. `imagefv_b` is empty, and it is not a second copy of
-ImageFv. `imagefv_a`, a Sony-signed image, holds nine bitmaps for UEFI's
-charging and thermal screens. Of UEFI's 200 modules only DisplayDxe uses them:
-it mounts ImageFv only if `EnableDisplayImageFv` is 1, which `xbl_config` sets
-to 0, and only logs a failed mount. DisplayDxe also writes its own debug files,
-such as `display_regs.txt`, to the partition named `imagefv_b`, so nothing
-should be copied there. Before the first OTA, slot b's partitions had never
-been marked as booted successfully, so slot b was most likely as it left the
-factory, which is also how stock's first OTA finds it; the phone booted from it
-with `imagefv_b` empty. `qweslicstore` holds data that TrustZone's licence
-service writes, so the slots drift apart; no bootloader loads it.
+The HAL that does the switch is the one of the running system, or of the
+recovery for a sideload. The OTA that brings this HAL is therefore still
+switched by LineageOS' own, and `tzxflattest` follows from the next OTA on.
+That does no harm while the OTAs carry the firmware the phone runs, because
+both slots then hold the same images. Before installing an OTA with newer
+firmware, check that `tzxflattest` has followed a switch. This only reads the
+partition table. `tzxflattest` and `vbmeta_system` must both be active in the
+slot the phone runs:
+
+```sh
+adb root && adb wait-for-device
+adb shell getprop ro.boot.slot_suffix
+adb exec-out 'dd if=/dev/block/sda bs=4096 count=6 2>/dev/null' | python3 -c '
+import sys
+d = sys.stdin.buffer.read()
+for i in range(8192, len(d) - 127, 128):
+    n = d[i+56:i+128].decode("utf-16le").rstrip("\0")
+    if n[:-2] in ("tzxflattest", "vbmeta_system"): print(n, "active" if d[i+54] & 4 else "-")'
+```
+
+On the test phone, stock's OTA does not write five of the A/B partitions:
+`imagefv`, `multiimgqti`, `pvmfw_signed`, `qtvm_dtbo` and `qweslicstore`.
+Stock's HAL switches them all, LineageOS' all but `pvmfw_signed` and
+`qtvm_dtbo`. `multiimgqti`, `pvmfw_signed` and `qtvm_dtbo` match on both slots.
+`imagefv_b` is empty, and it is not a second copy of ImageFv. `imagefv_a`, a
+Sony-signed image, holds nine bitmaps for UEFI's charging and thermal screens.
+Of UEFI's 200 modules only DisplayDxe uses them: it mounts ImageFv only if
+`EnableDisplayImageFv` is 1, which `xbl_config` sets to 0, and only logs a
+failed mount. DisplayDxe also writes its own debug files, such as
+`display_regs.txt`, to the partition named `imagefv_b`, so nothing should be
+copied there. Before the first OTA, slot b's partitions had never been marked as
+booted successfully, so slot b was most likely as it left the factory, which is
+also how stock's first OTA finds it; the phone booted from it with `imagefv_b`
+empty. `qweslicstore` holds data that TrustZone's licence service writes, so the
+slots drift apart; no bootloader loads it.
 
 ## Building
 
