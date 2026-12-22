@@ -1,0 +1,25 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// LineageOS' boot control HALs, built from its own sources, with a longer list
+// of partitions to switch: see include/gpt-utils.h. They need file names of
+// their own, because Soong also writes install rules for the original modules.
+cc_binary {
+    name: "android.hardware.boot-service.pdx267",
+    defaults: ["android.hardware.boot-service.qti.common"],
+    init_rc: ["android.hardware.boot-service.pdx267.rc"],
+    local_include_dirs: ["include"],
+    static_libs: ["libgptutils.qti"],
+    vendor: true,
+}
+
+cc_binary {
+    name: "android.hardware.boot-service.pdx267.recovery",
+    defaults: ["android.hardware.boot-service.qti.common"],
+    init_rc: ["android.hardware.boot-service.pdx267.recovery.rc"],
+    local_include_dirs: ["include"],
+    static_libs: ["libgptutils.qti"],
+    recovery: true,
+}

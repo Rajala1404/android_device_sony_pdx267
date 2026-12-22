@@ -4,8 +4,12 @@
 //
 
 soong_namespace {
-    // XperiaDisplay uses the Java library of Sony's display HAL from hardware/sony
-    imports: ["hardware/sony"],
+    imports: [
+        // The sources and defaults of the boot control HALs in bootctrl
+        "hardware/qcom-caf/bootctrl",
+        // XperiaDisplay uses the Java library of Sony's display HAL
+        "hardware/sony",
+    ],
 }
 
 // WLAN: stock firmware links into persist. init.qcom.early_boot.sh writes

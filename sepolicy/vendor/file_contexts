@@ -4,6 +4,9 @@
 /vendor/bin/hw/vendor\.dolby\.media\.c2-default-service-dax     u:object_r:mediacodec_exec:s0
 /vendor/bin/hw/vendor\.sony\.tsr\.media\.c2-service             u:object_r:mediacodec_exec:s0
 
+# Boot control
+/vendor/bin/hw/android\.hardware\.boot-service\.pdx267          u:object_r:hal_bootctl_default_exec:s0
+
 # Charging
 /vendor/bin/charge_service                                      u:object_r:charge_service_exec:s0
 

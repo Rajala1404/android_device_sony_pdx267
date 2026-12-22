@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+
+service vendor.boot-qti /vendor/bin/hw/android.hardware.boot-service.pdx267
+    class early_hal
+    user root
+    group root
