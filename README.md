@@ -62,6 +62,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - A GPS fix, NFC with a payment terminal, Wi-Fi calling and eSIM.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
+- The clocks for 120 Hz (see the performance service below), and LiveDisplay
+  after the display composer restarted.
 - An OTA with newer firmware. Only a build that already has the tree's own boot
   control HAL may install one, and only with the Updater: recovery has its own
   copy of the HAL, which has not switched slots yet (see [below](#firmware)).
@@ -224,11 +226,12 @@ the log shows that they work.
   colors of the current version differ from stock's by less than 0.4 (delta E)
   on average for SDR and HLG videos, and they look right on the phone.
 
-  SurfaceFlinger still drops frames while videos open and close, often every
-  third one when an SDR video closes. It hardly dropped any in the same test
-  after casting to a TV, when the display HAL also asked for higher CPU clocks.
+  SurfaceFlinger dropped frames while videos opened and closed, because the GPU
+  clock was too low (see the performance service below). The first time that it
+  needs another combination of tables and animation, it also compiles a program
+  for the GPU, which took 86 to 181 ms. It keeps these programs across reboots.
   In Creator mode, the table for SDR videos is the plain conversion, which
-  SurfaceFlinger does without one, and no frames were missing.
+  SurfaceFlinger does without one.
 - Battery health: Sony's battery driver reports only the cycle count, learned
   capacity and battery dates that `charge_service` stores in it (from MiscTA
   and `battchg_ext`), so the stock daemon runs here as well. The first use
@@ -291,12 +294,28 @@ the log shows that they work.
   SurfaceFlinger has no hook for the extension itself. Gestures now start
   smoothly, and the always-on display, which the panel enters from its 60 Hz
   mode, works.
+- Performance service: Qualcomm's `perf2-hal` has different clocks for each
+  refresh rate. When the display HAL tells it that the GPU has to compose
+  frames, it keeps the CPU above 500 MHz at 60 Hz. At 120 Hz, it keeps the CPU
+  above 1.5 GHz and the GPU at level 5 (826 MHz on the test phone) or higher. It
+  only asks the display HAL for the rate when it starts, 0.3 to 0.6 s too early
+  on three logged boots, and assumes 60 Hz then. On stock, the composer
+  extension in SurfaceFlinger tells it about each new rate with the hint
+  `0x1094`. LineageOS' SurfaceFlinger does not, so the phone always ran with the
+  clocks for 60 Hz. When a video opened at 120 Hz, the GPU was at 160 to 190 MHz
+  and took 17 to 22 ms for a frame. `composer-shim/refresh_rate.cpp` now sends
+  the hint as soon as SurfaceFlinger asks the display HAL for another mode. The
+  service follows a higher rate at once and a lower one after 10 s, and keeps
+  the current one in `/data/vendor/perfd/current_fps`.
 - LiveDisplay: its service connects to the display composer
   (`display.qservice`) when it starts and aborts if the composer has not
   registered it yet. Started with class late_start, it came too early on two
   logged boots and only worked once init restarted it 5 s later.
   `init.sony.rc` now starts it when LineageOS first asks for it, which it does
-  when the boot completes.
+  when the boot completes. When the composer restarted, it kept its old
+  connection, and its calls failed. LineageOS crashed on that every time it
+  started, until the phone was rebooted. `init.sony.rc` now stops it then, so
+  that LineageOS starts it again.
 - XperiaDisplay (see [below](#xperiadisplay)): its settings page, the minimum
   refresh rate, the sunlight boost and auto creator mode work.
   `logcat -s XperiaDisplay` shows the HAL connection and when a camera app
