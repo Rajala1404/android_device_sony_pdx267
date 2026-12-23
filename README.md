@@ -36,9 +36,10 @@ The phone charges wirelessly, and charges other phones with Battery Share, also
 after they have been lifted off and put back. The charging limit works, and
 Miracast shows the screen on a TV.
 
-With a SIM, LTE data and 5G work, and VoLTE calls connect, with the voice on
-the earpiece or, when switched, the speaker. The call volume has stock's 8
-steps. A microSD card mounts, a USB keyboard and mouse work, and NFC reads tags.
+With a SIM, LTE data and 5G work. VoLTE calls work in both directions, on the
+earpiece, the speaker and a Bluetooth headset, and so do mute, hold and mobile
+data during a call. SMS work as well. The call volume has stock's 8 steps. A
+microSD card mounts, a USB keyboard and mouse work, and NFC reads tags.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
@@ -59,10 +60,13 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 ### Not tested yet
 
 - Night mode in other camera apps, through Sony's camera extension library.
-- A GPS fix, NFC with a payment terminal, Wi-Fi calling and eSIM.
+- A GPS fix, NFC with a payment terminal and eSIM.
+- Wi-Fi calling. The modem did not register in a Wi-Fi without IPv4. It probably
+  cannot there, because the gateways of all German networks only have IPv4
+  addresses.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
-- LiveDisplay after the display composer restarted.
+- The SIM PIN cache (see SELinux below).
 - An OTA with newer firmware. Only a build that already has the tree's own boot
   control HAL may install one, and only with the Updater: recovery has its own
   copy of the HAL, which has not switched slots yet (see [below](#firmware)).
@@ -189,11 +193,14 @@ the log shows that they work.
   properties, and wakeup and flash LED sysfs nodes. The denials left in the
   first boot log are not allowed by the stock policy either. From the stock
   vendor and ODM policy: the audio HAL's MiscTA, secd, GPU, 360 Reality Audio
-  and settings UI version rules, Dolby DMS, and MiscTA for the vibrator and
-  the SPC service. ThreeSixtyRASystem runs in its own domain,
-  `threesixtyra_app`, as on stock. SoundEnhancement
-  targets SDK 35, so LineageOS runs it as `platform_app_36`, which gets the
-  audio property and Dolby DMS rules of `platform_app`, as on stock.
+  and settings UI version rules, Dolby DMS, and MiscTA for the vibrator and the
+  SPC service. ThreeSixtyRASystem runs in its own domain, `threesixtyra_app`, as
+  on stock. SoundEnhancement targets SDK 35, so LineageOS runs it as
+  `platform_app_36`, which gets the audio property and Dolby DMS rules of
+  `platform_app`, as on stock. The SPC service also needs secd and a folder of
+  its own. It keeps the SIM PIN encrypted, so that the SIM is unlocked again
+  after the phone restarted unexpectedly. With an unlocked bootloader, it
+  switches itself off.
 - Camera: the Sony camera stack runs as stock blobs on top of CamX. Opening a
   camera needs `keyprovd` to set `vendor.sdm.wakeup`: before that, secd reports
   its key service as not ready, Sony's OpenCL kernels (`libsomc_chokoball*`)
@@ -306,16 +313,18 @@ the log shows that they work.
   the hint as soon as SurfaceFlinger asks the display HAL for another mode. The
   service follows a higher rate at once and a lower one after 10 s, and keeps
   the current one in `/data/vendor/perfd/current_fps`. Videos have opened and
-  closed smoothly since then.
-- LiveDisplay: its service connects to the display composer
-  (`display.qservice`) when it starts and aborts if the composer has not
-  registered it yet. Started with class late_start, it came too early on two
-  logged boots and only worked once init restarted it 5 s later.
-  `init.sony.rc` now starts it when LineageOS first asks for it, which it does
-  when the boot completes. When the composer restarted, it kept its old
-  connection, and its calls failed. LineageOS crashed on that every time it
-  started, until the phone was rebooted. `init.sony.rc` now stops it then, so
-  that LineageOS starts it again.
+  closed smoothly since then. After scrolling, the service logs
+  `Failed to reset optimization [15, 29]` to `[15, 32]`, although it did restore
+  these four thresholds: its function returns the wrong result.
+- LiveDisplay: its service connects to the display composer (`display.qservice`)
+  when it starts and aborts if the composer has not registered it yet. Started
+  with class late_start, it came too early on two logged boots and only worked
+  once init restarted it 5 s later. `init.sony.rc` now starts it when LineageOS
+  first asks for it, which it does when the boot completes. When the composer
+  restarted, it kept its old connection, and its calls failed. LineageOS crashed
+  on that every time it started, until the phone was rebooted. `init.sony.rc`
+  now stops it then, so that LineageOS starts it again. Restarting the composer
+  by hand no longer ends in that loop.
 - XperiaDisplay (see [below](#xperiadisplay)): its settings page, the minimum
   refresh rate, the sunlight boost and auto creator mode work.
   `logcat -s XperiaDisplay` shows the HAL connection and when a camera app
