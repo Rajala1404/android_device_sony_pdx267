@@ -110,6 +110,12 @@ service vendor.livedisplay-hal /vendor/bin/hw/vendor.lineage.livedisplay-service
     interface aidl vendor.lineage.livedisplay.ISunlightEnhancement/default
     disabled
 
+# When the composer restarts, LiveDisplay keeps its old connection, and all of its
+# calls fail. LineageOS crashes on that each time it starts. Stop LiveDisplay, so
+# that LineageOS starts it again with a new connection.
+on property:init.svc.vendor.qti.hardware.display.composer=restarting
+    stop vendor.livedisplay-hal
+
 # Touch power state follows the panel
 on property:vendor.backlight_on=1
     write /sys/devices/virtual/input/lxs_ts_input/enable 1
