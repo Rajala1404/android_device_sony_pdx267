@@ -1,0 +1,106 @@
+CneApp: Do not give the modem an outdated IPv6 address
+
+The app told the modem the last address of the Wi-Fi, whatever it was. If the
+router still announces an old prefix, that is an address which is not meant to
+be used any more. Take the first one that is, and stay with it while it is.
+
+diff --git a/smali/com/qualcomm/qti/cne/relay/WlanStaInfo.smali b/smali/com/qualcomm/qti/cne/relay/WlanStaInfo.smali
+index 5f1dc69..0568d43 100644
+--- a/smali/com/qualcomm/qti/cne/relay/WlanStaInfo.smali
++++ b/smali/com/qualcomm/qti/cne/relay/WlanStaInfo.smali
+@@ -543,6 +543,82 @@
+     return-void
+ .end method
+ 
++.method public setLinkProperties(Landroid/net/LinkProperties;)V
++    .locals 6
++    .param p1, "lp"    # Landroid/net/LinkProperties;
++
++    invoke-virtual {p0}, Lcom/qualcomm/qti/cne/relay/WlanStaInfo;->getIPv6Address()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-super {p0, p1}, Lcom/qualcomm/qti/cne/relay/RatInfo;->setLinkProperties(Landroid/net/LinkProperties;)V
++
++    if-nez p1, :cond_0
++
++    return-void
++
++    :cond_0
++    const/4 v1, 0x0
++
++    invoke-virtual {p1}, Landroid/net/LinkProperties;->getLinkAddresses()Ljava/util/List;
++
++    move-result-object v2
++
++    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v2
++
++    :cond_1
++    :goto_0
++    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_3
++
++    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Landroid/net/LinkAddress;
++
++    invoke-virtual {v3}, Landroid/net/LinkAddress;->getAddress()Ljava/net/InetAddress;
++
++    move-result-object v4
++
++    instance-of v5, v4, Ljava/net/Inet6Address;
++
++    if-eqz v5, :cond_1
++
++    invoke-static {v3}, Lcom/qualcomm/qti/cne/relay/WlanStaInfoRelay;->isGlobalPreferred(Landroid/net/LinkAddress;)Z
++
++    move-result v5
++
++    if-eqz v5, :cond_1
++
++    invoke-virtual {v4}, Ljava/net/InetAddress;->getHostAddress()Ljava/lang/String;
++
++    move-result-object v4
++
++    if-eqz v1, :cond_2
++
++    invoke-virtual {v4, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v5
++
++    if-eqz v5, :cond_1
++
++    :cond_2
++    move-object v1, v4
++
++    goto :goto_0
++
++    :cond_3
++    invoke-virtual {p0, v1}, Lcom/qualcomm/qti/cne/relay/WlanStaInfo;->setIPv6Address(Ljava/lang/String;)V
++
++    return-void
++.end method
++
+ .method public setRssi(I)V
+     .locals 0
+     .param p1, "rssi"    # I
+diff --git a/smali/com/qualcomm/qti/cne/relay/WlanStaInfoRelay.smali b/smali/com/qualcomm/qti/cne/relay/WlanStaInfoRelay.smali
+index 25bf7d4..29cd412 100644
+--- a/smali/com/qualcomm/qti/cne/relay/WlanStaInfoRelay.smali
++++ b/smali/com/qualcomm/qti/cne/relay/WlanStaInfoRelay.smali
+@@ -1796,7 +1796,7 @@
+     return v0
+ .end method
+ 
+-.method private static isGlobalPreferred(Landroid/net/LinkAddress;)Z
++.method static isGlobalPreferred(Landroid/net/LinkAddress;)Z
+     .locals 4
+     .param p0, "la"    # Landroid/net/LinkAddress;
+ 
