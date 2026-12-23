@@ -61,8 +61,12 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 - Night mode in other camera apps, through Sony's camera extension library.
 - A GPS fix, NFC with a payment terminal and eSIM.
-- Wi-Fi calling. It can be turned on, but the modem did not register through
-  Wi-Fi in the first test. The cause is not known yet.
+- Wi-Fi calling in a Wi-Fi with IPv4. In one that only has IPv6, it does not
+  work yet: the modem only asks for the IPv4 address of the carrier's gateway
+  and stops there. Before that, it could not even look up the gateway, because
+  Qualcomm's CneApp gave it the phone's last address, which can belong to an old
+  prefix that the router still announces. `blob-patches/CneApp.patch` fixes
+  that.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
 - The SIM PIN cache (see SELinux below).
@@ -602,8 +606,8 @@ cd device/sony/pdx267
 The list was generated against 73.1.A.2.100 and pins nothing. It holds 2822
 entries. `extract-files.py` also copies the firmware images that
 `proprietary-firmware.txt` lists (see [Firmware](#firmware)). It patches three
-of Sony's Java files (`blob-patches/`) with apktool and temporary git commits,
-so git needs a `user.name` and `user.email`.
+of Sony's Java files and Qualcomm's CneApp (`blob-patches/`) with apktool and
+temporary git commits, so git needs a `user.name` and `user.email`.
 
 These parts run as stock blobs:
 
