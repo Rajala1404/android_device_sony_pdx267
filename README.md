@@ -61,9 +61,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 - Night mode in other camera apps, through Sony's camera extension library.
 - A GPS fix, NFC with a payment terminal and eSIM.
-- Wi-Fi calling. The modem did not register in a Wi-Fi without IPv4. It probably
-  cannot there, because the gateways of all German networks only have IPv4
-  addresses.
+- Wi-Fi calling. It can be turned on, but the modem did not register through
+  Wi-Fi in the first test. The cause is not known yet.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
 - The SIM PIN cache (see SELinux below).
