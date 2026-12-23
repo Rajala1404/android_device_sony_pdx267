@@ -4,6 +4,8 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <!-- Miracast. Stock ships Qualcomm's stack for it, but leaves it off. -->
+    <bool name="config_enableWifiDisplay">true</bool>
     <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">true</bool>
     <bool name="config_softwareLskfRateLimiterEnforcing">false</bool>
     <bool name="config_useDevInputEventForAudioJack">true</bool>
