@@ -27,12 +27,14 @@ NFC, the modem (the radio turns on), the five cameras, the sensors, GNSS, and
 the vibrator, thermal and audio HALs.
 
 The stock camera app takes photos and records videos with every camera, and the
-videos play with the right colors. AI camera, object tracking, automatic
-framing, 48 MP photos, bokeh photos and videos, slow motion and 4K video at 120
-fps work, and the latter plays without stutter. Photos also work with a locked
-bootloader. Battery cycle count, capacity and first use date are reported, and
-the cycle count increases. The phone charges wirelessly, and charges other
-phones with Battery Share.
+videos play with the right colors, also while they open and close. AI camera,
+object tracking, automatic framing, 48 MP photos, bokeh photos and videos, slow
+motion and 4K video at 120 fps work, and the latter plays without stutter.
+Photos also work with a locked bootloader. Battery cycle count, capacity and
+first use date are reported, and the cycle count increases. The phone charges
+wirelessly, and charges other phones with Battery Share, also after they have
+been lifted off and put back. The charging limit works, and Miracast shows the
+screen on a TV.
 
 With a SIM, LTE data and 5G work, and VoLTE calls connect, with the voice on
 the earpiece or, when switched, the speaker. The call volume has stock's 8
@@ -57,12 +59,6 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 ### Not tested yet
 
 - Night mode in other camera apps, through Sony's camera extension library.
-- The current version of Sony's color tables for videos that open or close, and
-  for screenshots of HDR videos. The first one showed wrong colors in blue and
-  red areas (see [below](#what-works-and-what-it-needed)).
-- Battery Share after a device has been lifted off and put back, the charging
-  limit with the switch that the tree uses now, and Miracast (see
-  [below](#what-works-and-what-it-needed)).
 - A GPS fix, NFC with a payment terminal, Wi-Fi calling and eSIM.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
@@ -224,12 +220,15 @@ the log shows that they work.
   Its first version did not cut off values outside of the valid range, as
   stock's shader does. Videos have them in saturated areas, and AOSP's shader
   reads a wrong entry of the table for them: blue turned dark, and red got green
-  and blue pixels. Its chain was also longer, and the GPU missed every third
-  frame while a video opened. With Sony's tables and the formulas of both
-  shaders, the colors of the current version differ from stock's by less than
-  0.4 (delta E) on average for SDR and HLG videos. In Creator mode, the table
-  for SDR videos is the plain conversion, which SurfaceFlinger does without one.
-  The current version was only tested in an emulator so far.
+  and blue pixels. With Sony's tables and the formulas of both shaders, the
+  colors of the current version differ from stock's by less than 0.4 (delta E)
+  on average for SDR and HLG videos, and they look right on the phone.
+
+  SurfaceFlinger still drops frames while videos open and close, often every
+  third one when an SDR video closes. It hardly dropped any in the same test
+  after casting to a TV, when the display HAL also asked for higher CPU clocks.
+  In Creator mode, the table for SDR videos is the plain conversion, which
+  SurfaceFlinger does without one, and no frames were missing.
 - Battery health: Sony's battery driver reports only the cycle count, learned
   capacity and battery dates that `charge_service` stores in it (from MiscTA
   and `battchg_ext`), so the stock daemon runs here as well. The first use
@@ -245,13 +244,14 @@ the log shows that they work.
   sharing when Sony's app would: at 30% battery, after 5 minutes without a
   device, 1 minute after the device is gone, after 3 hours (the app's default
   limits), when a USB charger is connected, and when the charger reports a
-  reason to stop, such as a full battery or too much heat. The first tap, the 5
-  minutes and the USB charger were tested. When the device is lifted off, the
-  firmware also reports an error, for which Sony's app would end sharing at
-  once. The HAL switches the charger off and on again instead, so that it looks
-  for a device until the minute is over. Unlike Sony's app, it does not end
-  sharing when the camera opens. The tile and its notification only change when
-  the quick settings are opened the next time.
+  reason to stop, such as a full battery or too much heat. When the device is
+  lifted off, the firmware also reports an error, for which Sony's app would end
+  sharing at once. The HAL switches the charger off and on again instead, so
+  that it looks for a device until the minute is over. The first tap, the 5
+  minutes, the USB charger, and lifting the device off with and without putting
+  it back were tested. Unlike Sony's app, it does not end sharing when the
+  camera opens. The tile and its notification only change when the quick
+  settings are opened the next time.
 - Charging control: two switches of Sony's battery driver set the charging
   current to 0. `smart_charging_interruption`, which LineageOS' other Sony trees
   use, makes the driver report that the battery still charges, so the limit
@@ -259,10 +259,13 @@ the log shows that they work.
   battery charge again after 30 minutes if nobody repeats the request. The tree
   uses `lrc_charge_disable`, which does neither. The phone then runs from the
   charger, so a battery above the limit keeps its level until it is unplugged.
+  In a test at 93%, the current dropped to 0 and the battery did not count as
+  charging. It charged again as soon as the limit was switched off.
 - Miracast: stock ships Qualcomm's stack for it, but switches the feature off
   (`config_enableWifiDisplay`) and hides its menu entry. The tree switches it
-  on. It has to be enabled in the menu of the Cast settings first. Stock has no
-  HDCP service for it, so protected videos cannot be cast.
+  on. It has to be enabled in the menu of the Cast settings first. With a TV,
+  Qualcomm's services negotiated 720p at 30 fps. Stock has no HDCP service for
+  it, so protected videos cannot be cast.
 - Thermal: `thermal-engine` waits 1 s for its QMI servers and adds no modem
   cooling devices whose server comes up after that. Started with class main as
   on stock, it missed the modem's by 20 to 110 ms on three of four logged
