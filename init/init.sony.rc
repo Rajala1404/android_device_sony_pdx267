@@ -58,10 +58,10 @@ on early-boot
 on boot
     start charge_service
 
-    # Smart charging (also used by Lineage charging control)
-    wait /sys/class/battchg_ext/smart_charging_activation
-    write /sys/class/battchg_ext/smart_charging_activation 1
-    chown system system /sys/class/battchg_ext/smart_charging_interruption
+    # Lineage charging control. smart_charging_interruption also stops charging,
+    # but reports that the battery still charges and starts again after 30 minutes.
+    wait /sys/class/battchg_ext/lrc_charge_disable
+    chown system system /sys/class/battchg_ext/lrc_charge_disable
 
     # Battery Share, switched by vendor.lineage.powershare-service.pdx267.
     # ueventd sets the owner too, but its event comes before the driver has
