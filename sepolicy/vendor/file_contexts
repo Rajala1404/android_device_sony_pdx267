@@ -21,6 +21,9 @@
 # PowerShare
 /vendor/bin/hw/vendor\.lineage\.powershare-service\.pdx267      u:object_r:hal_lineage_powershare_default_exec:s0
 
+# SIM PIN cache
+/data/vendor/pc(/.*)?                                           u:object_r:simpin_cache_data_file:s0
+
 # UFS
 /dev/0:0:0:0                                                    u:object_r:vendor_bsg_device:s0
 

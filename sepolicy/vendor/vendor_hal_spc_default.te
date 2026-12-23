@@ -1,4 +1,12 @@
 # From the stock odm policy
 
-# The startup reason, which SPC's PIN cache checks, comes from tad
+# SPC keeps the SIM PIN, so that the SIM can be unlocked again after the phone
+# restarted unexpectedly. It gets the reason for the restart from tad.
 unix_socket_connect(vendor_hal_spc_default, tad, tad)
+
+# secd encrypts the PIN
+allow vendor_hal_spc_default hal_secd_service:service_manager find;
+binder_call(vendor_hal_spc_default, vendor_hal_secd_default)
+
+allow vendor_hal_spc_default simpin_cache_data_file:dir rw_dir_perms;
+allow vendor_hal_spc_default simpin_cache_data_file:file create_file_perms;
