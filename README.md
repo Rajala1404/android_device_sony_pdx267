@@ -27,14 +27,14 @@ NFC, the modem (the radio turns on), the five cameras, the sensors, GNSS, and
 the vibrator, thermal and audio HALs.
 
 The stock camera app takes photos and records videos with every camera, and the
-videos play with the right colors, also while they open and close. AI camera,
-object tracking, automatic framing, 48 MP photos, bokeh photos and videos, slow
-motion and 4K video at 120 fps work, and the latter plays without stutter.
-Photos also work with a locked bootloader. Battery cycle count, capacity and
-first use date are reported, and the cycle count increases. The phone charges
-wirelessly, and charges other phones with Battery Share, also after they have
-been lifted off and put back. The charging limit works, and Miracast shows the
-screen on a TV.
+videos play with the right colors. They open and close smoothly and with the
+same colors. AI camera, object tracking, automatic framing, 48 MP photos, bokeh
+photos and videos, slow motion and 4K video at 120 fps work, and the latter
+plays without stutter. Photos also work with a locked bootloader. Battery cycle
+count, capacity and first use date are reported, and the cycle count increases.
+The phone charges wirelessly, and charges other phones with Battery Share, also
+after they have been lifted off and put back. The charging limit works, and
+Miracast shows the screen on a TV.
 
 With a SIM, LTE data and 5G work, and VoLTE calls connect, with the voice on
 the earpiece or, when switched, the speaker. The call volume has stock's 8
@@ -62,8 +62,7 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - A GPS fix, NFC with a payment terminal, Wi-Fi calling and eSIM.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
-- The clocks for 120 Hz (see the performance service below), and LiveDisplay
-  after the display composer restarted.
+- LiveDisplay after the display composer restarted.
 - An OTA with newer firmware. Only a build that already has the tree's own boot
   control HAL may install one, and only with the Updater: recovery has its own
   copy of the HAL, which has not switched slots yet (see [below](#firmware)).
@@ -306,7 +305,8 @@ the log shows that they work.
   and took 17 to 22 ms for a frame. `composer-shim/refresh_rate.cpp` now sends
   the hint as soon as SurfaceFlinger asks the display HAL for another mode. The
   service follows a higher rate at once and a lower one after 10 s, and keeps
-  the current one in `/data/vendor/perfd/current_fps`.
+  the current one in `/data/vendor/perfd/current_fps`. Videos have opened and
+  closed smoothly since then.
 - LiveDisplay: its service connects to the display composer
   (`display.qservice`) when it starts and aborts if the composer has not
   registered it yet. Started with class late_start, it came too early on two
