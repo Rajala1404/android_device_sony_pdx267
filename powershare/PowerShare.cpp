@@ -54,6 +54,20 @@ constexpr auto kDeviceGoneLimit = 1min;
 // The charger reports changes of the battery level. This is in case it doesn't.
 constexpr auto kCheckInterval = 10min;
 
+// Why the firmware has ended it, from Sony's battchg_ext driver: 0 unknown, 1
+// battery full, 2 too warm, 3 USB device, 100 error. Taking the device away is an
+// error, too.
+constexpr std::string_view kReasonError = "100";
+
+// Switching it off and on makes the charger look for a device again. Errors right
+// after that still belong to the time before.
+constexpr auto kRestartTime = 1s;
+
+// Something that the charger loses right after it has found it, again and again,
+// is no device.
+constexpr auto kShortCharge = 10s;
+constexpr int kMaxShortCharges = 5;
+
 constexpr size_t kMaxUeventSize = 8192;
 
 struct MonitorFds {
@@ -114,12 +128,16 @@ std::optional<std::string_view> getVariable(const char* uevent, std::string_view
     return std::nullopt;
 }
 
-// Waits until PowerShare has to end and returns the reason, or an empty string
-// if stopEvent has been signalled.
+// Keeps PowerShare running until it has to end and returns the reason, or an empty
+// string if stopEvent has been signalled.
 std::string waitForEnd(const MonitorFds& fds, int stopEvent) {
     const auto timeLimit = boot_clock::now() + kTimeLimit;
     auto deviceLimit = boot_clock::now() + kNoDeviceLimit;
     bool hasDevice = false;
+    // Since the charger was last switched on
+    std::optional<boot_clock::time_point> deviceFound;
+    std::optional<boot_clock::time_point> restarted;
+    int shortCharges = 0;
     bool isUsbOnline = readInt(kUsbOnlinePath) == 1;
 
     while (true) {
@@ -160,19 +178,36 @@ std::string waitForEnd(const MonitorFds& fds, int stopEvent) {
         uevent[size] = '\0';
         uevent[size + 1] = '\0';
 
-        // From Sony's battchg_ext driver: why the firmware has ended it (battery
-        // full, too warm, USB device, error), and whether it charges a device
-        if (const auto reason = getVariable(uevent, "RVSCHG_REASON")) {
-            return "reason " + std::string(*reason) + " of the charger";
-        }
+        const auto eventTime = boot_clock::now();
         if (const auto status = getVariable(uevent, "RVSCHG_STATUS")) {
             if (*status == "1") {
                 hasDevice = true;
+                deviceFound = eventTime;
                 deviceLimit = timeLimit;
             } else if (hasDevice) {
                 hasDevice = false;
-                deviceLimit = boot_clock::now() + kDeviceGoneLimit;
+                deviceLimit = eventTime + kDeviceGoneLimit;
             }
+        }
+        if (const auto reason = getVariable(uevent, "RVSCHG_REASON")) {
+            const std::string end = "reason " + std::string(*reason) + " of the charger";
+            if (*reason != kReasonError) {
+                return end;
+            }
+            if (restarted && eventTime < *restarted + kRestartTime) {
+                continue;
+            }
+            const bool isShort = deviceFound && eventTime < *deviceFound + kShortCharge;
+            shortCharges = isShort ? shortCharges + 1 : 0;
+            if (!deviceFound || shortCharges > kMaxShortCharges || !switchTo(false) ||
+                !switchTo(true)) {
+                return end;
+            }
+            LOG(INFO) << "The device is gone, waiting for another one";
+            hasDevice = false;
+            deviceFound.reset();
+            restarted = boot_clock::now();
+            deviceLimit = *restarted + kDeviceGoneLimit;
         }
     }
 }
