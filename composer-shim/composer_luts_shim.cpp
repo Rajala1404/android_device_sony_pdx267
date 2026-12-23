@@ -29,7 +29,6 @@
 #include <aidl/android/hardware/graphics/composer3/DisplayCommand.h>
 #include <aidl/android/hardware/graphics/composer3/DisplayLuts.h>
 #include <cutils/ashmem.h>
-#include <dlfcn.h>
 #include <fcntl.h>
 #include <log/log.h>
 #include <sys/mman.h>
@@ -44,14 +43,15 @@
 #include <optional>
 #include <vector>
 
+#include "interpose.h"
+#include "refresh_rate.h"
+
 using ::aidl::android::hardware::graphics::common::Dataspace;
 using ::aidl::android::hardware::graphics::composer3::DisplayCommand;
 using ::aidl::android::hardware::graphics::composer3::DisplayLuts;
 using ::aidl::android::hardware::graphics::composer3::LayerLifecycleBatchCommandType;
 using ::aidl::android::hardware::graphics::composer3::LutProperties;
 using ::aidl::android::hardware::graphics::composer3::Luts;
-
-#define EXPORT __attribute__((visibility("default")))
 
 namespace {
 
@@ -524,13 +524,6 @@ Luts translateForScreenshot(const Luts& luts) {
     return dataspace ? translate(luts, *dataspace) : Luts();
 }
 
-template <typename Function>
-Function* getOriginal(const char* symbol) {
-    void* function = dlsym(RTLD_NEXT, symbol);
-    LOG_ALWAYS_FATAL_IF(function == nullptr, "%s not found: %s", symbol, dlerror());
-    return reinterpret_cast<Function*>(function);
-}
-
 thread_local bool tIsTranslated = false;
 
 }  // namespace
@@ -543,6 +536,7 @@ EXPORT binder_status_t DisplayCommand::readFromParcel(const AParcel* parcel) {
     const binder_status_t status = original(this, parcel);
     if (status == STATUS_OK) {
         rememberDataspaces(*this);
+        onFrame(frameIntervalNs);
     }
     return status;
 }

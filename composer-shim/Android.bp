@@ -5,7 +5,10 @@
 
 cc_library_shared {
     name: "libcomposer_luts_shim",
-    srcs: ["composer_luts_shim.cpp"],
+    srcs: [
+        "composer_luts_shim.cpp",
+        "refresh_rate.cpp",
+    ],
     cflags: ["-fvisibility=hidden"],
     shared_libs: [
         "android.hardware.graphics.composer3-V4-ndk",
