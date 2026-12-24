@@ -48,10 +48,12 @@ a reboot. A microSD card mounts, a USB keyboard and mouse work, and NFC reads
 tags.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
-right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
-(with LDAC) and the microphone work. Sony's Quality settings are in Settings >
-Sound. The Dolby Sound switch, modes and equalizer, DSEE Ultimate and 360 Upmix
-change the sound during playback. The vibrator works too.
+right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio and
+the microphone work. Bluetooth headphones get LDAC or aptX Adaptive, also with
+the settings for aptX Lossless (tested with the Bose QuietComfort Ultra, 2nd
+generation). Sony's Quality settings are in Settings > Sound. The Dolby Sound
+switch, modes and equalizer, DSEE Ultimate and 360 Upmix change the sound during
+playback. The vibrator works too.
 
 OTAs carry stock's firmware (see [Firmware](#firmware)). They install with
 LineageOS' Updater and from recovery, and the phone boots from the slot they
@@ -65,12 +67,6 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 ### Not tested yet
 
-- aptX Adaptive and aptX Lossless (see [below](#what-works-and-what-it-needed)).
-  In an emulator, LineageOS' Bluetooth stack, stock's audio HAL and the adapters
-  in this tree agree on them and send the Bluetooth chip stock's commands. On
-  the phone, the chip used the fast radio mode that lossless audio needs, but
-  the adapters still refused what the headphones chose. That is fixed, but not
-  tested again yet.
 - NFC with a payment terminal and eSIM.
 - USB drives.
 - Satellite messaging.
@@ -202,16 +198,21 @@ the log shows that they work.
   `a2dp_offload_user_codec_selection`, which `bluetooth/release` sets for this
   phone. The stack does not tell the audio HAL the codec's settings either, so
   the first adapter keeps them in a property. As on stock, headphones that also
-  have LDAC use that. Settings do not show the codec's name;
-  `dumpsys bluetooth_manager` does. To turn it off, set
+  have LDAC use that. Settings show the wrong name, for example "HD audio: AAC":
+  they name the best codec that the stack could choose, and this version of
+  Android files the codecs of the audio HAL under those for receiving audio.
+  That is corrected in Android 17 QPR2. Until then,
+  `adb logcat -d -s bluetooth_hci_adapter` shows what is used ("Starting aptX
+  Adaptive"). To turn it off, set
   `persist.vendor.bluetooth.aptx_adaptive.enabled` to `false` as root, and then
   Bluetooth off and on.
 - aptX Lossless is a part of aptX Adaptive. With headphones that have it, the
   codec runs at 44.1 kHz instead of 48 kHz, as on stock. The encoder on the DSP
   changes between lossless and compressed audio on its own, depending on the
-  connection. Lossless audio needs Qualcomm's fast radio mode (QHS), which the
-  Bluetooth chip uses on its own if both sides have it. The log of
-  `bluetooth_hci_adapter` shows when it does. As in stock's stack, the property
+  connection, and does not report which one it uses. Lossless audio needs
+  Qualcomm's fast radio mode (QHS), which the Bluetooth chip uses on its own if
+  both sides have it. The log of `bluetooth_hci_adapter` shows when it does. As
+  in stock's stack, the property
   `persist.vendor.qcom.bluetooth.qhs_support` decides instead of the chip if it
   is set: 1 allows the mode, 0 forbids it.
 - 5G: the modem reports NR, but telephony left it out. Without
