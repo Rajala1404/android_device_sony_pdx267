@@ -202,7 +202,9 @@ the log shows that they work.
   changes between lossless and compressed audio on its own, depending on the
   connection. Lossless audio needs Qualcomm's fast radio mode (QHS), which the
   Bluetooth chip uses on its own if both sides have it. The log of
-  `bluetooth_hci_adapter` shows when it does.
+  `bluetooth_hci_adapter` shows when it does. As in stock's stack, the property
+  `persist.vendor.qcom.bluetooth.qhs_support` decides instead of the chip if it
+  is set: 1 allows the mode, 0 forbids it.
 - 5G: the modem reports NR, but telephony left it out. Without
   `ro.telephony.default_network`, Android's default network mode is
   WCDMA-preferred, and telephony also derives the carrier's allowed network
