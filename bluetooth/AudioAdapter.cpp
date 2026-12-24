@@ -19,8 +19,10 @@
 #include <log/log.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <memory>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "AptxAdaptive.h"
@@ -34,6 +36,9 @@ namespace {
 
 // Read by HciAdapter.cpp
 constexpr char kReadyProperty[] = "vendor.qcom.bluetooth.audio_adapter.ready";
+// The stack does not pass the settings on to the session if it does not know the
+// codec itself. A property keeps them even if this process has to start again.
+constexpr char kSettingsProperty[] = "vendor.qcom.bluetooth.audio_adapter.settings";
 
 CodecId makeCodecId(int32_t vendorId, int32_t codecId) {
     CodecId::Vendor vendor;
@@ -74,6 +79,30 @@ std::optional<aptx_adaptive::ShortDescription> toDescription(const std::vector<u
     return description;
 }
 
+void saveSettings(const aptx_adaptive::ShortDescription& settings) {
+    std::string value;
+    for (const uint8_t byte : settings) {
+        char hex[3];
+        snprintf(hex, sizeof(hex), "%02x", byte);
+        value += hex;
+    }
+    if (property_set(kSettingsProperty, value.c_str()) != 0) {
+        ALOGE("Failed to set %s", kSettingsProperty);
+    }
+}
+
+std::optional<aptx_adaptive::ShortDescription> loadSettings() {
+    aptx_adaptive::ShortDescription settings;
+    char value[PROPERTY_VALUE_MAX];
+    if (property_get(kSettingsProperty, value, "") != 2 * static_cast<int>(settings.size())) {
+        return {};
+    }
+    for (size_t i = 0; i < settings.size(); i++) {
+        if (sscanf(value + 2 * i, "%2hhx", &settings[i]) != 1) return {};
+    }
+    return settings;
+}
+
 CodecParameters toParameters(const aptx_adaptive::ShortDescription& settings) {
     CodecParameters parameters;
     parameters.channelMode = ChannelMode::STEREO;
@@ -94,13 +123,18 @@ CodecParameters toParameters(const aptx_adaptive::ShortDescription& settings) {
 // The older format, with the same values as on stock
 std::optional<AudioConfiguration> toOldFormat(const A2dpStreamConfiguration& stream) {
     if (stream.codecId != getCodecId()) return {};
-    const auto shortened = toDescription(stream.configuration);
-    if (!shortened) return {};
+    const auto shortened =
+            stream.configuration.empty() ? loadSettings() : toDescription(stream.configuration);
+    if (!shortened) {
+        ALOGE("No settings for aptX Adaptive");
+        return {};
+    }
     const auto settings = aptx_adaptive::restore(*shortened);
     const auto getDelay = [&settings](size_t i) { return static_cast<int8_t>(settings[i] ^ 0x80); };
 
     AptxAdaptiveConfiguration aptx;
     aptx.sampleRateHz = aptx_adaptive::getSampleRate(*shortened);
+    ALOGI("Session with aptX Adaptive, %d Hz", aptx.sampleRateHz);
     aptx.channelMode = AptxAdaptiveChannelMode::JOINT_STEREO;
     aptx.bitsPerSample = 24;
     aptx.aptxMode = AptxMode::HIGH_QUALITY;
@@ -167,6 +201,7 @@ class Provider : public BnBluetoothAudioProvider {
             const auto offered = toDescription(remote.capabilities);
             const auto settings = offered ? aptx_adaptive::choose(*offered) : std::nullopt;
             if (!settings) continue;
+            saveSettings(*settings);
 
             A2dpConfiguration configuration;
             configuration.remoteSeid = remote.seid;
