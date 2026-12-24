@@ -39,8 +39,8 @@ Miracast shows the screen on a TV.
 With a SIM, LTE data and 5G work. VoLTE calls work in both directions, on the
 earpiece, the speaker and a Bluetooth headset, and so do mute, hold and mobile
 data during a call. SMS work as well. Calls over Wi-Fi work if the Wi-Fi has
-IPv4. The call volume has stock's 8 steps. A microSD card mounts, a USB keyboard
-and mouse work, and NFC reads tags.
+IPv4. The call volume has stock's 8 steps. GPS finds the position. A microSD
+card mounts, a USB keyboard and mouse work, and NFC reads tags.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
@@ -60,8 +60,9 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 ### Not tested yet
 
-- Night mode in other camera apps, through Sony's camera extension library.
-- A GPS fix, NFC with a payment terminal and eSIM.
+- The compass after a calibration. Its first test, right after a restart, was off
+  by about 45 degrees.
+- NFC with a payment terminal and eSIM.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
 - The SIM PIN cache (see SELinux below).
@@ -69,6 +70,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   control HAL may install one, and only with the Updater: recovery has its own
   copy of the HAL, which has not switched slots yet (see [below](#firmware)).
 - The other variants, XQ-GE44 and XQ-GE74.
+
+### Does not work yet
+
+- Night mode in other camera apps, through Sony's camera extension library. The
+  app gets a single unprocessed frame. The cause is in the library.
 
 ### What has been checked
 
