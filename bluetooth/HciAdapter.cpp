@@ -40,6 +40,8 @@ constexpr std::string_view kService = "android.hardware.bluetooth.IBluetoothHci/
 constexpr char kAudioAdapterReady[] = "vendor.qcom.bluetooth.audio_adapter.ready";
 // Turns aptX Adaptive off
 constexpr char kEnabled[] = "persist.vendor.bluetooth.aptx_adaptive.enabled";
+// Read by stock's stack, but not set there. See HciTranslator.h.
+constexpr char kFastRadioMode[] = "persist.vendor.qcom.bluetooth.qhs_support";
 
 // What the HAL sends to the stack. It has the binder of the stack's own
 // callbacks, so that the HAL still notices when the stack dies.
@@ -112,7 +114,8 @@ class HciAdapter : public BnBluetoothHci {
 
         std::shared_ptr<HciTranslator> translator;
         if (enabled && ready && callbacks != nullptr) {
-            translator = std::make_shared<HciTranslator>();
+            translator = std::make_shared<HciTranslator>(
+                    property_get_int32(kFastRadioMode, HciTranslator::kControllerDecides));
         }
         {
             std::lock_guard lock(mLock);

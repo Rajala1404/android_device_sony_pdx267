@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <mutex>
 #include <optional>
@@ -18,6 +19,13 @@
 class HciTranslator {
   public:
     using Packet = std::vector<uint8_t>;
+
+    // The setting of stock's stack for the fast radio mode (QHS): a mask whose
+    // bit 0 allows it for classic Bluetooth, or this if the controller decides
+    static constexpr int kControllerDecides = 0xFF;
+
+    explicit HciTranslator(int fastRadioMode = kControllerDecides)
+        : mFastRadioMode(fastRadioMode) {}
 
     // What to do instead of passing on an event
     struct Event {
@@ -36,16 +44,17 @@ class HciTranslator {
 
   private:
     std::optional<Event> commandComplete(const Packet& packet);
-    Event addCommand(const Packet& command, const Packet& answer);
+    Event addCommands(std::deque<Packet> commands, const Packet& answer);
 
+    const int mFastRadioMode;
     std::mutex mLock;
     // The controller reports the connection quality like in version 1.03.
     bool mOldQualityReport = false;
     // What the next answers from the controller have to be translated to
     uint8_t mOffloadCommand = 0;
     bool mQualityReportCommand = false;
-    // A command that we added, and what the stack gets once that is answered
-    uint16_t mAddedCommand = 0;
+    // Commands that we added, and what the stack gets once they are answered
+    std::deque<Packet> mAddedCommands;
     Packet mHeldAnswer;
     // By connection
     std::map<uint16_t, Packet> mIncomplete;

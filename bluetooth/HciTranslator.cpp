@@ -46,6 +46,7 @@ constexpr uint8_t kQualcommStart = 0x0A;
 constexpr uint8_t kQualcommStop = 0x05;
 constexpr uint8_t kQualcommSetMode = 0x13;
 constexpr uint16_t kQualcommLink = 0xFC51;
+constexpr uint8_t kQualcommSetFastMode = 0x01;
 constexpr uint8_t kQualcommSetReports = 0x0F;
 
 constexpr uint8_t kQualcommLinkEvent = 0x51;
@@ -213,7 +214,8 @@ std::optional<Packet> startAptxAdaptive(const Packet& packet) {
     const auto settings = aptx_adaptive::restore(shortened);
 
     constexpr uint8_t kAptxAdaptive = 0x0A;
-    const uint8_t rate = aptx_adaptive::getSampleRate(shortened) == 44100 ? 0x01 : 0x02;
+    const uint32_t sampleRate = aptx_adaptive::getSampleRate(shortened);
+    const uint8_t rate = sampleRate == 44100 ? 0x01 : 0x02;
     constexpr uint16_t kMediaHeaderSize = 12;
     const uint16_t mtu = get16(packet, 9) + kMediaHeaderSize;
     // The same bytes that stock sends, also where their meaning is not known
@@ -231,6 +233,8 @@ std::optional<Packet> startAptxAdaptive(const Packet& packet) {
     command.insert(command.end(), settings.begin(), settings.end());
     command.push_back(0x00);
     command[2] = command.size() - 3;
+    ALOGI("Starting aptX Adaptive with %u Hz on connection 0x%03x", sampleRate,
+          get16(packet, 4) & 0x0FFF);
     return command;
 }
 
@@ -268,10 +272,10 @@ std::optional<Packet> HciTranslator::command(const Packet& packet) {
 
 // The stack waits for the answer to its command, so there is never another one
 // on the way.
-HciTranslator::Event HciTranslator::addCommand(const Packet& command, const Packet& answer) {
-    mAddedCommand = get16(command, 0);
+HciTranslator::Event HciTranslator::addCommands(std::deque<Packet> commands, const Packet& answer) {
+    mAddedCommands = std::move(commands);
     mHeldAnswer = answer;
-    return Event{.command = command};
+    return Event{.command = mAddedCommands.front()};
 }
 
 std::optional<HciTranslator::Event> HciTranslator::commandComplete(const Packet& packet) {
@@ -293,11 +297,19 @@ std::optional<HciTranslator::Event> HciTranslator::commandComplete(const Packet&
             capabilities[kOffloadV2] = 1;
             capabilities[1] = capabilities.size() - 2;
 
-            // Lossless audio needs a fast radio mode, which the controller uses
-            // on its own. Let it report that, for the log.
-            return addCommand(makeCommand(kQualcommLink, {kQualcommSetReports, 0x4A, 0x02, 0x00,
-                                                          0x00, 0x00, 0x00, 0x00, 0x00}),
-                              capabilities);
+            // Lossless audio needs a fast radio mode. Like on stock, the
+            // controller decides about it unless there is a setting. Let it
+            // report the mode, for the log.
+            std::deque<Packet> commands;
+            if (mFastRadioMode != kControllerDecides) {
+                constexpr uint8_t kClassic = 0x00;
+                const uint8_t mode = mFastRadioMode & 1 ? 0x03 : 0x04;
+                commands.push_back(
+                        makeCommand(kQualcommLink, {kQualcommSetFastMode, kClassic, mode}));
+            }
+            commands.push_back(makeCommand(kQualcommLink, {kQualcommSetReports, 0x4A, 0x02, 0x00,
+                                                           0x00, 0x00, 0x00, 0x00, 0x00}));
+            return addCommands(std::move(commands), capabilities);
         }
         case kQualcommOffload: {
             if (mOffloadCommand == 0) return {};
@@ -310,9 +322,9 @@ std::optional<HciTranslator::Event> HciTranslator::commandComplete(const Packet&
                 return Event{.event = answer};
             }
             // High quality, and not low latency
-            return addCommand(makeCommand(kQualcommOffload,
-                                          {kQualcommSetMode, 0x01, 0x05, 0x02, 0x00, 0x10}),
-                              answer);
+            return addCommands({makeCommand(kQualcommOffload,
+                                            {kQualcommSetMode, 0x01, 0x05, 0x02, 0x00, 0x10})},
+                               answer);
         }
         case kQualityReport: {
             constexpr size_t kAnswerSize = 18;
@@ -335,11 +347,17 @@ std::optional<HciTranslator::Event> HciTranslator::event(const Packet& packet) {
     std::lock_guard lock(mLock);
     if (packet[0] == kCommandComplete || packet[0] == kCommandStatus) {
         const size_t opcode = packet[0] == kCommandComplete ? 3 : 4;
+        const size_t status = packet[0] == kCommandComplete ? 5 : 2;
         if (packet.size() < opcode + 2) return {};
-        if (mAddedCommand != 0 && get16(packet, opcode) == mAddedCommand) {
-            // The stack goes on, whatever the controller says to our command. It
-            // may send as many as the controller takes now.
-            mAddedCommand = 0;
+        if (!mAddedCommands.empty() && get16(packet, opcode) == get16(mAddedCommands.front(), 0)) {
+            // Go on, whatever the controller says to our command.
+            if (packet.size() <= status || packet[status] != kSuccess) {
+                ALOGW("The controller refuses command 0x%04x 0x%02x", get16(packet, opcode),
+                      mAddedCommands.front()[3]);
+            }
+            mAddedCommands.pop_front();
+            if (!mAddedCommands.empty()) return Event{.command = mAddedCommands.front()};
+            // The stack may send as many commands as the controller takes now.
             mHeldAnswer[2] = packet[opcode - 1];
             return Event{.event = std::exchange(mHeldAnswer, {})};
         }
