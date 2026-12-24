@@ -204,6 +204,19 @@ blob_fixups: blob_fixups_user_type = {
         .binary_regex_replace(b'DEBUG_LEVEL = 3', b'DEBUG_LEVEL = 2'),
     'vendor/etc/init/init_thermal-engine-v2.rc': blob_fixup()
         .regex_replace(r'(service thermal-engine .*\n)', r'\1\tdisabled\n'),
+    # It downloads data for GPS from Qualcomm. LineageOS sets this property from
+    # "Use assisted GPS" in the location settings, which is off by default.
+    'vendor/etc/init/xtra-daemon.rc': blob_fixup()
+        .regex_replace(
+            r'(service xtra-daemon .*\n(?:[ \t]+.*\n)*)',
+            r'\1    disabled\n'
+            r'\n'
+            r'on property:persist.sys.xtra-daemon.enabled=true\n'
+            r'    start xtra-daemon\n'
+            r'\n'
+            r'on property:persist.sys.xtra-daemon.enabled=false\n'
+            r'    stop xtra-daemon\n',
+        ),
     (
         'vendor/etc/media_codecs_canoe_sku1.xml',
         'vendor/etc/media_codecs_canoe_sku2.xml',

@@ -388,6 +388,12 @@ the log shows that they work.
   OTA's payload manifest. Before the first OTA, they also matched the slot the
   test phone ran, while 37 differed in the other slot, which that OTA then
   wrote and the phone booted from.
+- GPS data from Qualcomm: stock's `xtra-daemon` downloads satellite data and the
+  time from `xtracloud.net`. Its requests contain the phone's model and a fixed
+  ID of the phone. LineageOS switches it with "Use assisted GPS" in the location
+  settings, which is off by default. Stock's start rule does not know that
+  switch, so `extract-files.py` changes the rule. While the switch is off, the
+  first position takes longer.
 
 ## Kernel
 
