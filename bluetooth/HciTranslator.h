@@ -12,6 +12,8 @@
 #include <optional>
 #include <vector>
 
+#include "AptxAdaptive.h"
+
 // The Bluetooth stack only takes codecs from the audio HAL if the controller
 // has version 1.04 of Android's HCI requirements, which starts them. The one in
 // this phone has version 1.03, and starts aptX Adaptive with a command of
@@ -45,6 +47,7 @@ class HciTranslator {
   private:
     std::optional<Event> commandComplete(const Packet& packet);
     Event addCommands(std::deque<Packet> commands, const Packet& answer);
+    std::optional<Packet> shorten(const Packet& packet);
 
     const int mFastRadioMode;
     std::mutex mLock;
@@ -58,4 +61,8 @@ class HciTranslator {
     Packet mHeldAnswer;
     // By connection
     std::map<uint16_t, Packet> mIncomplete;
+    // Settings that the other device chose, as the stack knows them and in full.
+    // The other device may ask for them.
+    aptx_adaptive::ShortDescription mChosen = {};
+    aptx_adaptive::Description mChosenInFull = {};
 };

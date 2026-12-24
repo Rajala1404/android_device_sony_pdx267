@@ -6,6 +6,7 @@
 #include "AptxAdaptive.h"
 
 #include <algorithm>
+#include <bit>
 
 namespace aptx_adaptive {
 namespace {
@@ -30,6 +31,7 @@ constexpr uint8_t kRate44100 = 0x40;
 constexpr uint8_t kRate48000 = 0x10;
 constexpr uint8_t kStereo = 0x02;
 constexpr uint8_t kJointStereo = 0x08;
+constexpr uint8_t kChannelModes = 0x3F;
 
 // Set in the features of headphones that can do lossless audio
 constexpr uint8_t kLossless = 0x80;
@@ -53,9 +55,9 @@ std::optional<ShortDescription> shorten(const Description& description, bool cho
                 shortened.begin() + kVersion);
     if (shortened[kVersion] & kChosen) return {};
 
-    // choose() replaces the rest of what a device offers, except for the first
-    // version, which has no such part
-    if ((chosen || shortened[kVersion] == 0) && restore(shortened) != description) return {};
+    // choose() replaces the rest, except for the first version, which has no such
+    // part
+    if (shortened[kVersion] == 0 && restore(shortened) != description) return {};
 
     if (chosen) shortened[kVersion] |= kChosen;
     return shortened;
@@ -76,19 +78,19 @@ Description restore(const ShortDescription& shortened) {
 
 std::optional<ShortDescription> choose(const ShortDescription& offered) {
     ShortDescription settings = offered;
+    settings[kVersion] &= ~kChosen;
 
-    if (offered[kVersion] & kChosen) {
-        if (offered[kRate] != kRate44100 && offered[kRate] != kRate48000) return {};
-        if (offered[kChannels] != kStereo && offered[kChannels] != kJointStereo) return {};
-        settings[kVersion] &= ~kChosen;
-        return settings;
-    }
+    // Settings that the other device chose get the same treatment, but have to
+    // name one channel mode.
+    const uint8_t channels = offered[kChannels] & kChannelModes;
+    if ((offered[kVersion] & kChosen) && std::popcount(channels) != 1) return {};
 
     // Lossless audio has 44.1 kHz. The encoder uses it while the connection is
     // good enough, as the controller tells it. Otherwise, stock only takes
     // 44.1 kHz from headphones with the first version that have no 48 kHz.
-    const bool lossless = offered[kVersion] == 1 && (offered[kFeatures] & kLossless);
-    const bool no48000 = offered[kVersion] == 0 && !(offered[kRate] & kRate48000);
+    const uint8_t version = settings[kVersion];
+    const bool lossless = version == 1 && (offered[kFeatures] & kLossless);
+    const bool no48000 = version == 0 && !(offered[kRate] & kRate48000);
     if ((lossless || no48000) && (offered[kRate] & kRate44100)) {
         settings[kRate] = kRate44100;
     } else if (offered[kRate] & kRate48000) {
@@ -97,15 +99,15 @@ std::optional<ShortDescription> choose(const ShortDescription& offered) {
         return {};
     }
 
-    if (offered[kChannels] & kStereo) {
+    if (channels & kStereo) {
         settings[kChannels] = kStereo;
-    } else if (offered[kChannels] & kJointStereo) {
+    } else if (channels & kJointStereo) {
         settings[kChannels] = kJointStereo;
     } else {
         return {};
     }
 
-    if (offered[kVersion] > 0) {
+    if (version > 0) {
         settings[kVersion] = kCapabilities[kVersion];
         std::copy_n(kCapabilities.begin() + kDelays, kDelaysSize, settings.begin() + kDelays);
         // As stock does it, whatever the bits stand for

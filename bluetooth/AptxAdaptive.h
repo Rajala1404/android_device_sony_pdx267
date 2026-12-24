@@ -27,12 +27,13 @@ using ShortDescription = std::array<uint8_t, kShortSize>;
 // What this phone offers
 extern const ShortDescription kCapabilities;
 
-// Returns nothing for a description that restore() would not bring back.
 // `chosen` tells the settings that the other device chose from what it can do.
+// Returns nothing if the part that would be left out could matter.
 std::optional<ShortDescription> shorten(const Description& description, bool chosen);
+// Fills in stock's values for the part that was left out.
 Description restore(const ShortDescription& shortened);
 
-// Returns the settings for a device that offers this, like stock chooses them.
+// Returns the settings for a device that offers or chose this, like stock.
 std::optional<ShortDescription> choose(const ShortDescription& offered);
 
 uint32_t getSampleRate(const ShortDescription& settings);

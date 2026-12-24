@@ -174,31 +174,6 @@ Packet replaceDescription(const Packet& packet, size_t position, size_t oldSize,
     return result;
 }
 
-std::optional<Packet> shorten(const Packet& packet) {
-    const auto services = findServices(packet);
-    if (!services) return {};
-    const auto position = findDescription(packet, services->position, aptx_adaptive::kSize);
-    if (!position) return {};
-    aptx_adaptive::Description description;
-    std::copy_n(packet.begin() + *position, description.size(), description.begin());
-    const auto shortened = aptx_adaptive::shorten(description, services->chosen);
-    ALOGI("The other device %s aptX Adaptive: %s%s", services->chosen ? "chose" : "offers",
-          toString(description).c_str(), shortened ? "" : "(unknown)");
-    if (!shortened) return {};
-    return replaceDescription(packet, *position, description.size(), *shortened);
-}
-
-std::optional<Packet> restore(const Packet& packet) {
-    const auto services = findServices(packet);
-    if (!services) return {};
-    const auto position = findDescription(packet, services->position, aptx_adaptive::kShortSize);
-    if (!position) return {};
-    aptx_adaptive::ShortDescription shortened;
-    std::copy_n(packet.begin() + *position, shortened.size(), shortened.begin());
-    return replaceDescription(packet, *position, shortened.size(),
-                              aptx_adaptive::restore(shortened));
-}
-
 }  // namespace data
 
 // Android's command only names the connection. What the codec needs is in the
@@ -405,8 +380,38 @@ std::optional<HciTranslator::Event> HciTranslator::event(const Packet& packet) {
     }
 }
 
+// Shortens a description of aptX Adaptive for the stack.
+std::optional<Packet> HciTranslator::shorten(const Packet& packet) {
+    const auto services = data::findServices(packet);
+    if (!services) return {};
+    aptx_adaptive::Description description;
+    const auto position = data::findDescription(packet, services->position, description.size());
+    if (!position) return {};
+    std::copy_n(packet.begin() + *position, description.size(), description.begin());
+    const auto shortened = aptx_adaptive::shorten(description, services->chosen);
+    ALOGI("The other device %s aptX Adaptive: %s%s", services->chosen ? "chose" : "offers",
+          data::toString(description).c_str(), shortened ? "" : "(unknown)");
+    if (!shortened) return {};
+    if (services->chosen) {
+        mChosen = *shortened;
+        mChosenInFull = description;
+    }
+    return data::replaceDescription(packet, *position, description.size(), *shortened);
+}
+
 std::optional<Packet> HciTranslator::dataToController(const Packet& packet) {
-    return data::restore(packet);
+    const auto services = data::findServices(packet);
+    if (!services) return {};
+    aptx_adaptive::ShortDescription shortened;
+    const auto position = data::findDescription(packet, services->position, shortened.size());
+    if (!position) return {};
+    std::copy_n(packet.begin() + *position, shortened.size(), shortened.begin());
+
+    std::lock_guard lock(mLock);
+    // Nothing that this phone offers or chose looks like mChosen.
+    const auto description =
+            shortened == mChosen ? mChosenInFull : aptx_adaptive::restore(shortened);
+    return data::replaceDescription(packet, *position, shortened.size(), description);
 }
 
 std::optional<std::vector<Packet>> HciTranslator::dataFromController(const Packet& packet) {
@@ -423,7 +428,7 @@ std::optional<std::vector<Packet>> HciTranslator::dataFromController(const Packe
         if (whole.size() < data::completeSize(whole)) return std::vector<Packet>{};
 
         std::vector<Packet> packets;
-        packets.push_back(data::shorten(whole).value_or(whole));
+        packets.push_back(shorten(whole).value_or(whole));
         mIncomplete.erase(incomplete);
         return packets;
     }
@@ -440,7 +445,7 @@ std::optional<std::vector<Packet>> HciTranslator::dataFromController(const Packe
         return packets;
     }
 
-    const auto shortened = data::shorten(packet);
+    const auto shortened = shorten(packet);
     if (packets.empty() && !shortened) return {};
     packets.push_back(shortened.value_or(packet));
     return packets;
