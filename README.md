@@ -77,8 +77,12 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 ### Does not work properly yet
 
-- The compass was off by 20 to 45 degrees in two tests, and the sensor firmware
-  rates its calibration as poor. The cause is still open.
+- After a reboot, the compass is off by up to 35 degrees, depending on the
+  direction, until the sensor firmware has calibrated it. Turning the phone in a
+  figure eight for 25 seconds indoors was not enough. After an hour of use, the
+  compass was within 3 degrees of what the raw sensor values say. The firmware
+  stores the calibration of the gyroscope, but no log shows a stored one of the
+  compass, not even at the first start after stock.
 
 ### What has been checked
 
