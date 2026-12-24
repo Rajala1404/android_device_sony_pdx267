@@ -35,13 +35,17 @@ apps can take night photos (tested with Open Camera's X-Night). Battery cycle
 count, capacity and first use date are reported, and the cycle count increases.
 The phone charges wirelessly, and charges other phones with Battery Share, also
 after they have been lifted off and put back. The charging limit works, and
-Miracast shows the screen on a TV.
+Miracast shows the screen on a TV. So does an HDMI adapter on the USB port, with
+sound, as a copy or as a second desktop, which needs a mouse.
 
 With a SIM, LTE data and 5G work. VoLTE calls work in both directions, on the
 earpiece, the speaker and a Bluetooth headset, and so do mute, hold and mobile
 data during a call. SMS work as well. Calls over Wi-Fi work if the Wi-Fi has
-IPv4. The call volume has stock's 8 steps. GPS finds the position. A microSD
-card mounts, a USB keyboard and mouse work, and NFC reads tags.
+IPv4. The call volume has stock's 8 steps. GPS finds the position. The compass
+has to be calibrated once, by using it for a while and turning the phone in all
+directions, away from metal. The sensor firmware then keeps the calibration over
+a reboot. A microSD card mounts, a USB keyboard and mouse work, and NFC reads
+tags.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
@@ -63,13 +67,15 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 - aptX Adaptive and aptX Lossless (see [below](#what-works-and-what-it-needed)).
   In an emulator, LineageOS' Bluetooth stack, stock's audio HAL and the adapters
-  in this tree agree on them and send the Bluetooth chip stock's commands. Only
-  the phone can show whether the chip then uses the fast radio mode that
-  lossless audio needs.
+  in this tree agree on them and send the Bluetooth chip stock's commands. On
+  the phone, the chip used the fast radio mode that lossless audio needs, but
+  the adapters still refused what the headphones chose. That is fixed, but not
+  tested again yet.
 - NFC with a payment terminal and eSIM.
-- USB drives, and displays over USB-C.
+- USB drives.
 - Satellite messaging.
-- The SIM PIN cache (see SELinux below).
+- Whether the SIM is unlocked again after the phone restarted unexpectedly (see
+  SELinux below). The PIN is saved.
 - An OTA with newer firmware. Only a build that already has the tree's own boot
   control HAL may install one, and only with the Updater: recovery has its own
   copy of the HAL, which has not switched slots yet (see [below](#firmware)).
@@ -77,12 +83,9 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 ### Does not work properly yet
 
-- After a reboot, the compass is off by up to 35 degrees, depending on the
-  direction, until the sensor firmware has calibrated it. Turning the phone in a
-  figure eight for 25 seconds indoors was not enough. After an hour of use, the
-  compass was within 3 degrees of what the raw sensor values say. The firmware
-  stores the calibration of the gyroscope, but no log shows a stored one of the
-  compass, not even at the first start after stock.
+- HDCP on displays over USB-C: its keys fail their check in the TEE
+  (`hdcp1_verify failed`). The cause is not known. The TEE lacks other keys as
+  well (see [Notes](#notes)).
 
 ### What has been checked
 
@@ -197,8 +200,10 @@ the log shows that they work.
   stock's commands. `extract-files.py` connects them to the two HALs. The stack
   only asks the audio HAL for a codec with the flag
   `a2dp_offload_user_codec_selection`, which `bluetooth/release` sets for this
-  phone. As on stock, headphones that also have LDAC use that. Settings do not
-  show the codec's name; `dumpsys bluetooth_manager` does. To turn it off, set
+  phone. The stack does not tell the audio HAL the codec's settings either, so
+  the first adapter keeps them in a property. As on stock, headphones that also
+  have LDAC use that. Settings do not show the codec's name;
+  `dumpsys bluetooth_manager` does. To turn it off, set
   `persist.vendor.bluetooth.aptx_adaptive.enabled` to `false` as root, and then
   Bluetooth off and on.
 - aptX Lossless is a part of aptX Adaptive. With headphones that have it, the
