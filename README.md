@@ -394,6 +394,11 @@ the log shows that they work.
   settings, which is off by default. Stock's start rule does not know that
   switch, so `extract-files.py` changes the rule. While the switch is off, the
   first position takes longer.
+- QCC, Qualcomm's data collection: the tree leaves out the collector
+  (`qcc-vendor`) and the app that uploads to Qualcomm. Android skipped that app
+  before as well, because its manifest asks for a property that this phone does
+  not set. Stock's GPS and audio libraries link QCC's client libraries, and the
+  common compatibility matrix asks for its system service, so these stay.
 
 ## Kernel
 
