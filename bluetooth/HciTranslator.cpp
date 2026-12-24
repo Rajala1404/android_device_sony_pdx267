@@ -45,6 +45,10 @@ constexpr uint16_t kQualcommOffload = 0xFC0A;
 constexpr uint8_t kQualcommStart = 0x0A;
 constexpr uint8_t kQualcommStop = 0x05;
 constexpr uint8_t kQualcommSetMode = 0x13;
+constexpr uint16_t kQualcommLink = 0xFC51;
+constexpr uint8_t kQualcommSetReports = 0x0F;
+
+constexpr uint8_t kQualcommLinkEvent = 0x51;
 
 constexpr uint16_t kVersion103 = 0x0103;
 constexpr uint16_t kVersion104 = 0x0104;
@@ -209,14 +213,14 @@ std::optional<Packet> startAptxAdaptive(const Packet& packet) {
     const auto settings = aptx_adaptive::restore(shortened);
 
     constexpr uint8_t kAptxAdaptive = 0x0A;
-    constexpr uint8_t k48000Hz = 0x02;
+    const uint8_t rate = aptx_adaptive::getSampleRate(shortened) == 44100 ? 0x01 : 0x02;
     constexpr uint16_t kMediaHeaderSize = 12;
     const uint16_t mtu = get16(packet, 9) + kMediaHeaderSize;
     // The same bytes that stock sends, also where their meaning is not known
     Packet command = makeCommand(
             kQualcommOffload,
             {kQualcommStart, kAptxAdaptive, 0x00, kAptxAdaptive, 0x00, 0x00, 0x00,
-             /* copy protection */ packet[11], 0x02, k48000Hz, 0x00,
+             /* copy protection */ packet[11], 0x02, rate, 0x00,
              /* connection */ packet[4], packet[5], /* channel */ packet[6], packet[7],
              static_cast<uint8_t>(mtu), static_cast<uint8_t>(mtu >> 8), 0x01, 0x00, 0x00, 0x96,
              0x00});
@@ -288,7 +292,12 @@ std::optional<HciTranslator::Event> HciTranslator::commandComplete(const Packet&
             if (capabilities.size() == kOffloadV2) capabilities.push_back(0);
             capabilities[kOffloadV2] = 1;
             capabilities[1] = capabilities.size() - 2;
-            return Event{.event = capabilities};
+
+            // Lossless audio needs a fast radio mode, which the controller uses
+            // on its own. Let it report that, for the log.
+            return addCommand(makeCommand(kQualcommLink, {kQualcommSetReports, 0x4A, 0x02, 0x00,
+                                                          0x00, 0x00, 0x00, 0x00, 0x00}),
+                              capabilities);
         }
         case kQualcommOffload: {
             if (mOffloadCommand == 0) return {};
@@ -351,6 +360,16 @@ std::optional<HciTranslator::Event> HciTranslator::event(const Packet& packet) {
             if (packet.size() >= 5) mIncomplete.erase(get16(packet, 3) & 0x0FFF);
             return {};
         case kVendorEvent: {
+            if (packet[2] == kQualcommLinkEvent) {
+                constexpr uint8_t kRadioMode = 0x01;
+                if (packet.size() >= 8 && packet[3] == kRadioMode) {
+                    const bool fast = packet[4] == kSuccess && packet[7] == 0x01;
+                    ALOGI("Fast radio mode (QHS) of connection 0x%03x: %s, status 0x%02x",
+                          get16(packet, 5) & 0x0FFF, fast ? "on" : "off", packet[4]);
+                }
+                return Event{};  // The stack does not know these.
+            }
+
             // Version 1.04 added six bytes to what these reports have in common.
             constexpr uint8_t kQualityReportEvent = 0x58;
             constexpr std::array<uint8_t, 6> kReports = {0x01, 0x02, 0x03, 0x04, 0x07, 0x08};

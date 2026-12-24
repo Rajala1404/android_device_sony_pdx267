@@ -55,8 +55,9 @@ CodecInfo getCodecInfo() {
     a2dp.capabilities.assign(aptx_adaptive::kCapabilities.begin(),
                              aptx_adaptive::kCapabilities.end());
     a2dp.channelMode = {ChannelMode::STEREO};
-    a2dp.samplingFrequencyHz = {48000};
+    a2dp.samplingFrequencyHz = {44100, 48000};
     a2dp.bitdepth = {24};
+    a2dp.lossless = true;
 
     CodecInfo info;
     info.id = getCodecId();
@@ -76,7 +77,7 @@ std::optional<aptx_adaptive::ShortDescription> toDescription(const std::vector<u
 CodecParameters toParameters(const aptx_adaptive::ShortDescription& settings) {
     CodecParameters parameters;
     parameters.channelMode = ChannelMode::STEREO;
-    parameters.samplingFrequencyHz = 48000;
+    parameters.samplingFrequencyHz = aptx_adaptive::getSampleRate(settings);
     parameters.bitdepth = 24;
     // The stack passes this on to the controller. See HciTranslator.cpp.
     for (int i = 0; i < 32; i += 8) {
@@ -99,7 +100,7 @@ std::optional<AudioConfiguration> toOldFormat(const A2dpStreamConfiguration& str
     const auto getDelay = [&settings](size_t i) { return static_cast<int8_t>(settings[i] ^ 0x80); };
 
     AptxAdaptiveConfiguration aptx;
-    aptx.sampleRateHz = 48000;
+    aptx.sampleRateHz = aptx_adaptive::getSampleRate(*shortened);
     aptx.channelMode = AptxAdaptiveChannelMode::JOINT_STEREO;
     aptx.bitsPerSample = 24;
     aptx.aptxMode = AptxMode::HIGH_QUALITY;

@@ -26,20 +26,24 @@ constexpr size_t kFullVersion = 9;
 constexpr size_t kFullFeatures = 10;
 constexpr size_t kFullSetups = 14;
 
+constexpr uint8_t kRate44100 = 0x40;
 constexpr uint8_t kRate48000 = 0x10;
 constexpr uint8_t kStereo = 0x02;
 constexpr uint8_t kJointStereo = 0x08;
+
+// Set in the features of headphones that can do lossless audio
+constexpr uint8_t kLossless = 0x80;
 
 // Set in the version of settings that the other device chose
 constexpr uint8_t kChosen = 0x80;
 
 }  // namespace
 
-// The same as stock, without its other sample rates. It only uses them if the
-// headphones have no 48 kHz, or for lossless audio. That needs a faster radio
-// mode, which the Bluetooth stack does not know.
+// The same as stock, without 96 kHz. Stock only uses that if the user or the
+// headphones want it.
 const ShortDescription kCapabilities = {
-        kRate48000, kStereo | kJointStereo, 0x50, 0x64, 0x64, 0x64, 0x01, 0x17, 0x00, 0x00, 0x0F,
+        kRate44100 | kRate48000, kStereo | kJointStereo,
+        0x50, 0x64, 0x64, 0x64, 0x01, 0x17, 0x00, 0x00, 0x0F,
 };
 
 std::optional<ShortDescription> shorten(const Description& description, bool chosen) {
@@ -74,14 +78,24 @@ std::optional<ShortDescription> choose(const ShortDescription& offered) {
     ShortDescription settings = offered;
 
     if (offered[kVersion] & kChosen) {
-        if (offered[kRate] != kRate48000) return {};
+        if (offered[kRate] != kRate44100 && offered[kRate] != kRate48000) return {};
         if (offered[kChannels] != kStereo && offered[kChannels] != kJointStereo) return {};
         settings[kVersion] &= ~kChosen;
         return settings;
     }
 
-    if (!(offered[kRate] & kRate48000)) return {};
-    settings[kRate] = kRate48000;
+    // Lossless audio has 44.1 kHz. The encoder uses it while the connection is
+    // good enough, as the controller tells it. Otherwise, stock only takes
+    // 44.1 kHz from headphones with the first version that have no 48 kHz.
+    const bool lossless = offered[kVersion] == 1 && (offered[kFeatures] & kLossless);
+    const bool no48000 = offered[kVersion] == 0 && !(offered[kRate] & kRate48000);
+    if ((lossless || no48000) && (offered[kRate] & kRate44100)) {
+        settings[kRate] = kRate44100;
+    } else if (offered[kRate] & kRate48000) {
+        settings[kRate] = kRate48000;
+    } else {
+        return {};
+    }
 
     if (offered[kChannels] & kStereo) {
         settings[kChannels] = kStereo;
@@ -98,6 +112,10 @@ std::optional<ShortDescription> choose(const ShortDescription& offered) {
         settings[kFeatures] = (offered[kFeatures] & ~0x08) | 0x10;
     }
     return settings;
+}
+
+uint32_t getSampleRate(const ShortDescription& settings) {
+    return settings[kRate] == kRate44100 ? 44100 : 48000;
 }
 
 }  // namespace aptx_adaptive

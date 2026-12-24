@@ -35,4 +35,6 @@ Description restore(const ShortDescription& shortened);
 // Returns the settings for a device that offers this, like stock chooses them.
 std::optional<ShortDescription> choose(const ShortDescription& offered);
 
+uint32_t getSampleRate(const ShortDescription& settings);
+
 }  // namespace aptx_adaptive
