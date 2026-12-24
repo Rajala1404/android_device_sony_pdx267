@@ -30,7 +30,8 @@ The stock camera app takes photos and records videos with every camera, and the
 videos play with the right colors. They open and close smoothly and with the
 same colors. AI camera, object tracking, automatic framing, 48 MP photos, bokeh
 photos and videos, slow motion and 4K video at 120 fps work, and the latter
-plays without stutter. Photos also work with a locked bootloader. Battery cycle
+plays without stutter. Photos also work with a locked bootloader. Other camera
+apps can take night photos (tested with Open Camera's X-Night). Battery cycle
 count, capacity and first use date are reported, and the cycle count increases.
 The phone charges wirelessly, and charges other phones with Battery Share, also
 after they have been lifted off and put back. The charging limit works, and
@@ -60,8 +61,6 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 ### Not tested yet
 
-- The compass after a calibration. Its first test, right after a restart, was off
-  by about 45 degrees.
 - NFC with a payment terminal and eSIM.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
@@ -71,10 +70,10 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
   copy of the HAL, which has not switched slots yet (see [below](#firmware)).
 - The other variants, XQ-GE44 and XQ-GE74.
 
-### Does not work yet
+### Does not work properly yet
 
-- Night mode in other camera apps, through Sony's camera extension library. The
-  app gets a single unprocessed frame. The cause is in the library.
+- The compass was off by 20 to 45 degrees in two tests, and the sensor firmware
+  rates its calibration as poor. The cause is still open.
 
 ### What has been checked
 
@@ -329,6 +328,11 @@ the log shows that they work.
   on that every time it started, until the phone was rebooted. `init.sony.rc`
   now stops it then, so that LineageOS starts it again. Restarting the composer
   by hand no longer ends in that loop.
+- Night mode in other camera apps: Sony's extension library asked for an
+  uncompressed picture, but the camera service only merges several frames for a
+  JPEG. The library also made the camera restart for every photo, and the
+  default settings of the app could switch the night mode off again. With the
+  patch, a photo consists of eight merged frames, as in Sony's camera app.
 - Wi-Fi calling: in a Wi-Fi with IPv4, the modem registers within 3 s and
   carries calls (tested in flight mode). It does not register in a Wi-Fi that
   only has IPv6, even with NAT64 and DNS64. The modem only asks for the IPv4
@@ -628,7 +632,9 @@ These parts run as stock blobs:
   rebuilt from source as `SomcCameraAppResTarget_Product`;
 - Sony's camera extension library (`com.sonymobile.camera.extensions_impl`).
   Other camera apps can use Sony's Night mode through it, by way of CameraX or
-  Camera2 extensions. It offers no other mode. Its JPEG encoder
+  Camera2 extensions. It offers no other mode.
+  `blob-patches/CameraExtensions.patch` corrects three mistakes in it, without
+  which the app only gets one unprocessed frame. Its JPEG encoder
   (`libencoderjpeg_jni`) is built from source;
 - the CS40L26 vibrator HAL. As on stock, Settings offers three intensity
   levels, so it shows sliders instead of switches (`SettingsResTarget_Product`);
