@@ -92,6 +92,14 @@ blob_fixups: blob_fixups_user_type = {
     # changes to stock's SurfaceFlinger. composer-shim translates them.
     'vendor/bin/hw/vendor.qti.hardware.display.composer-service': blob_fixup()
         .add_needed('libcomposer_luts_shim.so'),
+    # The adapters in bluetooth put aptX Adaptive between LineageOS' Bluetooth
+    # stack and these HALs. Both HALs register their service through them.
+    'vendor/bin/hw/android.hardware.bluetooth@aidl-service-qti': blob_fixup()
+        .add_needed('libbluetooth_hci_adapter.so'),
+    'vendor/lib64/hw/android.hardware.bluetooth.audio-impl-qti.so': blob_fixup()
+        .add_needed('libbluetooth_audio_adapter.so')
+        .clear_symbol_version('AServiceManager_addService')
+        .binary_regex_replace(b'AServiceManager_addService', b'AudioAdapter_addHalService'),
     # The stock effects and HAL keep stock's builds of these AOSP libraries,
     # which follow the Android 16 audio AIDL types and classes.
     (

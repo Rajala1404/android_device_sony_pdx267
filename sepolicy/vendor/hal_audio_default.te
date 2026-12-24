@@ -24,3 +24,6 @@ set_prop(hal_audio_default, vendor_360ra_prop)
 
 # Dolby
 hal_client_domain(hal_audio_default, hal_aidl_dms)
+
+# bluetooth/AudioAdapter.cpp tells the Bluetooth HAL that it is there.
+set_prop(hal_audio_default, vendor_bluetooth_prop)

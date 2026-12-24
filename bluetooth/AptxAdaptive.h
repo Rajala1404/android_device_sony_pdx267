@@ -1,0 +1,38 @@
+/*
+ * SPDX-FileCopyrightText: The LineageOS Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+
+// aptX Adaptive describes what a device can do, and what both devices agreed
+// on, with 34 bytes. The Bluetooth stack only has room for 11. While a
+// description passes the stack, it is shortened to what differs between devices.
+namespace aptx_adaptive {
+
+constexpr uint32_t kVendorId = 0xD7;
+constexpr uint16_t kCodecId = 0xAD;
+
+constexpr size_t kSize = 34;
+constexpr size_t kShortSize = 11;
+
+using Description = std::array<uint8_t, kSize>;
+using ShortDescription = std::array<uint8_t, kShortSize>;
+
+// What this phone offers
+extern const ShortDescription kCapabilities;
+
+// Returns nothing for a description that restore() would not bring back.
+// `chosen` tells the settings that the other device chose from what it can do.
+std::optional<ShortDescription> shorten(const Description& description, bool chosen);
+Description restore(const ShortDescription& shortened);
+
+// Returns the settings for a device that offers this, like stock chooses them.
+std::optional<ShortDescription> choose(const ShortDescription& offered);
+
+}  // namespace aptx_adaptive

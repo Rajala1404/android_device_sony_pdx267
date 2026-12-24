@@ -1,0 +1,37 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libbluetooth_audio_adapter",
+    srcs: [
+        "AptxAdaptive.cpp",
+        "AudioAdapter.cpp",
+    ],
+    cflags: ["-fvisibility=hidden"],
+    shared_libs: [
+        "android.hardware.bluetooth.audio-V5-ndk",
+        "libbinder_ndk",
+        "libcutils",
+        "liblog",
+    ],
+    vendor: true,
+}
+
+cc_library_shared {
+    name: "libbluetooth_hci_adapter",
+    srcs: [
+        "AptxAdaptive.cpp",
+        "HciAdapter.cpp",
+        "HciTranslator.cpp",
+    ],
+    cflags: ["-fvisibility=hidden"],
+    shared_libs: [
+        "android.hardware.bluetooth-V1-ndk",
+        "libbinder_ndk",
+        "libcutils",
+        "liblog",
+    ],
+    vendor: true,
+}

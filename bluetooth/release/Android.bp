@@ -1,0 +1,15 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+aconfig_value_set {
+    name: "aconfig_value_set-pdx267-cp2a",
+    values: ["aconfig-values-pdx267-cp2a-com.android.bluetooth.flags-all"],
+}
+
+aconfig_values {
+    name: "aconfig-values-pdx267-cp2a-com.android.bluetooth.flags-all",
+    package: "com.android.bluetooth.flags",
+    srcs: ["cp2a/com.android.bluetooth.flags/*_flag_values.textproto"],
+}

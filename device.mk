@@ -87,7 +87,12 @@ PRODUCT_PACKAGES += \
     android.hardware.bluetooth.audio-impl \
     lib_bt_aptx \
     lib_bt_ble \
-    lib_bt_bundle
+    lib_bt_bundle \
+    libbluetooth_audio_adapter \
+    libbluetooth_hci_adapter
+
+# Without this flag, the Bluetooth stack does not ask the audio HAL for a codec.
+PRODUCT_RELEASE_CONFIG_MAPS += $(LOCAL_PATH)/bluetooth/release/release_config_map.textproto
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
