@@ -216,6 +216,9 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace(r'\s*<hal format="aidl">\s*<name>vendor\.qti\.data\.dmapconsent</name>\s*<version>2</version>\s*<fqname>IService/default</fqname>\s*</hal>', ''),
     'vendor/etc/wifi/peach_v2/WCNSS_qcom_cfg.ini': blob_fixup()
         .regex_replace('gindoor_channel_support=0', 'gindoor_channel_support=1'),
+    # Sony's night mode for other camera apps returned a single unprocessed frame.
+    'vendor/framework/com.sonymobile.camera.extensions_impl.jar': blob_fixup()
+        .apktool_patch('blob-patches/CameraExtensions.patch'),
     'vendor/lib64/camera/components/com.qti.node.dewarp.so': blob_fixup()
         .replace_needed('android.hardware.graphics.allocator-V1-ndk.so', 'android.hardware.graphics.allocator-V2-ndk.so'),
     'vendor/lib64/libaudioserviceexampleimpl.so': blob_fixup()

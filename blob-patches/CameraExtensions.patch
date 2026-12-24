@@ -1,0 +1,204 @@
+CameraExtensions: Take real night photos for other camera apps
+
+Sony's night mode for other camera apps returned a single unprocessed frame:
+
+- The library asked for an uncompressed stream and made the JPEG itself. The
+  camera service only takes a real photo, which it merges from several frames,
+  for a JPEG stream. Use the way of "Ultra HDR" pictures for all JPEGs.
+- The default frame rate range of photos differs from the one of the preview,
+  so that the camera restarted for every photo and the photo was the first
+  frame, without exposure, focus and noise reduction. Use the same range, the
+  one of Sony's camera app.
+- The framework passes all settings of the app, also Sony's with their default
+  values. As their keys have another type than the library's, a request held
+  both, and the hash decided whether the night mode was on. Keep a setting only
+  once, and set the night mode last.
+- The camera service measures the light for the night mode in the preview.
+  Turn it on there as well, as Sony's camera app does.
+
+diff --git a/smali/androidx/camera/extensions/impl/advanced/BaseAdvancedExtenderImpl$BaseAdvancedSessionProcessor.smali b/smali/androidx/camera/extensions/impl/advanced/BaseAdvancedExtenderImpl$BaseAdvancedSessionProcessor.smali
+index f2f80f4..9962294 100644
+--- a/smali/androidx/camera/extensions/impl/advanced/BaseAdvancedExtenderImpl$BaseAdvancedSessionProcessor.smali
++++ b/smali/androidx/camera/extensions/impl/advanced/BaseAdvancedExtenderImpl$BaseAdvancedSessionProcessor.smali
+@@ -938,17 +938,13 @@
+ 
+     const/16 v2, 0x1005
+ 
+-    if-ne v0, v1, :cond_0
+-
+-    .line 312
+-    invoke-interface {p1}, Landroidx/camera/extensions/impl/advanced/OutputSurfaceImpl;->getDataspace()I
++    if-eq v0, v1, :cond_1
+ 
+-    move-result v0
++    const/16 v1, 0x100
+ 
+-    if-eq v0, v2, :cond_1
++    if-eq v0, v1, :cond_1
+ 
+     .line 313
+-    :cond_0
+     invoke-interface {p1}, Landroidx/camera/extensions/impl/advanced/OutputSurfaceImpl;->getImageFormat()I
+ 
+     move-result v0
+diff --git a/smali/androidx/camera/extensions/impl/advanced/NightAdvancedExtenderImpl$NightAdvancedSessionProcessor.smali b/smali/androidx/camera/extensions/impl/advanced/NightAdvancedExtenderImpl$NightAdvancedSessionProcessor.smali
+index 919bb25..3f447a2 100644
+--- a/smali/androidx/camera/extensions/impl/advanced/NightAdvancedExtenderImpl$NightAdvancedSessionProcessor.smali
++++ b/smali/androidx/camera/extensions/impl/advanced/NightAdvancedExtenderImpl$NightAdvancedSessionProcessor.smali
+@@ -118,6 +118,66 @@
+     throw v1
+ .end method
+ 
++.method private setNightParameters(Landroidx/camera/extensions/impl/advanced/RequestBuilder;)V
++    .locals 4
++
++    const/4 v0, 0x1
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    sget-object v1, Landroidx/camera/extensions/impl/SomcCaptureRequestKeys;->SONYMOBILE_CONTROL_LOW_LIGHT_SHOT_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
++
++    invoke-virtual {p1, v1, v0}, Landroidx/camera/extensions/impl/advanced/RequestBuilder;->setParameters(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)Landroidx/camera/extensions/impl/advanced/RequestBuilder;
++
++    sget-object v1, Landroidx/camera/extensions/impl/SomcCaptureRequestKeys;->SONYMOBILE_CONTROL_MULTI_FRAME_NR_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
++
++    invoke-virtual {p1, v1, v0}, Landroidx/camera/extensions/impl/advanced/RequestBuilder;->setParameters(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)Landroidx/camera/extensions/impl/advanced/RequestBuilder;
++
++    const/4 v0, 0x2
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    sget-object v1, Landroidx/camera/extensions/impl/SomcCaptureRequestKeys;->SONYMOBILE_CONTROL_STILL_HDR_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
++
++    invoke-virtual {p1, v1, v0}, Landroidx/camera/extensions/impl/advanced/RequestBuilder;->setParameters(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)Landroidx/camera/extensions/impl/advanced/RequestBuilder;
++
++    const/4 v0, 0x0
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    sget-object v1, Landroidx/camera/extensions/impl/SomcCaptureRequestKeys;->SONYMOBILE_CONTROL_USECASE:Landroid/hardware/camera2/CaptureRequest$Key;
++
++    invoke-virtual {p1, v1, v0}, Landroidx/camera/extensions/impl/advanced/RequestBuilder;->setParameters(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)Landroidx/camera/extensions/impl/advanced/RequestBuilder;
++
++    new-instance v0, Landroid/util/Range;
++
++    const/16 v2, 0xf
++
++    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    const/16 v3, 0x3c
++
++    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v3
++
++    invoke-direct {v0, v2, v3}, Landroid/util/Range;-><init>(Ljava/lang/Comparable;Ljava/lang/Comparable;)V
++
++    sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_TARGET_FPS_RANGE:Landroid/hardware/camera2/CaptureRequest$Key;
++
++    invoke-virtual {p1, v1, v0}, Landroidx/camera/extensions/impl/advanced/RequestBuilder;->setParameters(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)Landroidx/camera/extensions/impl/advanced/RequestBuilder;
++
++    return-void
++.end method
++
+ 
+ # virtual methods
+ .method protected addCaptureRequestParameters(Ljava/util/List;)V
+@@ -262,6 +322,26 @@
+     return-void
+ .end method
+ 
++.method protected addTriggerRequestKeys(Landroidx/camera/extensions/impl/advanced/RequestBuilder;Ljava/util/Map;)V
++    .locals 0
++
++    invoke-super {p0, p1, p2}, Landroidx/camera/extensions/impl/advanced/BaseAdvancedExtenderImpl$BaseAdvancedSessionProcessor;->addTriggerRequestKeys(Landroidx/camera/extensions/impl/advanced/RequestBuilder;Ljava/util/Map;)V
++
++    invoke-direct {p0, p1}, Landroidx/camera/extensions/impl/advanced/NightAdvancedExtenderImpl$NightAdvancedSessionProcessor;->setNightParameters(Landroidx/camera/extensions/impl/advanced/RequestBuilder;)V
++
++    return-void
++.end method
++
++.method protected applyParameters(Landroidx/camera/extensions/impl/advanced/RequestBuilder;)V
++    .locals 0
++
++    invoke-super {p0, p1}, Landroidx/camera/extensions/impl/advanced/BaseAdvancedExtenderImpl$BaseAdvancedSessionProcessor;->applyParameters(Landroidx/camera/extensions/impl/advanced/RequestBuilder;)V
++
++    invoke-direct {p0, p1}, Landroidx/camera/extensions/impl/advanced/NightAdvancedExtenderImpl$NightAdvancedSessionProcessor;->setNightParameters(Landroidx/camera/extensions/impl/advanced/RequestBuilder;)V
++
++    return-void
++.end method
++
+ .method public deInitSession()V
+     .locals 2
+ 
+diff --git a/smali/androidx/camera/extensions/impl/advanced/RequestBuilder.smali b/smali/androidx/camera/extensions/impl/advanced/RequestBuilder.smali
+index 53cb648..f5b7820 100644
+--- a/smali/androidx/camera/extensions/impl/advanced/RequestBuilder.smali
++++ b/smali/androidx/camera/extensions/impl/advanced/RequestBuilder.smali
+@@ -160,7 +160,7 @@
+ .end method
+ 
+ .method public setParameters(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)Landroidx/camera/extensions/impl/advanced/RequestBuilder;
+-    .locals 1
++    .locals 3
+     .param p2, "value"    # Ljava/lang/Object;
+     .annotation system Ldalvik/annotation/Signature;
+         value = {
+@@ -177,6 +177,49 @@
+     .local p1, "key":Landroid/hardware/camera2/CaptureRequest$Key;, "Landroid/hardware/camera2/CaptureRequest$Key<*>;"
+     iget-object v0, p0, Landroidx/camera/extensions/impl/advanced/RequestBuilder;->mParameters:Ljava/util/Map;
+ 
++    invoke-interface {v0}, Ljava/util/Map;->keySet()Ljava/util/Set;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
++
++    move-result-object v0
++
++    :cond_0
++    :goto_0
++    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_1
++
++    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Landroid/hardware/camera2/CaptureRequest$Key;
++
++    invoke-virtual {v1}, Landroid/hardware/camera2/CaptureRequest$Key;->getName()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {p1}, Landroid/hardware/camera2/CaptureRequest$Key;->getName()Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_0
++
++    invoke-interface {v0}, Ljava/util/Iterator;->remove()V
++
++    goto :goto_0
++
++    :cond_1
++    iget-object v0, p0, Landroidx/camera/extensions/impl/advanced/RequestBuilder;->mParameters:Ljava/util/Map;
++
+     invoke-interface {v0, p1, p2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+ 
+     .line 54
