@@ -38,8 +38,9 @@ Miracast shows the screen on a TV.
 
 With a SIM, LTE data and 5G work. VoLTE calls work in both directions, on the
 earpiece, the speaker and a Bluetooth headset, and so do mute, hold and mobile
-data during a call. SMS work as well. The call volume has stock's 8 steps. A
-microSD card mounts, a USB keyboard and mouse work, and NFC reads tags.
+data during a call. SMS work as well. Calls over Wi-Fi work if the Wi-Fi has
+IPv4. The call volume has stock's 8 steps. A microSD card mounts, a USB keyboard
+and mouse work, and NFC reads tags.
 
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio
@@ -61,12 +62,6 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 - Night mode in other camera apps, through Sony's camera extension library.
 - A GPS fix, NFC with a payment terminal and eSIM.
-- Wi-Fi calling in a Wi-Fi with IPv4. In one that only has IPv6, it does not
-  work yet: the modem only asks for the IPv4 address of the carrier's gateway
-  and stops there. Before that, it could not even look up the gateway, because
-  Qualcomm's CneApp gave it the phone's last address, which can belong to an old
-  prefix that the router still announces. `blob-patches/CneApp.patch` fixes
-  that.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
 - The SIM PIN cache (see SELinux below).
@@ -328,6 +323,15 @@ the log shows that they work.
   on that every time it started, until the phone was rebooted. `init.sony.rc`
   now stops it then, so that LineageOS starts it again. Restarting the composer
   by hand no longer ends in that loop.
+- Wi-Fi calling: in a Wi-Fi with IPv4, the modem registers within 3 s and
+  carries calls (tested in flight mode). It does not register in a Wi-Fi that
+  only has IPv6, even with NAT64 and DNS64. The modem only asks for the IPv4
+  address of the carrier's gateway, also when it is told that there is none.
+  Whether it prefers IPv4 or IPv6 is part of the carrier's setting in the modem
+  firmware. Qualcomm's CneApp also gave the modem the phone's last IPv6 address,
+  which can belong to an old prefix that the router still announces. The DNS
+  server did not answer that address. `blob-patches/CneApp.patch` makes the app
+  take a current one.
 - XperiaDisplay (see [below](#xperiadisplay)): its settings page, the minimum
   refresh rate, the sunlight boost and auto creator mode work.
   `logcat -s XperiaDisplay` shows the HAL connection and when a camera app
