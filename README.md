@@ -61,9 +61,11 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 
 ### Not tested yet
 
-- aptX Adaptive (see [below](#what-works-and-what-it-needed)). In an emulator,
-  LineageOS' Bluetooth stack, stock's audio HAL and the adapters in this tree
-  agree on it and send the Bluetooth chip stock's commands.
+- aptX Adaptive and aptX Lossless (see [below](#what-works-and-what-it-needed)).
+  In an emulator, LineageOS' Bluetooth stack, stock's audio HAL and the adapters
+  in this tree agree on them and send the Bluetooth chip stock's commands. Only
+  the phone can show whether the chip then uses the fast radio mode that
+  lossless audio needs.
 - NFC with a payment terminal and eSIM.
 - USB drives, and displays over USB-C.
 - Satellite messaging.
@@ -188,14 +190,19 @@ the log shows that they work.
   codec's descriptions either. Two adapters in `bluetooth` translate. One offers
   the codec in place of stock's Bluetooth audio HAL. The other one shortens the
   descriptions on their way through the Bluetooth HAL, and starts the codec with
-  stock's command. `extract-files.py` connects them to the two HALs. The stack
+  stock's commands. `extract-files.py` connects them to the two HALs. The stack
   only asks the audio HAL for a codec with the flag
   `a2dp_offload_user_codec_selection`, which `bluetooth/release` sets for this
-  phone. As on stock, headphones that also have LDAC use that. aptX Lossless
-  needs a faster radio mode, which the stack does not know. Settings do not show
-  the codec's name; `dumpsys bluetooth_manager` does. To turn it off, set
+  phone. As on stock, headphones that also have LDAC use that. Settings do not
+  show the codec's name; `dumpsys bluetooth_manager` does. To turn it off, set
   `persist.vendor.bluetooth.aptx_adaptive.enabled` to `false` as root, and then
   Bluetooth off and on.
+- aptX Lossless is a part of aptX Adaptive. With headphones that have it, the
+  codec runs at 44.1 kHz instead of 48 kHz, as on stock. The encoder on the DSP
+  changes between lossless and compressed audio on its own, depending on the
+  connection. Lossless audio needs Qualcomm's fast radio mode (QHS), which the
+  Bluetooth chip uses on its own if both sides have it. The log of
+  `bluetooth_hci_adapter` shows when it does.
 - 5G: the modem reports NR, but telephony left it out. Without
   `ro.telephony.default_network`, Android's default network mode is
   WCDMA-preferred, and telephony also derives the carrier's allowed network
@@ -706,7 +713,7 @@ These parts are built from source:
 - touch: high polling rate through `lxs_ts_input/frame_rate_np`;
 - a shim for stock's display HAL, in this tree (`composer-shim`), for the video
   colors;
-- two adapters for aptX Adaptive, in this tree (`bluetooth`);
+- two adapters for aptX Adaptive and Lossless, in this tree (`bluetooth`);
 - LiveDisplay: sunlight enhancement through `dsi_panel_driver/hbm_mode`;
 - XperiaDisplay, in this tree (see [XperiaDisplay](#xperiadisplay));
 - XperiaAudio, in this tree (see [Sound settings](#sound-settings)).
