@@ -19,6 +19,7 @@
 #include <memory>
 #include <mutex>
 #include <string_view>
+#include <thread>
 
 #include "HciTranslator.h"
 
@@ -44,9 +45,9 @@ constexpr char kEnabled[] = "persist.vendor.bluetooth.aptx_adaptive.enabled";
 // callbacks, so that the HAL still notices when the stack dies.
 class Callbacks : public IBluetoothHciCallbacks {
   public:
-    Callbacks(std::shared_ptr<IBluetoothHciCallbacks> stack,
+    Callbacks(std::shared_ptr<IBluetoothHci> hal, std::shared_ptr<IBluetoothHciCallbacks> stack,
               std::shared_ptr<HciTranslator> translator)
-        : mStack(std::move(stack)), mTranslator(std::move(translator)) {}
+        : mHal(std::move(hal)), mStack(std::move(stack)), mTranslator(std::move(translator)) {}
 
     ScopedAStatus aclDataReceived(const Packet& data) override {
         const auto packets = mTranslator->dataFromController(data);
@@ -60,7 +61,15 @@ class Callbacks : public IBluetoothHciCallbacks {
 
     ScopedAStatus hciEventReceived(const Packet& event) override {
         const auto translated = mTranslator->event(event);
-        return mStack->hciEventReceived(translated ? *translated : event);
+        if (!translated) return mStack->hciEventReceived(event);
+        if (translated->command) {
+            // The HAL may hold a lock while it calls us.
+            std::thread([hal = mHal, command = *translated->command] {
+                hal->sendHciCommand(command);
+            }).detach();
+        }
+        return translated->event ? mStack->hciEventReceived(*translated->event)
+                                 : ScopedAStatus::ok();
     }
 
     ScopedAStatus initializationComplete(Status status) override {
@@ -87,6 +96,7 @@ class Callbacks : public IBluetoothHciCallbacks {
     bool isRemote() override { return mStack->isRemote(); }
 
   private:
+    const std::shared_ptr<IBluetoothHci> mHal;
     const std::shared_ptr<IBluetoothHciCallbacks> mStack;
     const std::shared_ptr<HciTranslator> mTranslator;
 };
@@ -109,7 +119,7 @@ class HciAdapter : public BnBluetoothHci {
             mTranslator = translator;
         }
         if (!translator) return mHal->initialize(callbacks);
-        return mHal->initialize(::ndk::SharedRefBase::make<Callbacks>(callbacks, translator));
+        return mHal->initialize(::ndk::SharedRefBase::make<Callbacks>(mHal, callbacks, translator));
     }
 
     ScopedAStatus close() override { return mHal->close(); }

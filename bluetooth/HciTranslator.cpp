@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <initializer_list>
 #include <string>
+#include <utility>
 
 #include "AptxAdaptive.h"
 
@@ -39,10 +40,11 @@ constexpr uint16_t kQualityReport = 0xFD5E;
 constexpr uint8_t kStartOffloadV2 = 0x03;
 constexpr uint8_t kStopOffloadV2 = 0x04;
 
-// The command of Qualcomm's that stock uses
+// Commands of Qualcomm's that stock uses
 constexpr uint16_t kQualcommOffload = 0xFC0A;
 constexpr uint8_t kQualcommStart = 0x0A;
 constexpr uint8_t kQualcommStop = 0x05;
+constexpr uint8_t kQualcommSetMode = 0x13;
 
 constexpr uint16_t kVersion103 = 0x0103;
 constexpr uint16_t kVersion104 = 0x0104;
@@ -260,7 +262,15 @@ std::optional<Packet> HciTranslator::command(const Packet& packet) {
     return {};
 }
 
-std::optional<Packet> HciTranslator::commandComplete(const Packet& packet) {
+// The stack waits for the answer to its command, so there is never another one
+// on the way.
+HciTranslator::Event HciTranslator::addCommand(const Packet& command, const Packet& answer) {
+    mAddedCommand = get16(command, 0);
+    mHeldAnswer = answer;
+    return Event{.command = command};
+}
+
+std::optional<HciTranslator::Event> HciTranslator::commandComplete(const Packet& packet) {
     constexpr size_t kStatus = 5;
     if (packet.size() <= kStatus) return {};
 
@@ -278,7 +288,7 @@ std::optional<Packet> HciTranslator::commandComplete(const Packet& packet) {
             if (capabilities.size() == kOffloadV2) capabilities.push_back(0);
             capabilities[kOffloadV2] = 1;
             capabilities[1] = capabilities.size() - 2;
-            return capabilities;
+            return Event{.event = capabilities};
         }
         case kQualcommOffload: {
             if (mOffloadCommand == 0) return {};
@@ -286,8 +296,14 @@ std::optional<Packet> HciTranslator::commandComplete(const Packet& packet) {
             put16(&answer, 3, kOffload);
             answer.push_back(mOffloadCommand);
             answer[1] = answer.size() - 2;
-            mOffloadCommand = 0;
-            return answer;
+            const uint8_t command = std::exchange(mOffloadCommand, 0);
+            if (command != kStartOffloadV2 || packet[kStatus] != kSuccess) {
+                return Event{.event = answer};
+            }
+            // High quality, and not low latency
+            return addCommand(makeCommand(kQualcommOffload,
+                                          {kQualcommSetMode, 0x01, 0x05, 0x02, 0x00, 0x10}),
+                              answer);
         }
         case kQualityReport: {
             constexpr size_t kAnswerSize = 18;
@@ -297,51 +313,55 @@ std::optional<Packet> HciTranslator::commandComplete(const Packet& packet) {
             Packet answer = packet;
             answer.insert(answer.end(), 4, 0);
             answer[1] = answer.size() - 2;
-            return answer;
+            return Event{.event = answer};
         }
         default:
             return {};
     }
 }
 
-std::optional<Packet> HciTranslator::event(const Packet& packet) {
+std::optional<HciTranslator::Event> HciTranslator::event(const Packet& packet) {
     if (packet.size() < 3) return {};
 
-    switch (packet[0]) {
-        case kCommandComplete: {
-            std::lock_guard lock(mLock);
-            return commandComplete(packet);
+    std::lock_guard lock(mLock);
+    if (packet[0] == kCommandComplete || packet[0] == kCommandStatus) {
+        const size_t opcode = packet[0] == kCommandComplete ? 3 : 4;
+        if (packet.size() < opcode + 2) return {};
+        if (mAddedCommand != 0 && get16(packet, opcode) == mAddedCommand) {
+            // The stack goes on, whatever the controller says to our command. It
+            // may send as many as the controller takes now.
+            mAddedCommand = 0;
+            mHeldAnswer[2] = packet[opcode - 1];
+            return Event{.event = std::exchange(mHeldAnswer, {})};
         }
+    }
+
+    switch (packet[0]) {
+        case kCommandComplete:
+            return commandComplete(packet);
         case kCommandStatus: {
             constexpr size_t kOpcode = 4;
-            if (packet.size() < kOpcode + 2) return {};
-            if (get16(packet, kOpcode) != kQualcommOffload) return {};
-            std::lock_guard lock(mLock);
-            if (mOffloadCommand == 0) return {};
+            if (get16(packet, kOpcode) != kQualcommOffload || mOffloadCommand == 0) return {};
             mOffloadCommand = 0;
             Packet answer = packet;
             put16(&answer, kOpcode, kOffload);
-            return answer;
+            return Event{.event = answer};
         }
-        case kDisconnected: {
-            if (packet.size() < 5) return {};
-            std::lock_guard lock(mLock);
-            mIncomplete.erase(get16(packet, 3) & 0x0FFF);
+        case kDisconnected:
+            if (packet.size() >= 5) mIncomplete.erase(get16(packet, 3) & 0x0FFF);
             return {};
-        }
         case kVendorEvent: {
             // Version 1.04 added six bytes to what these reports have in common.
             constexpr uint8_t kQualityReportEvent = 0x58;
             constexpr std::array<uint8_t, 6> kReports = {0x01, 0x02, 0x03, 0x04, 0x07, 0x08};
             constexpr size_t kAdded = 3 + 79;
-            if (packet[2] != kQualityReportEvent || packet.size() < kAdded) return {};
+            if (!mOldQualityReport || packet[2] != kQualityReportEvent) return {};
+            if (packet.size() < kAdded || packet.size() > 2 + UINT8_MAX - 6) return {};
             if (std::find(kReports.begin(), kReports.end(), packet[3]) == kReports.end()) return {};
-            std::lock_guard lock(mLock);
-            if (!mOldQualityReport || packet.size() > 2 + UINT8_MAX - 6) return {};
             Packet report = packet;
             report.insert(report.begin() + kAdded, 6, 0);
             report[1] = report.size() - 2;
-            return report;
+            return Event{.event = report};
         }
         default:
             return {};
