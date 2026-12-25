@@ -909,6 +909,10 @@ vendor/lineage/build/tools/roomservice.py lineage_pdx267 true
   public test key if it is not set. Unless `WITH_AVB` is `true`, `vbmeta`
   has the flags set that turn verification off; a locked bootloader needs
   both a custom key and `WITH_AVB`.
+- A factory reset from the settings switches "OEM unlocking" in the developer
+  options off, because Android then clears the `frp` partition. Turn it on again
+  right after the reset. A locked bootloader cannot be unlocked without it, and
+  unlocking is the last resort if the phone no longer starts.
 - On the test phone, the TEE gets no attestation keys and Widevine L1 cannot be
   provisioned, with the bootloader unlocked or locked with a custom key.
   KeyMint fails to create the request for the keys, which come from Google's

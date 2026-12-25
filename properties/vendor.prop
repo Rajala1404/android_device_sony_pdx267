@@ -182,8 +182,9 @@ vendor.wv.oemcrypto.debug.enable_external_display_check=true
 vendor.wv.oemcrypto.debug.enable_hlos_data_path=true
 vendor.wv.oemcrypto.debug.enable_prov40=true
 
-# FRP
+# FRP and OEM unlocking
 ro.frp.pst=/dev/block/bootdevice/by-name/frp
+ro.oem_unlock_supported=1
 
 # Fuse
 persist.sys.fuse.passthrough.enable=true
