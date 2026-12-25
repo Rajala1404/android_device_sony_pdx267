@@ -20,10 +20,15 @@
 #include <log/log.h>
 
 #include <algorithm>
+#include <chrono>
+#include <condition_variable>
 #include <cstdio>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
+#include <thread>
+#include <utility>
 #include <vector>
 
 #include "AptxAdaptive.h"
@@ -43,6 +48,8 @@ constexpr char kReadyProperty[] = "vendor.qcom.bluetooth.audio_adapter.ready";
 // The stack does not pass the settings on to the session if it does not know the
 // codec itself. A property keeps them even if this process has to start again.
 constexpr char kSettingsProperty[] = "vendor.qcom.bluetooth.audio_adapter.settings";
+// Turns low latency for games off
+constexpr char kLowLatencyProperty[] = "persist.vendor.bluetooth.aptx_adaptive.low_latency";
 
 CodecId makeCodecId(int32_t vendorId, int32_t codecId) {
     CodecId::Vendor vendor;
@@ -124,24 +131,31 @@ CodecParameters toParameters(const aptx_adaptive::ShortDescription& settings) {
     return parameters;
 }
 
-// The older format, with the same values as on stock
-std::optional<AudioConfiguration> toOldFormat(const A2dpStreamConfiguration& stream) {
+// Returns nothing if the session is for another codec.
+std::optional<aptx_adaptive::ShortDescription> getSettings(const AudioConfiguration& session) {
+    if (session.getTag() != AudioConfiguration::a2dp) return {};
+    const auto& stream = session.get<AudioConfiguration::a2dp>();
     if (stream.codecId != getCodecId()) return {};
-    const auto shortened =
+    const auto settings =
             stream.configuration.empty() ? loadSettings() : toDescription(stream.configuration);
-    if (!shortened) {
-        ALOGE("No settings for aptX Adaptive");
-        return {};
-    }
-    const auto settings = aptx_adaptive::restore(*shortened);
+    ALOGE_IF(!settings, "No settings for aptX Adaptive");
+    return settings;
+}
+
+// The older format, with the same values as on stock
+AudioConfiguration toOldFormat(const A2dpStreamConfiguration& stream,
+                               const aptx_adaptive::ShortDescription& shortened) {
+    const auto settings = aptx_adaptive::restore(shortened);
     const auto getDelay = [&settings](size_t i) { return static_cast<int8_t>(settings[i] ^ 0x80); };
 
     AptxAdaptiveConfiguration aptx;
-    aptx.sampleRateHz = aptx_adaptive::getSampleRate(*shortened);
-    ALOGI("Session with aptX Adaptive, %d Hz", aptx.sampleRateHz);
+    aptx.sampleRateHz = aptx_adaptive::getSampleRate(shortened);
     aptx.channelMode = AptxAdaptiveChannelMode::JOINT_STEREO;
     aptx.bitsPerSample = 24;
-    aptx.aptxMode = AptxMode::HIGH_QUALITY;
+    aptx.aptxMode =
+            aptx_adaptive::isLowLatency(shortened) ? AptxMode::LOW_LATENCY : AptxMode::HIGH_QUALITY;
+    ALOGI("Session with aptX Adaptive, %d Hz, %s", aptx.sampleRateHz,
+          toString(aptx.aptxMode).c_str());
     aptx.sinkBufferingMs.minLowLatency = 20;
     aptx.sinkBufferingMs.maxLowLatency = 50;
     aptx.sinkBufferingMs.minHighQuality = 20;
@@ -168,28 +182,100 @@ std::optional<AudioConfiguration> toOldFormat(const A2dpStreamConfiguration& str
     return AudioConfiguration::make<AudioConfiguration::a2dpConfig>(codec);
 }
 
-std::optional<AudioConfiguration> toOldFormat(const AudioConfiguration& configuration) {
-    if (configuration.getTag() != AudioConfiguration::a2dp) return {};
-    return toOldFormat(configuration.get<AudioConfiguration::a2dp>());
-}
+// How long a game has to play, or not to play any more, before the settings change.
+// Android ends the stream after three seconds of silence, so single sounds are not
+// enough.
+constexpr std::chrono::seconds kGameStarts{5};
+constexpr std::chrono::seconds kGameEnds{30};
 
-// What the HAL tells the stack during a session with aptX Adaptive.
+// What the HAL tells the stack during a session with aptX Adaptive. This is where
+// low latency for games starts. On stock, the app aptxals does that.
 //
-// The stack applies the settings of the codec again whenever a game starts or
-// ends. It cannot compare those of a codec that it does not know, takes them for
-// changed, and restarts the connection. If something else is playing at that
-// time, the headphones stay silent. The settings are the same for games, so the
-// stack does not get to know about them.
+// The settings have to change for it, see AptxAdaptive.h. The stack agrees on new
+// ones with the other device, which interrupts the sound for a moment, when it
+// hears that a game starts or ends. It then asks Provider::getA2dpConfiguration()
+// for them.
+//
+// But it does not know the codec and cannot tell whether the settings are different
+// ones. If they are not, it restarts the connection all the same, and there is no
+// sound any more, because Android sees no reason to start that again. So the stack
+// only hears of games from here.
 class Port : public IBluetoothAudioPort {
   public:
-    explicit Port(std::shared_ptr<IBluetoothAudioPort> stack) : mStack(std::move(stack)) {}
+    // `game` is what the last session returned at its end.
+    Port(std::shared_ptr<IBluetoothAudioPort> stack, bool lowLatency, bool game)
+        : mStack(std::move(stack)),
+          mLowLatency(lowLatency),
+          mWantsLowLatency(lowLatency),
+          mGame(game) {}
 
-    ScopedAStatus updateSourceMetadata(const SourceMetadata& metadata) override {
-        SourceMetadata withoutGames = metadata;
-        for (auto& track : withoutGames.tracks) {
-            if (track.usage == AudioUsage::GAME) track.usage = AudioUsage::MEDIA;
+    // Waits for a game to start or end, and tells the stack once. There is a new
+    // session after that, unless the other device cannot do it.
+    void watchGames() {
+        std::unique_lock lock(mLock);
+        while (!mEnded) {
+            const auto hasNews = [this, news = mNews] { return mNews != news; };
+            const bool playing = mGame && mStarted;
+            if (playing == mLowLatency) {
+                mChanged.wait(lock, hasNews);
+                continue;
+            }
+            // This clock does not stop while the phone sleeps.
+            const auto end = std::chrono::system_clock::now() + (playing ? kGameStarts : kGameEnds);
+            if (mChanged.wait_until(lock, end, hasNews)) continue;
+
+            ALOGI("%s", playing ? "A game plays, low latency" : "No game plays, high quality");
+            mWantsLowLatency = playing;
+            lock.unlock();
+            SourceMetadata metadata;
+            metadata.tracks.emplace_back().usage = playing ? AudioUsage::GAME : AudioUsage::MEDIA;
+            mStack->updateSourceMetadata(metadata);
+            return;
         }
-        return mStack->updateSourceMetadata(withoutGames);
+    }
+
+    // Which settings the stack should get if it asks for them during the session
+    bool wantsLowLatency() {
+        std::lock_guard lock(mLock);
+        return mWantsLowLatency;
+    }
+
+    // Returns whether the HAL listed a game. It does not repeat its list when it
+    // restarts the stream for a new session.
+    bool endSession() {
+        std::lock_guard lock(mLock);
+        mEnded = true;
+        notify();
+        return mGame;
+    }
+
+    // The HAL lists everything that plays, but leaves out that nothing does.
+    ScopedAStatus updateSourceMetadata(const SourceMetadata& metadata) override {
+        const auto isGame = [](const auto& track) { return track.usage == AudioUsage::GAME; };
+        const bool game = std::any_of(metadata.tracks.begin(), metadata.tracks.end(), isGame);
+        std::lock_guard lock(mLock);
+        if (game != mGame) {
+            mGame = game;
+            notify();
+        }
+        return ScopedAStatus::ok();
+    }
+
+    // The time counts from the last start or stop, so that the stack is done with it.
+
+    ScopedAStatus startStream(bool isLowLatency) override {
+        setStarted(true);
+        return mStack->startStream(isLowLatency);
+    }
+
+    ScopedAStatus stopStream() override {
+        setStarted(false);
+        return mStack->stopStream();
+    }
+
+    ScopedAStatus suspendStream() override {
+        setStarted(false);
+        return mStack->suspendStream();
     }
 
     // Everything else is up to the stack. That includes the binder, which the HAL
@@ -198,14 +284,6 @@ class Port : public IBluetoothAudioPort {
     ScopedAStatus getPresentationPosition(PresentationPosition* result) override {
         return mStack->getPresentationPosition(result);
     }
-
-    ScopedAStatus startStream(bool isLowLatency) override {
-        return mStack->startStream(isLowLatency);
-    }
-
-    ScopedAStatus stopStream() override { return mStack->stopStream(); }
-
-    ScopedAStatus suspendStream() override { return mStack->suspendStream(); }
 
     ScopedAStatus updateSinkMetadata(const SinkMetadata& metadata) override {
         return mStack->updateSinkMetadata(metadata);
@@ -226,32 +304,65 @@ class Port : public IBluetoothAudioPort {
     bool isRemote() override { return mStack->isRemote(); }
 
   private:
+    void notify() {
+        mNews++;
+        mChanged.notify_all();
+    }
+
+    void setStarted(bool started) {
+        std::lock_guard lock(mLock);
+        mStarted = started;
+        notify();
+    }
+
     const std::shared_ptr<IBluetoothAudioPort> mStack;
+    const bool mLowLatency;  // The mode of this session
+    std::mutex mLock;
+    std::condition_variable mChanged;
+    unsigned int mNews = 0;
+    bool mWantsLowLatency;
+    bool mGame;
+    bool mStarted = false;
+    bool mEnded = false;
 };
 
 class Provider : public BnBluetoothAudioProvider {
   public:
     explicit Provider(std::shared_ptr<IBluetoothAudioProvider> hal) : mHal(std::move(hal)) {}
+    ~Provider() { endPort(); }
 
     ScopedAStatus startSession(const std::shared_ptr<IBluetoothAudioPort>& port,
                                const AudioConfiguration& configuration,
                                const std::vector<LatencyMode>& latencyModes,
                                MQDescriptor<int8_t, SynchronizedReadWrite>* queue) override {
-        const auto old = toOldFormat(configuration);
-        if (!old || port == nullptr) {
+        endPort();
+        const auto settings = getSettings(configuration);
+        if (!settings || port == nullptr) {
             return mHal->startSession(port, configuration, latencyModes, queue);
         }
-        const auto wrapped = ::ndk::SharedRefBase::make<Port>(port);
-        return mHal->startSession(wrapped, *old, latencyModes, queue);
+        mPort = ::ndk::SharedRefBase::make<Port>(port, aptx_adaptive::isLowLatency(*settings),
+                                                 mGame);
+        if (property_get_bool(kLowLatencyProperty, true)) {
+            std::thread([port = mPort] { port->watchGames(); }).detach();
+        }
+        const auto old = toOldFormat(configuration.get<AudioConfiguration::a2dp>(), *settings);
+        return mHal->startSession(mPort, old, latencyModes, queue);
+    }
+
+    ScopedAStatus endSession() override {
+        endPort();
+        return mHal->endSession();
     }
 
     ScopedAStatus updateAudioConfiguration(const AudioConfiguration& configuration) override {
-        const auto old = toOldFormat(configuration);
-        return mHal->updateAudioConfiguration(old ? *old : configuration);
+        const auto settings = getSettings(configuration);
+        if (!settings) return mHal->updateAudioConfiguration(configuration);
+        return mHal->updateAudioConfiguration(
+                toOldFormat(configuration.get<AudioConfiguration::a2dp>(), *settings));
     }
 
     ScopedAStatus getA2dpConfiguration(const std::vector<A2dpRemoteCapabilities>& capabilities,
-                                       const A2dpConfigurationHint& /*hint*/,
+                                       const A2dpConfigurationHint& hint,
                                        std::optional<A2dpConfiguration>* result) override {
         *result = std::nullopt;
         // Stock prefers LDAC, but the stack prefers whatever it gets from here.
@@ -260,10 +371,12 @@ class Provider : public BnBluetoothAudioProvider {
             return ScopedAStatus::ok();
         }
 
+        // The stack asks twice when it hears of a game, but only says so at first.
+        const bool forGame = hint.audioContext.bitmask == AudioContext::GAME;
         for (const auto& remote : capabilities) {
             if (remote.id != getCodecId()) continue;
             const auto offered = toDescription(remote.capabilities);
-            const auto settings = offered ? aptx_adaptive::choose(*offered) : std::nullopt;
+            const auto settings = offered ? choose(*offered, forGame) : std::nullopt;
             if (!settings) continue;
             saveSettings(*settings);
 
@@ -295,8 +408,6 @@ class Provider : public BnBluetoothAudioProvider {
     }
 
     // Everything else is up to the HAL.
-
-    ScopedAStatus endSession() override { return mHal->endSession(); }
 
     ScopedAStatus streamStarted(BluetoothAudioStatus status) override {
         return mHal->streamStarted(status);
@@ -361,7 +472,24 @@ class Provider : public BnBluetoothAudioProvider {
     }
 
   private:
+    std::optional<aptx_adaptive::ShortDescription> choose(
+            const aptx_adaptive::ShortDescription& offered, bool forGame) {
+        if (mPort != nullptr && mPort->wantsLowLatency()) {
+            const auto settings = aptx_adaptive::chooseLowLatency(offered);
+            // Without an answer, everything stays as it is.
+            if (settings || forGame) return settings;
+        }
+        return aptx_adaptive::choose(offered);
+    }
+
+    void endPort() {
+        if (mPort != nullptr) mGame = mPort->endSession();
+        mPort.reset();
+    }
+
     const std::shared_ptr<IBluetoothAudioProvider> mHal;
+    std::shared_ptr<Port> mPort;  // Of a session with aptX Adaptive
+    bool mGame = false;           // From the last one
 };
 
 class ProviderFactory : public BnBluetoothAudioProviderFactory {

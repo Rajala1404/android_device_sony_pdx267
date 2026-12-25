@@ -72,6 +72,8 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - Satellite messaging.
 - Whether the SIM is unlocked again after the phone restarted unexpectedly (see
   SELinux below). The PIN is saved.
+- Low latency for games with aptX Adaptive (see Notes). A replay with LineageOS'
+  Bluetooth library and stock's audio HAL works.
 - An OTA with newer firmware. Only a build that already has the tree's own boot
   control HAL may install one, and only with the Updater: recovery has its own
   copy of the HAL, which has not switched slots yet (see [below](#firmware)).
@@ -197,16 +199,17 @@ the log shows that they work.
   only asks the audio HAL for a codec with the flag
   `a2dp_offload_user_codec_selection`, which `bluetooth/release` sets for this
   phone. The stack does not tell the audio HAL the codec's settings either, so
-  the first adapter keeps them in a property. The stack also applies the
-  settings again whenever a game starts or ends. It cannot compare those of a
-  codec that it does not know, so it restarted the connection each time, and
-  music that was playing left the headphones silent until they were connected
-  again. So the first adapter reports games as music. Stock changes the codec to
-  a mode with low latency for games instead, which is still missing. As on
-  stock, headphones that also have LDAC use that. Settings show the wrong name,
-  for example "HD audio: AAC": they name the best codec that the stack could
-  choose, and this version of Android files the codecs of the audio HAL under
-  those for receiving audio. That is corrected in Android 17 QPR2. Until then,
+  the first adapter keeps them in a property. When a game starts or ends, the
+  stack restarts the connection, so that the audio HAL can choose other
+  settings. It cannot compare those of a codec that it does not know, so it also
+  did that if nothing changed. Android saw no reason to start the sound again
+  then, and music that was playing left the headphones silent until they were
+  connected again. So the first adapter only tells the stack of a game if the
+  settings change (see low latency below). As on stock, headphones that also
+  have LDAC use that. Settings show the wrong name, for example "HD audio: AAC":
+  they name the best codec that the stack could choose, and this version of
+  Android files the codecs of the audio HAL under those for receiving audio.
+  That is corrected in Android 17 QPR2. Until then,
   `adb logcat -d -s bluetooth_hci_adapter` shows what is used ("Starting aptX
   Adaptive"). To turn it off, set
   `persist.vendor.bluetooth.aptx_adaptive.enabled` to `false` as root, and then
@@ -220,6 +223,19 @@ the log shows that they work.
   in stock's stack, the property
   `persist.vendor.qcom.bluetooth.qhs_support` decides instead of the chip if it
   is set: 1 allows the mode, 0 forbids it.
+- Low latency for games: while a game plays, headphones with aptX Lossless
+  change to 48 kHz and to the codec's mode with low latency, as on stock. The
+  encoder for lossless audio has no such mode. Both devices have to agree on
+  this, which interrupts the sound for a moment. So it happens when a game has
+  been playing for 5 seconds, and back again when none has for 30 seconds. A
+  game is whatever an app marks as such (`USAGE_GAME`). Stock has an app for
+  this, aptxals, which looks at whether the app in the foreground uses Android's
+  fast audio path. It also switches headphones that only have 48 kHz, which stay
+  with high quality here.
+  `adb logcat -d -s bluetooth_audio_adapter bluetooth_hci_adapter` shows the
+  changes. To turn it off, set
+  `persist.vendor.bluetooth.aptx_adaptive.low_latency` to `false` as root and
+  connect the headphones again.
 - 5G: the modem reports NR, but telephony left it out. Without
   `ro.telephony.default_network`, Android's default network mode is
   WCDMA-preferred, and telephony also derives the carrier's allowed network

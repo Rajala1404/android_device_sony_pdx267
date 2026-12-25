@@ -178,7 +178,7 @@ Packet replaceDescription(const Packet& packet, size_t position, size_t oldSize,
 
 // Android's command only names the connection. What the codec needs is in the
 // part that the audio HAL adds, see AudioAdapter.cpp.
-std::optional<Packet> startAptxAdaptive(const Packet& packet) {
+std::optional<Packet> startAptxAdaptive(const Packet& packet, bool* lowLatency) {
     constexpr size_t kAdded = 14;
     constexpr size_t kAddedSize = kCodec.size() + aptx_adaptive::kShortSize;
     if (packet.size() != kAdded + kAddedSize || packet[kAdded - 1] != kAddedSize) return {};
@@ -187,6 +187,7 @@ std::optional<Packet> startAptxAdaptive(const Packet& packet) {
     aptx_adaptive::ShortDescription shortened;
     std::copy_n(packet.begin() + kAdded + kCodec.size(), shortened.size(), shortened.begin());
     const auto settings = aptx_adaptive::restore(shortened);
+    *lowLatency = aptx_adaptive::isLowLatency(shortened);
 
     constexpr uint8_t kAptxAdaptive = 0x0A;
     const uint32_t sampleRate = aptx_adaptive::getSampleRate(shortened);
@@ -208,8 +209,8 @@ std::optional<Packet> startAptxAdaptive(const Packet& packet) {
     command.insert(command.end(), settings.begin(), settings.end());
     command.push_back(0x00);
     command[2] = command.size() - 3;
-    ALOGI("Starting aptX Adaptive with %u Hz on connection 0x%03x", sampleRate,
-          get16(packet, 4) & 0x0FFF);
+    ALOGI("Starting aptX Adaptive with %u Hz and %s on connection 0x%03x", sampleRate,
+          *lowLatency ? "low latency" : "high quality", get16(packet, 4) & 0x0FFF);
     return command;
 }
 
@@ -222,7 +223,7 @@ std::optional<Packet> HciTranslator::command(const Packet& packet) {
     if (get16(packet, 0) == kOffload) {
         std::optional<Packet> translated;
         if (packet[3] == kStartOffloadV2) {
-            translated = startAptxAdaptive(packet);
+            translated = startAptxAdaptive(packet, &mLowLatency);
         } else if (packet[3] == kStopOffloadV2) {
             translated = makeCommand(kQualcommOffload, {kQualcommStop, 0x00});
         }
@@ -296,9 +297,9 @@ std::optional<HciTranslator::Event> HciTranslator::commandComplete(const Packet&
             if (command != kStartOffloadV2 || packet[kStatus] != kSuccess) {
                 return Event{.event = answer};
             }
-            // High quality, and not low latency
+            const uint8_t mode = mLowLatency ? 0x20 : 0x10;
             return addCommands({makeCommand(kQualcommOffload,
-                                            {kQualcommSetMode, 0x01, 0x05, 0x02, 0x00, 0x10})},
+                                            {kQualcommSetMode, 0x01, 0x05, 0x02, 0x00, mode})},
                                answer);
         }
         case kQualityReport: {

@@ -35,7 +35,12 @@ Description restore(const ShortDescription& shortened);
 
 // Returns the settings for a device that offers or chose this, like stock.
 std::optional<ShortDescription> choose(const ShortDescription& offered);
+// The same with low latency. The encoder for lossless audio, which has 44.1 kHz,
+// cannot do that, so stock changes to 48 kHz. Returns nothing if the sample rate
+// would not be a different one, see AudioAdapter.cpp.
+std::optional<ShortDescription> chooseLowLatency(const ShortDescription& offered);
 
 uint32_t getSampleRate(const ShortDescription& settings);
+bool isLowLatency(const ShortDescription& settings);
 
 }  // namespace aptx_adaptive

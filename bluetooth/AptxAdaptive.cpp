@@ -36,8 +36,11 @@ constexpr uint8_t kChannelModes = 0x3F;
 // Set in the features of headphones that can do lossless audio
 constexpr uint8_t kLossless = 0x80;
 
-// Set in the version of settings that the other device chose
+// What the version also says while a description passes the stack: The other
+// device chose these settings, or they are for low latency.
 constexpr uint8_t kChosen = 0x80;
+constexpr uint8_t kLowLatency = 0x40;
+constexpr uint8_t kMarks = kChosen | kLowLatency;
 
 }  // namespace
 
@@ -53,7 +56,7 @@ std::optional<ShortDescription> shorten(const Description& description, bool cho
     std::copy_n(description.begin(), kVersion, shortened.begin());
     std::copy_n(description.begin() + kFullVersion, kShortSize - kVersion,
                 shortened.begin() + kVersion);
-    if (shortened[kVersion] & kChosen) return {};
+    if (shortened[kVersion] & kMarks) return {};
 
     // choose() replaces the rest, except for the first version, which has no such
     // part
@@ -67,7 +70,7 @@ Description restore(const ShortDescription& shortened) {
     Description description = {};
     std::copy_n(shortened.begin(), kVersion, description.begin());
     std::fill_n(description.begin() + kFullEarbudDelays, 2, 0xFF);
-    description[kFullVersion] = shortened[kVersion] & ~kChosen;
+    description[kFullVersion] = shortened[kVersion] & ~kMarks;
     std::copy_n(shortened.begin() + kFeatures, kFeaturesSize, description.begin() + kFullFeatures);
     if (description[kFullVersion] > 0) {
         constexpr uint8_t kSetups[] = {0x02, 0x03, 0x03, 0x03, 0x00, 0xAA};
@@ -78,7 +81,7 @@ Description restore(const ShortDescription& shortened) {
 
 std::optional<ShortDescription> choose(const ShortDescription& offered) {
     ShortDescription settings = offered;
-    settings[kVersion] &= ~kChosen;
+    settings[kVersion] &= ~kMarks;
 
     // Settings that the other device chose get the same treatment, but have to
     // name one channel mode.
@@ -116,8 +119,19 @@ std::optional<ShortDescription> choose(const ShortDescription& offered) {
     return settings;
 }
 
+std::optional<ShortDescription> chooseLowLatency(const ShortDescription& offered) {
+    auto settings = choose(offered);
+    if (!settings || (*settings)[kRate] != kRate44100) return {};
+    if (!(offered[kRate] & kRate48000)) return {};
+    (*settings)[kRate] = kRate48000;
+    (*settings)[kVersion] |= kLowLatency;
+    return settings;
+}
+
 uint32_t getSampleRate(const ShortDescription& settings) {
     return settings[kRate] == kRate44100 ? 44100 : 48000;
 }
+
+bool isLowLatency(const ShortDescription& settings) { return settings[kVersion] & kLowLatency; }
 
 }  // namespace aptx_adaptive

@@ -55,6 +55,7 @@ class HciTranslator {
     bool mOldQualityReport = false;
     // What the next answers from the controller have to be translated to
     uint8_t mOffloadCommand = 0;
+    bool mLowLatency = false;  // The mode of the codec that starts
     bool mQualityReportCommand = false;
     // Commands that we added, and what the stack gets once they are answered
     std::deque<Packet> mAddedCommands;
