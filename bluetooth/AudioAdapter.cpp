@@ -14,6 +14,7 @@
 
 #include <aidl/android/hardware/bluetooth/audio/BnBluetoothAudioProvider.h>
 #include <aidl/android/hardware/bluetooth/audio/BnBluetoothAudioProviderFactory.h>
+#include <aidl/android/hardware/bluetooth/audio/IBluetoothAudioPort.h>
 #include <android/binder_manager.h>
 #include <cutils/properties.h>
 #include <log/log.h>
@@ -28,8 +29,11 @@
 #include "AptxAdaptive.h"
 
 using namespace ::aidl::android::hardware::bluetooth::audio;
+using ::aidl::android::hardware::audio::common::SinkMetadata;
+using ::aidl::android::hardware::audio::common::SourceMetadata;
 using ::aidl::android::hardware::common::fmq::MQDescriptor;
 using ::aidl::android::hardware::common::fmq::SynchronizedReadWrite;
+using ::aidl::android::media::audio::common::AudioUsage;
 using ::ndk::ScopedAStatus;
 
 namespace {
@@ -169,6 +173,62 @@ std::optional<AudioConfiguration> toOldFormat(const AudioConfiguration& configur
     return toOldFormat(configuration.get<AudioConfiguration::a2dp>());
 }
 
+// What the HAL tells the stack during a session with aptX Adaptive.
+//
+// The stack applies the settings of the codec again whenever a game starts or
+// ends. It cannot compare those of a codec that it does not know, takes them for
+// changed, and restarts the connection. If something else is playing at that
+// time, the headphones stay silent. The settings are the same for games, so the
+// stack does not get to know about them.
+class Port : public IBluetoothAudioPort {
+  public:
+    explicit Port(std::shared_ptr<IBluetoothAudioPort> stack) : mStack(std::move(stack)) {}
+
+    ScopedAStatus updateSourceMetadata(const SourceMetadata& metadata) override {
+        SourceMetadata withoutGames = metadata;
+        for (auto& track : withoutGames.tracks) {
+            if (track.usage == AudioUsage::GAME) track.usage = AudioUsage::MEDIA;
+        }
+        return mStack->updateSourceMetadata(withoutGames);
+    }
+
+    // Everything else is up to the stack. That includes the binder, which the HAL
+    // watches to see whether the stack is still there.
+
+    ScopedAStatus getPresentationPosition(PresentationPosition* result) override {
+        return mStack->getPresentationPosition(result);
+    }
+
+    ScopedAStatus startStream(bool isLowLatency) override {
+        return mStack->startStream(isLowLatency);
+    }
+
+    ScopedAStatus stopStream() override { return mStack->stopStream(); }
+
+    ScopedAStatus suspendStream() override { return mStack->suspendStream(); }
+
+    ScopedAStatus updateSinkMetadata(const SinkMetadata& metadata) override {
+        return mStack->updateSinkMetadata(metadata);
+    }
+
+    ScopedAStatus setLatencyMode(LatencyMode mode) override { return mStack->setLatencyMode(mode); }
+
+    ScopedAStatus getInterfaceVersion(int32_t* result) override {
+        return mStack->getInterfaceVersion(result);
+    }
+
+    ScopedAStatus getInterfaceHash(std::string* result) override {
+        return mStack->getInterfaceHash(result);
+    }
+
+    ::ndk::SpAIBinder asBinder() override { return mStack->asBinder(); }
+
+    bool isRemote() override { return mStack->isRemote(); }
+
+  private:
+    const std::shared_ptr<IBluetoothAudioPort> mStack;
+};
+
 class Provider : public BnBluetoothAudioProvider {
   public:
     explicit Provider(std::shared_ptr<IBluetoothAudioProvider> hal) : mHal(std::move(hal)) {}
@@ -178,7 +238,11 @@ class Provider : public BnBluetoothAudioProvider {
                                const std::vector<LatencyMode>& latencyModes,
                                MQDescriptor<int8_t, SynchronizedReadWrite>* queue) override {
         const auto old = toOldFormat(configuration);
-        return mHal->startSession(port, old ? *old : configuration, latencyModes, queue);
+        if (!old || port == nullptr) {
+            return mHal->startSession(port, configuration, latencyModes, queue);
+        }
+        const auto wrapped = ::ndk::SharedRefBase::make<Port>(port);
+        return mHal->startSession(wrapped, *old, latencyModes, queue);
     }
 
     ScopedAStatus updateAudioConfiguration(const AudioConfiguration& configuration) override {

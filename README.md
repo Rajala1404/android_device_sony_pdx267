@@ -197,11 +197,16 @@ the log shows that they work.
   only asks the audio HAL for a codec with the flag
   `a2dp_offload_user_codec_selection`, which `bluetooth/release` sets for this
   phone. The stack does not tell the audio HAL the codec's settings either, so
-  the first adapter keeps them in a property. As on stock, headphones that also
-  have LDAC use that. Settings show the wrong name, for example "HD audio: AAC":
-  they name the best codec that the stack could choose, and this version of
-  Android files the codecs of the audio HAL under those for receiving audio.
-  That is corrected in Android 17 QPR2. Until then,
+  the first adapter keeps them in a property. The stack also applies the
+  settings again whenever a game starts or ends. It cannot compare those of a
+  codec that it does not know, so it restarted the connection each time, and
+  music that was playing left the headphones silent until they were connected
+  again. So the first adapter reports games as music. Stock changes the codec to
+  a mode with low latency for games instead, which is still missing. As on
+  stock, headphones that also have LDAC use that. Settings show the wrong name,
+  for example "HD audio: AAC": they name the best codec that the stack could
+  choose, and this version of Android files the codecs of the audio HAL under
+  those for receiving audio. That is corrected in Android 17 QPR2. Until then,
   `adb logcat -d -s bluetooth_hci_adapter` shows what is used ("Starting aptX
   Adaptive"). To turn it off, set
   `persist.vendor.bluetooth.aptx_adaptive.enabled` to `false` as root, and then
