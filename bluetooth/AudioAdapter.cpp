@@ -182,19 +182,23 @@ AudioConfiguration toOldFormat(const A2dpStreamConfiguration& stream,
     return AudioConfiguration::make<AudioConfiguration::a2dpConfig>(codec);
 }
 
-// How long a game has to play, or not to play any more, before the settings change.
-// Android ends the stream after three seconds of silence, so single sounds are not
-// enough.
-constexpr std::chrono::seconds kGameStarts{5};
+// This clock does not stop while the phone sleeps.
+using Clock = std::chrono::system_clock;
+
+// How long nothing may have changed before the settings do. Single sounds of a game
+// are not worth it.
+constexpr std::chrono::seconds kSettle{1};
+// How long a game may be silent until the next pause ends low latency
 constexpr std::chrono::seconds kGameEnds{30};
 
 // What the HAL tells the stack during a session with aptX Adaptive. This is where
 // low latency for games starts. On stock, the app aptxals does that.
 //
 // The settings have to change for it, see AptxAdaptive.h. The stack agrees on new
-// ones with the other device, which interrupts the sound for a moment, when it
-// hears that a game starts or ends. It then asks Provider::getA2dpConfiguration()
-// for them.
+// ones with the other device when it hears that a game starts or ends. It then
+// asks Provider::getA2dpConfiguration() for them. The sound stops for half a second
+// meanwhile. When a game starts, that is hardly avoidable, but the way back waits
+// for the next pause.
 //
 // But it does not know the codec and cannot tell whether the settings are different
 // ones. If they are not, it restarts the connection all the same, and there is no
@@ -209,22 +213,28 @@ class Port : public IBluetoothAudioPort {
           mWantsLowLatency(lowLatency),
           mGame(game) {}
 
-    // Waits for a game to start or end, and tells the stack once. There is a new
-    // session after that, unless the other device cannot do it.
+    // Waits until the settings should change, and tells the stack once. There is a
+    // new session after that, unless the other device cannot do it.
     void watchGames() {
         std::unique_lock lock(mLock);
+        auto lastGame = Clock::now();
+        bool wasPlaying = false;
         while (!mEnded) {
             const auto hasNews = [this, news = mNews] { return mNews != news; };
+            const auto now = Clock::now();
             const bool playing = mGame && mStarted;
-            if (playing == mLowLatency) {
+            if (playing || wasPlaying) lastGame = now;
+            wasPlaying = playing;
+
+            if (mBusy || (mLowLatency ? mStarted : !playing)) {
                 mChanged.wait(lock, hasNews);
                 continue;
             }
-            // This clock does not stop while the phone sleeps.
-            const auto end = std::chrono::system_clock::now() + (playing ? kGameStarts : kGameEnds);
-            if (mChanged.wait_until(lock, end, hasNews)) continue;
+            auto change = now + kSettle;
+            if (mLowLatency) change = std::max(change, lastGame + kGameEnds);
+            if (mChanged.wait_until(lock, change, hasNews)) continue;
 
-            ALOGI("%s", playing ? "A game plays, low latency" : "No game plays, high quality");
+            ALOGI("%s", playing ? "A game plays, low latency" : "A pause, high quality again");
             mWantsLowLatency = playing;
             lock.unlock();
             SourceMetadata metadata;
@@ -261,11 +271,17 @@ class Port : public IBluetoothAudioPort {
         return ScopedAStatus::ok();
     }
 
-    // The time counts from the last start or stop, so that the stack is done with it.
+    // The stack answers startStream() and suspendStream() when it is done, through
+    // the provider. It must not change the settings before, and does not check that.
 
     ScopedAStatus startStream(bool isLowLatency) override {
-        setStarted(true);
+        setBusy();
         return mStack->startStream(isLowLatency);
+    }
+
+    ScopedAStatus suspendStream() override {
+        setBusy();
+        return mStack->suspendStream();
     }
 
     ScopedAStatus stopStream() override {
@@ -273,9 +289,11 @@ class Port : public IBluetoothAudioPort {
         return mStack->stopStream();
     }
 
-    ScopedAStatus suspendStream() override {
-        setStarted(false);
-        return mStack->suspendStream();
+    void setStarted(bool started) {
+        std::lock_guard lock(mLock);
+        mStarted = started;
+        mBusy = false;
+        notify();
     }
 
     // Everything else is up to the stack. That includes the binder, which the HAL
@@ -309,9 +327,9 @@ class Port : public IBluetoothAudioPort {
         mChanged.notify_all();
     }
 
-    void setStarted(bool started) {
+    void setBusy() {
         std::lock_guard lock(mLock);
-        mStarted = started;
+        mBusy = true;
         notify();
     }
 
@@ -323,6 +341,7 @@ class Port : public IBluetoothAudioPort {
     bool mWantsLowLatency;
     bool mGame;
     bool mStarted = false;
+    bool mBusy = false;  // The stack has not answered yet
     bool mEnded = false;
 };
 
@@ -340,13 +359,12 @@ class Provider : public BnBluetoothAudioProvider {
         if (!settings || port == nullptr) {
             return mHal->startSession(port, configuration, latencyModes, queue);
         }
-        mPort = ::ndk::SharedRefBase::make<Port>(port, aptx_adaptive::isLowLatency(*settings),
-                                                 mGame);
+        const auto ourPort = beginPort(port, aptx_adaptive::isLowLatency(*settings));
         if (property_get_bool(kLowLatencyProperty, true)) {
-            std::thread([port = mPort] { port->watchGames(); }).detach();
+            std::thread([ourPort] { ourPort->watchGames(); }).detach();
         }
         const auto old = toOldFormat(configuration.get<AudioConfiguration::a2dp>(), *settings);
-        return mHal->startSession(mPort, old, latencyModes, queue);
+        return mHal->startSession(ourPort, old, latencyModes, queue);
     }
 
     ScopedAStatus endSession() override {
@@ -407,15 +425,17 @@ class Provider : public BnBluetoothAudioProvider {
         return ScopedAStatus::ok();
     }
 
-    // Everything else is up to the HAL.
-
     ScopedAStatus streamStarted(BluetoothAudioStatus status) override {
+        if (const auto port = getPort()) port->setStarted(status == BluetoothAudioStatus::SUCCESS);
         return mHal->streamStarted(status);
     }
 
     ScopedAStatus streamSuspended(BluetoothAudioStatus status) override {
+        if (const auto port = getPort()) port->setStarted(false);
         return mHal->streamSuspended(status);
     }
+
+    // Everything else is up to the HAL.
 
     ScopedAStatus setLowLatencyModeAllowed(bool allowed) override {
         return mHal->setLowLatencyModeAllowed(allowed);
@@ -474,7 +494,7 @@ class Provider : public BnBluetoothAudioProvider {
   private:
     std::optional<aptx_adaptive::ShortDescription> choose(
             const aptx_adaptive::ShortDescription& offered, bool forGame) {
-        if (mPort != nullptr && mPort->wantsLowLatency()) {
+        if (const auto port = getPort(); port != nullptr && port->wantsLowLatency()) {
             const auto settings = aptx_adaptive::chooseLowLatency(offered);
             // Without an answer, everything stays as it is.
             if (settings || forGame) return settings;
@@ -482,12 +502,26 @@ class Provider : public BnBluetoothAudioProvider {
         return aptx_adaptive::choose(offered);
     }
 
+    std::shared_ptr<Port> beginPort(const std::shared_ptr<IBluetoothAudioPort>& stack,
+                                    bool lowLatency) {
+        std::lock_guard lock(mLock);
+        mPort = ::ndk::SharedRefBase::make<Port>(stack, lowLatency, mGame);
+        return mPort;
+    }
+
+    std::shared_ptr<Port> getPort() {
+        std::lock_guard lock(mLock);
+        return mPort;
+    }
+
     void endPort() {
+        std::lock_guard lock(mLock);
         if (mPort != nullptr) mGame = mPort->endSession();
         mPort.reset();
     }
 
     const std::shared_ptr<IBluetoothAudioProvider> mHal;
+    std::mutex mLock;             // The stack calls from more than one thread.
     std::shared_ptr<Port> mPort;  // Of a session with aptX Adaptive
     bool mGame = false;           // From the last one
 };

@@ -50,10 +50,10 @@ tags.
 Audio runs on stock's vendor stack (see below): both speakers play with the
 right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio and
 the microphone work. Bluetooth headphones get LDAC or aptX Adaptive, also with
-the settings for aptX Lossless (tested with the Bose QuietComfort Ultra, 2nd
-generation). Sony's Quality settings are in Settings > Sound. The Dolby Sound
-switch, modes and equalizer, DSEE Ultimate and 360 Upmix change the sound during
-playback. The vibrator works too.
+the settings for aptX Lossless and with low latency for games (tested with the
+Bose QuietComfort Ultra, 2nd generation). Sony's Quality settings are in
+Settings > Sound. The Dolby Sound switch, modes and equalizer, DSEE Ultimate and
+360 Upmix change the sound during playback. The vibrator works too.
 
 OTAs carry stock's firmware (see [Firmware](#firmware)). They install with
 LineageOS' Updater and from recovery, and the phone boots from the slot they
@@ -72,8 +72,6 @@ and flags that `kernel.mk` and Soong use (see [Kernel](#kernel)).
 - Satellite messaging.
 - Whether the SIM is unlocked again after the phone restarted unexpectedly (see
   SELinux below). The PIN is saved.
-- Low latency for games with aptX Adaptive (see Notes). A replay with LineageOS'
-  Bluetooth library and stock's audio HAL works.
 - An OTA with newer firmware. Only a build that already has the tree's own boot
   control HAL may install one, and only with the Updater: recovery has its own
   copy of the HAL, which has not switched slots yet (see [below](#firmware)).
@@ -226,12 +224,15 @@ the log shows that they work.
 - Low latency for games: while a game plays, headphones with aptX Lossless
   change to 48 kHz and to the codec's mode with low latency, as on stock. The
   encoder for lossless audio has no such mode. Both devices have to agree on
-  this, which interrupts the sound for a moment. So it happens when a game has
-  been playing for 5 seconds, and back again when none has for 30 seconds. A
-  game is whatever an app marks as such (`USAGE_GAME`). Stock has an app for
-  this, aptxals, which looks at whether the app in the foreground uses Android's
-  fast audio path. It also switches headphones that only have 48 kHz, which stay
-  with high quality here.
+  this, which interrupts the sound for about half a second. So it happens as
+  soon as a game has played sound for a second, which is mostly before its menu
+  is there. The way back waits until nothing plays any more and the last game
+  was 30 seconds ago. Music that goes on after a game has no interruption, but
+  it gets lossless audio back only after the next pause. A game is whatever an
+  app marks as such (`USAGE_GAME`). Stock has an app for this, aptxals, which
+  looks at whether the app in the foreground uses Android's fast audio path. It
+  also switches headphones that only have 48 kHz, which stay with high quality
+  here.
   `adb logcat -d -s bluetooth_audio_adapter bluetooth_hci_adapter` shows the
   changes. To turn it off, set
   `persist.vendor.bluetooth.aptx_adaptive.low_latency` to `false` as root and
