@@ -99,6 +99,12 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libbluetooth_audio_adapter.so')
         .clear_symbol_version('AServiceManager_addService')
         .binary_regex_replace(b'AServiceManager_addService', b'AudioAdapter_addHalService'),
+    # When the settings of the Bluetooth connection change, PAL mutes the streams
+    # and waits 0.2 seconds for the rest of the sound before it restarts them. The
+    # connection is closed at that point, so this only makes the gap longer. The
+    # patch always jumps over the wait in ResourceManager::a2dpReconfig().
+    'vendor/lib64/libar-pal.so': blob_fixup()
+        .sig_replace('97 01 00 34 08 7D 80 52 E8 7E A8 9B', '0C 00 00 14'),
     # The stock effects and HAL keep stock's builds of these AOSP libraries,
     # which follow the Android 16 audio AIDL types and classes.
     (

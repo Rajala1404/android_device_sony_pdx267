@@ -239,7 +239,9 @@ the log shows that they work.
   sound, asks the audio HAL to restart it, and stays silent for another 0.7
   seconds after that. So the adapter keeps this to itself, and the developer
   options go on showing 44.1 kHz. It asks the audio HAL for the restart on its
-  own.
+  own. `extract-files.py` also removes a wait of 0.2 seconds from that restart
+  (`libar-pal`). It is there for the rest of the old sound, which cannot reach
+  the headphones any more at that point.
 
   `adb logcat -d -s bluetooth_audio_adapter bluetooth_hci_adapter` shows the
   changes. To turn it off, set
