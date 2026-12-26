@@ -11,6 +11,7 @@ cc_library_shared {
     ],
     cflags: ["-fvisibility=hidden"],
     shared_libs: [
+        "android.hardware.audio.core-V3-ndk",
         "android.hardware.bluetooth.audio-V5-ndk",
         "libbinder_ndk",
         "libcutils",

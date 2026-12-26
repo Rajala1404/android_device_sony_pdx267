@@ -233,6 +233,14 @@ the log shows that they work.
   looks at whether the app in the foreground uses Android's fast audio path. It
   also switches headphones that only have 48 kHz, which stay with high quality
   here.
+
+  Left to Android, the interruption took one and a half seconds, and stock's
+  code does the same. When Android hears of another sample rate, it mutes the
+  sound, asks the audio HAL to restart it, and stays silent for another 0.7
+  seconds after that. So the adapter keeps this to itself, and the developer
+  options go on showing 44.1 kHz. It asks the audio HAL for the restart on its
+  own.
+
   `adb logcat -d -s bluetooth_audio_adapter bluetooth_hci_adapter` shows the
   changes. To turn it off, set
   `persist.vendor.bluetooth.aptx_adaptive.low_latency` to `false` as root and

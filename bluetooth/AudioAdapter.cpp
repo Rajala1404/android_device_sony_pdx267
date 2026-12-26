@@ -12,6 +12,8 @@
 
 #define LOG_TAG "bluetooth_audio_adapter"
 
+#include <aidl/android/hardware/audio/core/IBluetoothA2dp.h>
+#include <aidl/android/hardware/audio/core/IModule.h>
 #include <aidl/android/hardware/bluetooth/audio/BnBluetoothAudioProvider.h>
 #include <aidl/android/hardware/bluetooth/audio/BnBluetoothAudioProviderFactory.h>
 #include <aidl/android/hardware/bluetooth/audio/IBluetoothAudioPort.h>
@@ -36,6 +38,8 @@
 using namespace ::aidl::android::hardware::bluetooth::audio;
 using ::aidl::android::hardware::audio::common::SinkMetadata;
 using ::aidl::android::hardware::audio::common::SourceMetadata;
+using ::aidl::android::hardware::audio::core::IBluetoothA2dp;
+using ::aidl::android::hardware::audio::core::IModule;
 using ::aidl::android::hardware::common::fmq::MQDescriptor;
 using ::aidl::android::hardware::common::fmq::SynchronizedReadWrite;
 using ::aidl::android::media::audio::common::AudioUsage;
@@ -196,9 +200,9 @@ constexpr std::chrono::seconds kGameEnds{30};
 //
 // The settings have to change for it, see AptxAdaptive.h. The stack agrees on new
 // ones with the other device when it hears that a game starts or ends. It then
-// asks Provider::getA2dpConfiguration() for them. The sound stops for half a second
-// meanwhile. When a game starts, that is hardly avoidable, but the way back waits
-// for the next pause.
+// asks Provider::getA2dpConfiguration() for them. The sound stops for about half a
+// second meanwhile. When a game starts, that is hardly avoidable, but the way back
+// waits for the next pause.
 //
 // But it does not know the codec and cannot tell whether the settings are different
 // ones. If they are not, it restarts the connection all the same, and there is no
@@ -249,6 +253,9 @@ class Port : public IBluetoothAudioPort {
         std::lock_guard lock(mLock);
         return mWantsLowLatency;
     }
+
+    // Whether we told the stack to change the settings
+    bool wantsChange() { return wantsLowLatency() != mLowLatency; }
 
     // Returns whether the HAL listed a game. It does not repeat its list when it
     // restarts the stream for a new session.
@@ -345,6 +352,19 @@ class Port : public IBluetoothAudioPort {
     bool mEnded = false;
 };
 
+// The part of the audio HAL that restarts the streams. It is in this process.
+std::shared_ptr<IBluetoothA2dp> getBluetoothA2dp() {
+    const auto instance = std::string(IModule::descriptor) + "/default";
+    const ::ndk::SpAIBinder binder(AServiceManager_checkService(instance.c_str()));
+    const auto module = IModule::fromBinder(binder);
+    std::shared_ptr<IBluetoothA2dp> a2dp;
+    if (module == nullptr || !module->getBluetoothA2dp(&a2dp).isOk() || a2dp == nullptr) {
+        ALOGE("%s has no control over A2DP", instance.c_str());
+        return nullptr;
+    }
+    return a2dp;
+}
+
 class Provider : public BnBluetoothAudioProvider {
   public:
     explicit Provider(std::shared_ptr<IBluetoothAudioProvider> hal) : mHal(std::move(hal)) {}
@@ -355,6 +375,7 @@ class Provider : public BnBluetoothAudioProvider {
                                const std::vector<LatencyMode>& latencyModes,
                                MQDescriptor<int8_t, SynchronizedReadWrite>* queue) override {
         endPort();
+        const auto a2dp = takeStreamRestart();
         const auto settings = getSettings(configuration);
         if (!settings || port == nullptr) {
             return mHal->startSession(port, configuration, latencyModes, queue);
@@ -364,7 +385,14 @@ class Provider : public BnBluetoothAudioProvider {
             std::thread([ourPort] { ourPort->watchGames(); }).detach();
         }
         const auto old = toOldFormat(configuration.get<AudioConfiguration::a2dp>(), *settings);
-        return mHal->startSession(ourPort, old, latencyModes, queue);
+        auto status = mHal->startSession(ourPort, old, latencyModes, queue);
+        if (status.isOk() && a2dp != nullptr) {
+            // It asks the stack to start the stream, and the stack waits for us now.
+            std::thread([a2dp] {
+                if (!a2dp->reconfigureOffload({}).isOk()) ALOGE("Failed to restart the streams");
+            }).detach();
+        }
+        return status;
     }
 
     ScopedAStatus endSession() override {
@@ -402,6 +430,13 @@ class Provider : public BnBluetoothAudioProvider {
             configuration.remoteSeid = remote.seid;
             configuration.id = remote.id;
             configuration.parameters = toParameters(*settings);
+            if (aptx_adaptive::isLowLatency(*settings) && canRestartStreams()) {
+                // The streams have to restart then. Android does that when it hears of
+                // another sample rate, but it also mutes them until 0.7 seconds later. So
+                // it hears of the usual one, and startSession() takes care of the rest.
+                const auto usual = aptx_adaptive::choose(*offered);
+                configuration.parameters.samplingFrequencyHz = aptx_adaptive::getSampleRate(*usual);
+            }
             configuration.configuration.assign(settings->begin(), settings->end());
             *result = std::move(configuration);
             break;
@@ -516,14 +551,31 @@ class Provider : public BnBluetoothAudioProvider {
 
     void endPort() {
         std::lock_guard lock(mLock);
-        if (mPort != nullptr) mGame = mPort->endSession();
+        if (mPort == nullptr) return;
+        mGame = mPort->endSession();
+        mChanged = mPort->wantsChange();
         mPort.reset();
+    }
+
+    bool canRestartStreams() {
+        const auto a2dp = getBluetoothA2dp();
+        std::lock_guard lock(mLock);
+        mA2dp = a2dp;
+        return a2dp != nullptr;
+    }
+
+    // Returns nothing if there is no need for a restart, or if Android does it.
+    std::shared_ptr<IBluetoothA2dp> takeStreamRestart() {
+        std::lock_guard lock(mLock);
+        return std::exchange(mChanged, false) ? mA2dp : nullptr;
     }
 
     const std::shared_ptr<IBluetoothAudioProvider> mHal;
     std::mutex mLock;             // The stack calls from more than one thread.
     std::shared_ptr<Port> mPort;  // Of a session with aptX Adaptive
     bool mGame = false;           // From the last one
+    bool mChanged = false;        // The last one ended because of us.
+    std::shared_ptr<IBluetoothA2dp> mA2dp;
 };
 
 class ProviderFactory : public BnBluetoothAudioProviderFactory {
