@@ -68,6 +68,7 @@ class DseeUltimate {
     int mStartBand = kNoStartBand;  // of the running stages
     int mSeenStartBand = kNoStartBand;
     int mSeenCount = 0;
+    bool mHasResult = false;
     size_t mBlocksToWarmUp = 0;
     float mMix = 0;  // 0: the delayed input, 1: the output of the stages
 };

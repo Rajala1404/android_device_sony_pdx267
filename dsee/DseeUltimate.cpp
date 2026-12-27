@@ -153,6 +153,8 @@ void DseeUltimate::learn(float cutoff) {
     const int startBand = toStartBand(cutoff);
     if (startBand == mWantedStartBand) {
         mSeenCount = 0;
+        ALOGI_IF(!mHasResult, "Nothing is missing in the treble");
+        mHasResult = true;
         return;
     }
     if (startBand != mSeenStartBand) {
@@ -168,6 +170,7 @@ void DseeUltimate::learn(float cutoff) {
         }
         mWantedStartBand = startBand;
         mSeenCount = 0;
+        mHasResult = true;
     }
 }
 
