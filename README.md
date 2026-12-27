@@ -52,8 +52,9 @@ right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio and
 the microphone work. Bluetooth headphones get LDAC or aptX Adaptive, also with
 the settings for aptX Lossless and with low latency for games (tested with the
 Bose QuietComfort Ultra, 2nd generation). Sony's Quality settings are in
-Settings > Sound. The Dolby Sound switch, modes and equalizer, DSEE Ultimate and
-360 Upmix change the sound during playback. The vibrator works too.
+Settings > Sound. The Dolby Sound switch, modes and equalizer and 360 Upmix
+change the sound during playback, DSEE Ultimate does not (see below). The
+vibrator works too.
 
 OTAs carry stock's firmware (see [Firmware](#firmware)). They install with
 LineageOS' Updater and from recovery, and the phone boots from the slot they
@@ -198,6 +199,10 @@ the log shows that they work.
   Sony's sound library get the new ID too. Sony's 360 library opened Upmix by
   its type and now uses its UUID. All three now start and stop with their
   settings during playback.
+  DSEE Ultimate still does not change the sound: its effect only holds the
+  setting. The processing is in stock's AudioFlinger, which sends the music
+  through a resampler of Sony's (`libsonydseeaudioresampler.so`) to an output
+  with 192 kHz. LineageOS' AudioFlinger has no such resampler.
 - aptX Adaptive (Snapdragon Sound): LineageOS' Bluetooth stack does not know
   this codec, so headphones with it got AAC. The stack can take codecs from the
   audio HAL, but only if the Bluetooth chip has version 1.04 of Android's HCI
