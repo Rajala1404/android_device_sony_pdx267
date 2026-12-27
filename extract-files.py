@@ -62,6 +62,12 @@ lib_fixups: lib_fixups_user_type = {
     ): lib_fixup_vendor_suffix,
 }
 
+# DseeEffectImpl::effectProcessImpl()
+dsee_process_name = (
+    b'_ZN4aidl7android8hardware5audio6effect14DseeEffectImpl'
+    b'17effectProcessImplEPfS5_i'
+)
+
 
 def limit_speaker_peaks(
     ctx: BlobFixupCtx,
@@ -252,7 +258,13 @@ blob_fixups: blob_fixups_user_type = {
         .apktool_patch('blob-patches/com.sony.threesixtyra.audiofx.patch'),
     # DSEE has one ID for both its type and its UUID, so its users need the new
     # one too. SoundEnhancement takes it from the library, not from its own copy.
+    #
+    # The effect passes the music on unchanged, because stock's AudioFlinger does
+    # the processing. Without a function of this name, the linker takes the one in
+    # dsee/effect.cpp.
     'vendor/lib64/soundfx/libdseeaidl.so': blob_fixup()
+        .add_needed('libdsee_ultimate.so')
+        .binary_regex_replace(dsee_process_name, b'dsee_ultimate_process'.ljust(len(dsee_process_name), b'\0'))
         .binary_regex_replace(b'0ca9dd34-7a41-11ee-b962-0242ac120002', b'46d279d9-9be7-453d-9d7c-ef937f675587'),
     'vendor/etc/audio/sku_canoe/audio_effects_config.xml': blob_fixup()
         .regex_replace('0ca9dd34-7a41-11ee-b962-0242ac120002', '46d279d9-9be7-453d-9d7c-ef937f675587'),

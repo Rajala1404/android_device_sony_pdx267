@@ -1,0 +1,22 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libdsee_ultimate",
+    srcs: [
+        "CutoffDetector.cpp",
+        "DseeUltimate.cpp",
+        "SonyDsee.cpp",
+        "effect.cpp",
+    ],
+    cflags: ["-fvisibility=hidden"],
+    shared_libs: [
+        "android.hardware.audio.effect-V3-ndk",
+        "android.media.audio.common.types-V4-ndk",
+        "libbinder_ndk",
+        "liblog",
+    ],
+    vendor: true,
+}

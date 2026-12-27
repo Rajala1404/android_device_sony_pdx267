@@ -175,6 +175,13 @@ vendor/lib64/vendor.qti.hardware.qasr-V3-ndk.so
 vendor/lib64/libcodec2_soft_common.so:vendor/lib64/libcodec2_soft_common-v36.so;FIX_SONAME
 vendor/lib64/libsfplugin_ccodec_utils.so:vendor/lib64/libsfplugin_ccodec_utils-v36.so;FIX_SONAME
 
+# Audio (DSEE Ultimate)
+# Stock's AudioFlinger runs these functions. Here, libdsee_ultimate runs them in
+# the audio HAL, so they are in the vendor partition.
+product/etc/parameter/DrangeparaAAC128.bin:vendor/etc/dsee/DrangeparaAAC128.bin
+product/etc/parameter/dsx_param_file.bin:vendor/etc/dsee/dsx_param_file.bin
+system/lib64/libsonydseeaudioresampler.so:vendor/lib64/libsonydseeaudioresampler.so
+
 # Audio (DSP RPC)
 # Adds /data/vendor/audio_dsp to the DSP library path, unlike the source build.
 vendor/bin/audioadsprpcd

@@ -46,6 +46,7 @@ PRODUCT_PACKAGES += \
     libalsautilsv2.vendor \
     libaudioutils_shim \
     libbluetooth_audio_session_aidl_shim \
+    libdsee_ultimate \
     libmediautils_vendor.vendor \
     libmemunreachable.vendor \
     libnbaio_mono \

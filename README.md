@@ -52,9 +52,9 @@ right channel orientation, and the 3.5 mm jack, USB audio, Bluetooth audio and
 the microphone work. Bluetooth headphones get LDAC or aptX Adaptive, also with
 the settings for aptX Lossless and with low latency for games (tested with the
 Bose QuietComfort Ultra, 2nd generation). Sony's Quality settings are in
-Settings > Sound. The Dolby Sound switch, modes and equalizer and 360 Upmix
-change the sound during playback, DSEE Ultimate does not (see below). The
-vibrator works too.
+Settings > Sound. The Dolby Sound switch, modes and equalizer, 360 Upmix and,
+not confirmed on the phone yet, DSEE Ultimate change the sound during playback
+(see below). The vibrator works too.
 
 OTAs carry stock's firmware (see [Firmware](#firmware)). They install with
 LineageOS' Updater and from recovery, and the phone boots from the slot they
@@ -199,10 +199,28 @@ the log shows that they work.
   Sony's sound library get the new ID too. Sony's 360 library opened Upmix by
   its type and now uses its UUID. All three now start and stop with their
   settings during playback.
-  DSEE Ultimate still does not change the sound: its effect only holds the
-  setting. The processing is in stock's AudioFlinger, which sends the music
-  through a resampler of Sony's (`libsonydseeaudioresampler.so`) to an output
-  with 192 kHz. LineageOS' AudioFlinger has no such resampler.
+- DSEE Ultimate: on stock, the effect only holds the setting, and AudioFlinger
+  does the processing with Sony's `libsonydseeaudioresampler.so`. Three neural
+  networks correct the level of 36 frequency bands below 12 kHz by up to 0.6 dB,
+  rebuild the treble that a lossy codec cut off, and add frequencies above 24
+  kHz. A list says which codec and bitrate each app uses, for example AAC with
+  256 kbit/s for YouTube Music. LineageOS' AudioFlinger has none of this, so
+  `libdsee_ultimate`, in `dsee`, calls the first two networks from the effect.
+  `extract-files.py` connects it to Sony's effect. The third one is left out,
+  because the music runs with 48 kHz here.
+  An effect gets the music of all apps together and after the volume control. So
+  instead of using the list, it measures where the treble ends, and it raises
+  the level for the networks. After about 3 seconds of music that ends below
+  19.6 kHz, as with AAC or MP3 up to about 192 kbit/s, it rebuilds the rest up
+  to 24 kHz. It leaves other music alone, such as lossless files and Opus, which
+  goes up to 20 kHz. With the setting on, all sound of this output is 75 ms
+  later, also with videos.
+  Stock only reads a quarter of the file for the first network, because it takes
+  the number of values for the number of bytes. Here, it is read completely.
+  In the emulator, the treble (13 to 20 kHz) of eight songs in AAC with 128
+  kbit/s differed from the original by 4.3 dB on average before, and by 1.9 dB
+  after it.
+  `adb logcat -d -s dsee_ultimate` shows what it does.
 - aptX Adaptive (Snapdragon Sound): LineageOS' Bluetooth stack does not know
   this codec, so headphones with it got AAC. The stack can take codecs from the
   audio HAL, but only if the Bluetooth chip has version 1.04 of Android's HCI
@@ -763,7 +781,8 @@ These parts run as stock blobs:
   `libcodec2_soft_common` and `libsfplugin_ccodec_utils`, renamed `-v36`,
   whose classes they derive from;
 - Sony's sound settings: SoundEnhancement, DseeService, ExtendedAudioService
-  and AudioModeProvider;
+  and AudioModeProvider, and the library and networks of DSEE Ultimate, which
+  are in the system and product partitions on stock;
 - the QTI RIL, IMS, satellite service (NtnSatApp), transmit power service
   (TxPwrAdmin), GNSS, sensors, Codec2 and WFD.
 
