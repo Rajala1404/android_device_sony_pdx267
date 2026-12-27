@@ -12,7 +12,9 @@ from os import path
 from typing import Any
 
 from extract_utils.extract import ExtractCtx
+from extract_utils.file import File
 from extract_utils.fixups_blob import (
+    BlobFixupCtx,
     blob_fixup,
     blob_fixups_user_type,
 )
@@ -60,6 +62,91 @@ lib_fixups: lib_fixups_user_type = {
     ): lib_fixup_vendor_suffix,
 }
 
+
+def limit_speaker_peaks(
+    ctx: BlobFixupCtx,
+    file: File,
+    file_path: str,
+    *args: Any,
+    **kwargs: Any,
+) -> None:
+    """Keep the peaks of music below full scale in the DSP's speaker tuning.
+
+    The compressor for music on the speakers ends with a limiter whose threshold
+    is 2.5 dB above full scale for the left speaker and 0.5 dB for the right one.
+    Nothing limits a single stream after it, so from about 7/8 of the volume on,
+    loud music was clipped and crackled in the treble. All the other compressors
+    in the file stay below full scale. Such a compressor gets the limiter that
+    stock uses for low latency sound on the same speakers.
+    """
+    with open(file_path, 'rb') as f:
+        data = bytearray(f.read())
+
+    def read(pos: int, count: int) -> tuple[int, ...]:
+        return struct.unpack_from(f'<{count}I', data, pos)
+
+    # The file consists of chunks, each with a name and a size
+    chunks = {}
+    pos = 12
+    while pos < len(data):
+        name, size = struct.unpack_from('<4sI', data, pos)
+        pos += 8
+        chunks[name] = range(pos, pos + size)
+        pos += size
+
+    # CDLU has tables that select a tuning by the values of keys. A tuning is a
+    # list of module and parameter IDs in CDDE and a list of data in CDDO, which
+    # points to POOL.
+    compressors = set()
+    pos = chunks[b'CDLU'].start
+    while pos < chunks[b'CDLU'].stop:
+        num_keys, num_rows = read(pos, 2)
+        pos += 8
+        for _ in range(num_rows):
+            ids, params = read(pos + num_keys * 4, 2)
+            ids += chunks[b'CDDE'].start
+            params += chunks[b'CDDO'].start
+            pos += (num_keys + 3) * 4
+            for i in range(read(ids, 1)[0]):
+                # PARAM_ID_IIR_MBDRC_CONFIG_PARAMS
+                if read(ids + 4 + i * 8, 2)[1] == 0x08001028:
+                    offset = read(params + 4 + i * 4, 1)[0]
+                    compressors.add(chunks[b'POOL'].start + offset + 4)
+
+    # See iir_mbdrc_config_params_t and iir_mbdrc_per_ch_config_params_t in
+    # https://github.com/AudioReach/audioreach-engine
+    for compressor in compressors:
+        num_bands, _, _, _, num_configs = read(compressor, 5)
+        first_limiter = compressor + 20 + num_bands * 4 + 8
+        limiters = [
+            first_limiter + i * (num_bands * 108 - 4)
+            for i in range(num_configs)
+        ]
+        if all(read(limiter, 1)[0] <= 1 << 27 for limiter in limiters):
+            continue
+
+        # 8 ms of delay and 88 ms of peak history, in seconds (Q15)
+        struct.pack_into('<2I', data, compressor + 8, 262, 2884)
+        for limiter in limiters:
+            struct.pack_into(
+                '<9I',
+                data,
+                limiter,
+                119616686,  # Threshold: -1 dB (Q27)
+                read(limiter + 4, 1)[0],  # The gain of the speaker stays
+                32440,  # Gain recovery without a peak history (Q15)
+                0,  # Waiting time in seconds (Q15)
+                19595319,  # Attack (Q31)
+                984038,  # Release (Q31)
+                131072,  # Attack speed (Q15)
+                131072,  # Release speed (Q15)
+                126709705,  # Hard threshold: -0.5 dB (Q27)
+            )
+
+    with open(file_path, 'wb') as f:
+        f.write(data)
+
+
 blob_fixups: blob_fixups_user_type = {
     'system_ext/lib64/libwfdservice.so': blob_fixup()
         .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
@@ -105,6 +192,8 @@ blob_fixups: blob_fixups_user_type = {
     # patch always jumps over the wait in ResourceManager::a2dpReconfig().
     'vendor/lib64/libar-pal.so': blob_fixup()
         .sig_replace('97 01 00 34 08 7D 80 52 E8 7E A8 9B', '0C 00 00 14'),
+    'vendor/etc/acdbdata/canoe_qrd/QRD_acdb_cal.acdb': blob_fixup()
+        .call(limit_speaker_peaks, need_tmp_dir=False),
     # The stock effects and HAL keep stock's builds of these AOSP libraries,
     # which follow the Android 16 audio AIDL types and classes.
     (

@@ -167,6 +167,18 @@ the log shows that they work.
   Stock's 8 steps fixed the call volume. With 30 media steps, the volume index
   that ExtendedAudioService hands to the Dolby processing and the overlay's
   safe headphone volume index (16) are on stock's scale.
+- Speaker tuning: in stock's DSP tuning (`QRD_acdb_cal.acdb`), the compressor
+  for music on the speakers ends with a limiter whose threshold is above full
+  scale, by 2.5 dB on the left and 0.5 dB on the right. The equalizer before it
+  raises the level, and the limiter at the end of the graph only works while
+  several streams play. So from about 7/8 of the volume on, the DSP cut off the
+  peaks of loud music, which crackled in the treble. The other 40 compressors in
+  the file stay below full scale. `extract-files.py` gives this one the limiter
+  that stock uses for low latency sound on the same speakers (-1 dB, 8 ms of
+  look-ahead). In a simulation of the graph with Qualcomm's published limiter
+  and four loud songs, no sample was cut off any more. Up to 7/8 of the volume
+  the level hardly changes (0.3 dB at most), at full volume loud music gets 1 to
+  2 dB quieter. This is not confirmed on the phone yet.
 - Dolby: the DAP effect runs fully only if 3 of
   `ro.product.vendor_dlkm.model` (`Pdx267`), `ro.product.vendor_dlkm.name`
   (`pdx267`), `ro.product.brand` and `ro.product.manufacturer` (`Sony`) match;
